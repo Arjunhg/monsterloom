@@ -20,7 +20,7 @@
         "game"
     ],
     "author": "",
-    "license": "SEE LICENSE IN LICENSE.txt",
+    "license": "SEE LICENSE IN LICENSE",
     "devDependencies": {
         "@babel/parser": "^7.26.3",
         "@types/node": "^24.3.0",
