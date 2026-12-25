@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "set": "p0",
+  "specs": [
+    {
+      "seed": 1,
+      "seconds": 60,
+      "god": false
+    },
+    {
+      "seed": 2,
+      "seconds": 60,
+      "god": false
+    },
+    {
+      "seed": 3,
+      "seconds": 60,
+      "god": false
+    },
+    {
+      "seed": 7,
+      "seconds": 60,
+      "god": false
+    },
+    {
+      "seed": 42,
+      "seconds": 200,
+      "god": true
+    },
+    {
+      "seed": 99,
+      "seconds": 200,
+      "god": true
+    },
+    {
+      "seed": 123,
+      "seconds": 200,
+      "god": true
+    },
+    {
+      "seed": 2024,
+      "seconds": 200,
+      "god": true
+    },
+    {
+      "seed": 31337,
+      "seconds": 200,
+      "god": true
+    },
+    {
+      "seed": 65535,
+      "seconds": 200,
+      "god": true
+    },
+    {
+      "seed": 777777,
+      "seconds": 545,
+      "god": true
+    },
+    {
+      "seed": 4294967295,
+      "seconds": 545,
+      "god": true
+    }
+  ],
+  "checkpointEverySec": 20,
+  "packageVersion": "1.0.0",
+  "commit": "da75f5d1cd2c771d80e2c0c953d0fa176642a5e5",
+  "srcChanges": [],
+  "recordedAt": "2026-12-19T12:23:32.415Z",
+  "files": [
+    "seed-1.json",
+    "seed-2.json",
+    "seed-3.json",
+    "seed-7.json",
+    "seed-42.json",
+    "seed-99.json",
+    "seed-123.json",
+    "seed-2024.json",
+    "seed-31337.json",
+    "seed-65535.json",
+    "seed-777777.json",
+    "seed-4294967295.json"
+  ]
+}
