@@ -11,7 +11,8 @@
         "preview": "vite preview",
         "test": "vitest --run",
         "deploy": "npm run build && rundot deploy",
-        "check:size": "node scripts/check-size.mjs"
+        "check:size": "node scripts/check-size.mjs",
+        "goldens:record": "node scripts/record-goldens.mjs"
     },
     "keywords": [
         "phaser",
