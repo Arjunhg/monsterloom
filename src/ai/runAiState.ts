@@ -35,6 +35,8 @@ export interface RunAiState {
     /** Sim time (s) of the last evaluation, −Infinity before the first. */
     lastEval: number;
   };
+  /** Steps on which each MLEE system ran its hook this run (debug overlay, tests). */
+  hookCalls: { observe: number; encounter: number; tactics: number };
 }
 
 export function createRunAiState(enemyTypeCount: number, config: RunConfig = DISABLED_RUN_CONFIG): RunAiState {
@@ -43,6 +45,7 @@ export function createRunAiState(enemyTypeCount: number, config: RunConfig = DIS
     spawnWeights: new Float32Array(Math.max(0, enemyTypeCount)),
     intent: { id: -1, until: 0, history: new Int16Array(INTENT_HISTORY), historyLen: 0 },
     threat: { score: 0, shadow: Number.NaN, lastEval: Number.NEGATIVE_INFINITY },
+    hookCalls: { observe: 0, encounter: 0, tactics: 0 },
   };
   resetRunAiState(ai, config);
   return ai;
@@ -59,4 +62,7 @@ export function resetRunAiState(ai: RunAiState, config: RunConfig): void {
   ai.threat.score = 0;
   ai.threat.shadow = Number.NaN;
   ai.threat.lastEval = Number.NEGATIVE_INFINITY;
+  ai.hookCalls.observe = 0;
+  ai.hookCalls.encounter = 0;
+  ai.hookCalls.tactics = 0;
 }

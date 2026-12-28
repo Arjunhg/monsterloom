@@ -33,6 +33,10 @@ import { spawnDirector } from './systems/SpawnDirector';
 import { installEliteTokenDrops, tokenSystem } from './systems/TokenSystem';
 import { installV2Behaviours } from './behaviours';
 import { bossSpawnSystem, installBoss } from './behaviours/boss';
+import { aiObserveSystem } from './systems/AiObserveSystem';
+import { encounterSystem } from './systems/EncounterSystem';
+import { tacticSystem } from './systems/TacticSystem';
+import { NULL_AI_HOOKS, type SimAiHooks } from '../ai/hooks';
 import { installSwarmBehaviours } from './behaviours/swarm';
 // Side-effect import: installs the mutation candidate/applier hooks into UpgradeSystem.
 import './upgrades/MutationSystem';
@@ -54,6 +58,8 @@ export interface SimOptions {
   assertFinite?: boolean;
   /** MLEE settings for the first run (default: AI disabled, the baseline game). */
   runConfig?: RunConfig;
+  /** MLEE hooks for the first run (default: no-ops). */
+  aiHooks?: SimAiHooks;
 }
 
 /** Compact, comparable view of the run (determinism tests, debugging). */
@@ -81,6 +87,7 @@ export class Sim {
 
   private bonuses: RunBonuses;
   private runConfig: RunConfig;
+  private aiHooks: SimAiHooks;
   private readonly input = { x: 0, y: 0 };
   private readonly systems: readonly System[];
   private readonly runStep = (dt: number) => this.step(dt);
@@ -91,15 +98,20 @@ export class Sim {
     this.runConfig = opts.runConfig ?? DISABLED_RUN_CONFIG;
     this.state = createRunState(opts.seed, opts.config ?? GAME_CONFIG, this.bonuses, this.runConfig);
     this.ctx = createSimContext(this.state);
+    this.aiHooks = opts.aiHooks ?? NULL_AI_HOOKS;
+    this.ctx.ai = this.aiHooks;
     this.loop = new FixedStepLoop(SIM_STEP, 5);
     this.assertFinite = opts.assertFinite ?? false;
     const input = this.input;
     this.systems = [
       clockSystem, // 1
       createPlayerSystem(() => input), // 2
+      aiObserveSystem, // 2a MLEE: features/threat, after the player moved (no-op when AI is disabled)
       bloodMoonSystem, // 2b (sets surge flag before credits accrue)
+      encounterSystem, // 2c MLEE: director picks spawn weights before spawning (off unless enabled)
       spawnDirector, // 3 (credit lanes + swarm events)
       bossSpawnSystem, // 3b (dawn boss, once per run; marks it fleeing at dawn)
+      tacticSystem, // 3c MLEE: tactics for elites/witches/boss before they move (off unless enabled)
       enemyAISystem, // 4
       spatialIndexSystem, // 5
       separationSystem, // 6
@@ -157,9 +169,15 @@ export class Sim {
     this.runConfig = config ?? DISABLED_RUN_CONFIG;
   }
 
+  /** MLEE hooks for subsequent restarts; like the config, they switch at `restart()` only. */
+  setAiHooks(hooks: SimAiHooks): void {
+    this.aiHooks = hooks ?? NULL_AI_HOOKS;
+  }
+
   /** Starts a fresh run in place: every pool emptied, all per-ctx ability state cleared (Req 15.2–15.3). */
   restart(seed?: number): void {
     resetRunState(this.state, seed, this.bonuses, this.runConfig);
+    this.ctx.ai = this.aiHooks;
     resetAbilityState(this.ctx);
     resetProjectileHits(this.ctx);
     resetAllMutationAbilities(this.ctx);

@@ -13,6 +13,7 @@
  */
 import type { RunState } from './RunState';
 import { SpatialHash } from './spatial/SpatialHash';
+import { NULL_AI_HOOKS, type SimAiHooks } from '../ai/hooks';
 
 export const VIEW_WIDTH = 720;
 export const VIEW_HEIGHT = 1560;
@@ -59,6 +60,8 @@ export interface SimContext {
   damage: DamageQueue;
   /** Reusable scratch array for hash.queryRadius results. Do not hold across calls. */
   scratch: number[];
+  /** MLEE hooks for the current run (no-ops unless a runtime set real ones). */
+  ai: SimAiHooks;
 }
 
 /** A simulation system: runs once per fixed step, in the order wired by Sim.ts. */
@@ -74,5 +77,6 @@ export function createSimContext(state: RunState): SimContext {
     view: { width: VIEW_WIDTH, height: VIEW_HEIGHT },
     damage: new DamageQueue(),
     scratch: [],
+    ai: NULL_AI_HOOKS,
   };
 }

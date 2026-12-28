@@ -12,7 +12,7 @@ import type { PlatformService } from '../platform/PlatformService';
 import { InputManager } from '../sim/input/InputManager';
 import { Sim } from '../sim/Sim';
 import type { DuelLike } from '../duel/protocol';
-import type { GameRunMode, RunConfig } from '../ai/contracts';
+import { isAiMode, type AiMode, type GameRunMode, type RunConfig } from '../ai/contracts';
 import { MleeRuntime } from '../ai/MleeRuntime';
 import { deriveRunConfig } from '../ai/runConfig';
 
@@ -56,8 +56,11 @@ export interface Session {
   readonly input: InputManager;
   /** Kept for the whole session (Req 18.6). */
   readonly settings: Settings;
-  /** Dev flags from the URL: ?debug=1, ?stress=300, ?seed=123 */
-  readonly flags: { debug: boolean; stress: number; seed?: number };
+  /**
+   * Flags from the URL: ?debug=1, ?stress=300, ?seed=123, plus dev-build-only
+   * MLEE flags ?ai=disabled|observe|adaptive and ?aiDebug=1 (ignored in production).
+   */
+  readonly flags: { debug: boolean; stress: number; seed?: number; ai?: AiMode; aiDebug: boolean };
   /** True once the first pointer/key interaction has unlocked audio (Req 18.7). */
   audioUnlocked: boolean;
 }
@@ -65,11 +68,24 @@ export interface Session {
 let session: Session | null = null;
 
 function readFlags(): Session['flags'] {
-  const q = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
+  return parseFlags(typeof window === 'undefined' ? '' : window.location.search, import.meta.env.DEV);
+}
+
+/** Parses URL flags. `dev` gates the MLEE flags, so production URLs can't change the AI mode. */
+export function parseFlags(search: string, dev: boolean): Session['flags'] {
+  const q = new URLSearchParams(search);
   const stress = Number(q.get('stress') ?? 0);
   const seedRaw = q.get('seed');
   const seed = seedRaw !== null && Number.isFinite(Number(seedRaw)) ? Number(seedRaw) : undefined;
-  return { debug: q.get('debug') === '1', stress: Number.isFinite(stress) ? Math.max(0, stress) : 0, seed };
+  const aiRaw = q.get('ai');
+  const ai = dev && isAiMode(aiRaw) ? aiRaw : undefined;
+  return {
+    debug: q.get('debug') === '1',
+    stress: Number.isFinite(stress) ? Math.max(0, stress) : 0,
+    seed,
+    ai,
+    aiDebug: dev && q.get('aiDebug') === '1',
+  };
 }
 
 /** Pushes the current meta bonuses into the Sim for subsequent run starts. */
@@ -82,9 +98,15 @@ export function syncMetaBonuses(s: Session): void {
  * and the Sim (living-ecosystem-engine Req 1.2). Call it after setting
  * `runMode` and before every `sim.restart()`.
  */
-export function prepareMleeRun(s: Pick<Session, 'runMode' | 'mlee' | 'sim'>): RunConfig {
-  const config = s.mlee.prepareRun(deriveRunConfig(s.runMode));
+export function prepareMleeRun(s: {
+  runMode: RunMode;
+  mlee: MleeRuntime;
+  sim: Sim;
+  flags: { ai?: AiMode };
+}): RunConfig {
+  const config = s.mlee.prepareRun(deriveRunConfig(s.runMode, { ai: s.flags.ai }));
   s.sim.setRunConfig(config);
+  s.sim.setAiHooks(s.mlee.aiHooks);
   return config;
 }
 

@@ -12,6 +12,8 @@ import type { RunState } from '../../../src/sim/RunState';
 import { applyOffer, drawOffers, type UpgradeOffer } from '../../../src/sim/upgrades/UpgradeSystem';
 import { resolveLevelUp, resolveToken } from '../../../src/sim/systems/EnergySystem';
 import { EventType } from '../../../src/sim/EventBus';
+import type { RunConfig } from '../../../src/ai/contracts';
+import type { SimAiHooks } from '../../../src/ai/hooks';
 
 /** Bump only when the golden file layout changes (not when gameplay changes). */
 export const GOLDEN_FORMAT = 1;
@@ -185,10 +187,16 @@ export interface GoldenRun {
   };
 }
 
+/** Optional MLEE setup for a scripted run (parity under observe/adaptive, later phases). */
+export interface ScriptedOptions {
+  runConfig?: RunConfig;
+  aiHooks?: SimAiHooks;
+}
+
 /** Plays one scripted run on a fresh Sim and returns its golden record. */
-export function runScripted(spec: GoldenSpec, scriptSeed = spec.seed): GoldenRun {
+export function runScripted(spec: GoldenSpec, scriptSeed = spec.seed, opts: ScriptedOptions = {}): GoldenRun {
   const { seed, seconds, god } = spec;
-  const sim = new Sim({ seed, assertFinite: true });
+  const sim = new Sim({ seed, assertFinite: true, runConfig: opts.runConfig, aiHooks: opts.aiHooks });
   const state = sim.state;
   const script = createInputScript(scriptSeed);
   const totalTicks = Math.round(seconds / SIM_STEP);
