@@ -1,5 +1,5 @@
 ﻿import Phaser from 'phaser';
-import { getSession, syncMetaBonuses, type Settings } from '../game/Session';
+import { getSession, prepareMleeRun, syncMetaBonuses, type Settings } from '../game/Session';
 import { FONT, GAME_HEIGHT, GAME_WIDTH, PALETTE, SCENE, TEX } from '../game/keys';
 import {
   MAX_STAT_BONUS_LEVEL,
@@ -296,6 +296,7 @@ export default class TitleScene extends Phaser.Scene {
       session.dailyDate = null;
       session.challengeTarget = payload.score;
       syncMetaBonuses(session);
+      prepareMleeRun(session);
       session.sim.restart(payload.seed);
       session.platform.track('challenge_started', { target: payload.score });
       if (!runStartedFired) {
@@ -324,6 +325,7 @@ export default class TitleScene extends Phaser.Scene {
       void session.daily.flush();
       // Fair conditions (Req 27.2): meta stat bonuses off; starting parts stay.
       session.sim.setBonuses({ startingPartIds: startingPartIdsFor(session.meta.state) });
+      prepareMleeRun(session);
       session.sim.restart(dailySeed(date));
       session.platform.track('daily_started', { ranked });
       if (!runStartedFired) {
@@ -516,6 +518,7 @@ export default class TitleScene extends Phaser.Scene {
       session.challengeTarget = null;
       // Fair duel: same conditions as Daily (starting parts stay, stat bonuses off).
       session.sim.setBonuses({ startingPartIds: startingPartIdsFor(session.meta.state) });
+      prepareMleeRun(session);
       session.sim.restart(seed);
       session.platform.track('duel_started', {});
       if (!runStartedFired) {
@@ -1014,6 +1017,7 @@ export default class TitleScene extends Phaser.Scene {
     session.pendingChallenge = null;
     session.challengeTarget = null;
     syncMetaBonuses(session);
+    prepareMleeRun(session);
     session.sim.restart(session.flags.seed);
     session.platform.track('run_started');
     if (!runStartedFired) {

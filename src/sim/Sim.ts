@@ -9,6 +9,7 @@
  *   if (sim.state.paused === 'menu') open UpgradeScene
  */
 import { GAME_CONFIG, viewDensityScale, type GameConfig } from '../data';
+import { DISABLED_RUN_CONFIG, type RunConfig } from '../ai/contracts';
 import { resetAbilityState } from './abilities/types';
 import { FixedStepLoop } from './FixedStepLoop';
 import { createRunState, resetRunState, type PauseKind, type RunBonuses, type RunState } from './RunState';
@@ -51,6 +52,8 @@ export interface SimOptions {
   bonuses?: RunBonuses;
   /** Throw on non-finite player/enemy positions after each step (dev builds and tests). */
   assertFinite?: boolean;
+  /** MLEE settings for the first run (default: AI disabled, the baseline game). */
+  runConfig?: RunConfig;
 }
 
 /** Compact, comparable view of the run (determinism tests, debugging). */
@@ -77,6 +80,7 @@ export class Sim {
   ticks = 0;
 
   private bonuses: RunBonuses;
+  private runConfig: RunConfig;
   private readonly input = { x: 0, y: 0 };
   private readonly systems: readonly System[];
   private readonly runStep = (dt: number) => this.step(dt);
@@ -84,7 +88,8 @@ export class Sim {
 
   constructor(opts: SimOptions = {}) {
     this.bonuses = opts.bonuses ?? {};
-    this.state = createRunState(opts.seed, opts.config ?? GAME_CONFIG, this.bonuses);
+    this.runConfig = opts.runConfig ?? DISABLED_RUN_CONFIG;
+    this.state = createRunState(opts.seed, opts.config ?? GAME_CONFIG, this.bonuses, this.runConfig);
     this.ctx = createSimContext(this.state);
     this.loop = new FixedStepLoop(SIM_STEP, 5);
     this.assertFinite = opts.assertFinite ?? false;
@@ -138,14 +143,23 @@ export class Sim {
     if (this.state.paused === 'user' || this.state.paused === 'auto') this.state.paused = false;
   }
 
-  /** Starts a fresh run in place: every pool emptied, all per-ctx ability state cleared (Req 15.2–15.3). */
   /** Bonuses for subsequent restarts (meta load may finish after the Sim exists). */
   setBonuses(bonuses: RunBonuses): void {
     this.bonuses = bonuses ?? {};
   }
 
+  /**
+   * MLEE settings for subsequent restarts (Req 1.2). Like bonuses, a config
+   * only takes effect at the next `restart()`, so a run never changes config
+   * part-way through.
+   */
+  setRunConfig(config: RunConfig): void {
+    this.runConfig = config ?? DISABLED_RUN_CONFIG;
+  }
+
+  /** Starts a fresh run in place: every pool emptied, all per-ctx ability state cleared (Req 15.2–15.3). */
   restart(seed?: number): void {
-    resetRunState(this.state, seed, this.bonuses);
+    resetRunState(this.state, seed, this.bonuses, this.runConfig);
     resetAbilityState(this.ctx);
     resetProjectileHits(this.ctx);
     resetAllMutationAbilities(this.ctx);

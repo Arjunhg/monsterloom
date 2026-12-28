@@ -10,6 +10,8 @@ import { createRunStreams, newSeed, normalizeSeed, type RunRngStreams } from './
 import { IdPool } from './pool/IdPool';
 import { EventBus } from './EventBus';
 import { STAT_KEYS, clampStats, defaultStats, type StatMultipliers } from './StatCaps';
+import { DISABLED_RUN_CONFIG, type RunConfig } from '../ai/contracts';
+import { createRunAiState, resetRunAiState, type RunAiState } from '../ai/runAiState';
 
 // ---------------------------------------------------------------------------
 // Enemy flags
@@ -430,6 +432,8 @@ export interface RunState {
   /** Blood Moon surges (Req 31): seeded window starts, live flag, kill diffing. */
   bloodMoon: { starts: number[]; seed: number; active: boolean; lastKills: number };
   readonly events: EventBus;
+  /** Run-scoped MLEE state; reset every run. Persistent AI state lives outside RunState. */
+  readonly ai: RunAiState;
 }
 
 /** Id of the config's starter body part (Req 4.4). Throws if the config has none. */
@@ -471,7 +475,12 @@ function bonusedStats(config: GameConfig, bonuses?: RunBonuses): StatMultipliers
   return clampStats(stats, config.balance.caps);
 }
 
-export function createRunState(seed?: number, config: GameConfig = GAME_CONFIG, bonuses?: RunBonuses): RunState {
+export function createRunState(
+  seed?: number,
+  config: GameConfig = GAME_CONFIG,
+  bonuses?: RunBonuses,
+  runConfig: RunConfig = DISABLED_RUN_CONFIG,
+): RunState {
   const s = seed === undefined ? newSeed() : normalizeSeed(seed);
   const b = config.balance;
   const state: RunState = {
@@ -526,6 +535,7 @@ export function createRunState(seed?: number, config: GameConfig = GAME_CONFIG, 
     frenzy: { meter: 0, activeLeft: 0, lastKills: 0, savedDamage: 1, savedMoveSpeed: 1 },
     bloodMoon: { starts: [], seed: -1, active: false, lastKills: 0 },
     events: new EventBus(),
+    ai: createRunAiState(config.enemies.length, runConfig),
   };
   return state;
 }
@@ -535,7 +545,12 @@ export function createRunState(seed?: number, config: GameConfig = GAME_CONFIG, 
  * slot and restores initial values without reallocating typed arrays.
  * When `seed` is undefined a new seed is generated and recorded.
  */
-export function resetRunState(state: RunState, seed?: number, bonuses?: RunBonuses): void {
+export function resetRunState(
+  state: RunState,
+  seed?: number,
+  bonuses?: RunBonuses,
+  runConfig: RunConfig = DISABLED_RUN_CONFIG,
+): void {
   const s = seed === undefined ? newSeed() : normalizeSeed(seed);
   const b = state.config.balance;
 
@@ -603,4 +618,5 @@ export function resetRunState(state: RunState, seed?: number, bonuses?: RunBonus
   state.frenzy.savedMoveSpeed = p.stats.moveSpeed;
 
   state.events.clear();
+  resetRunAiState(state.ai, runConfig);
 }
