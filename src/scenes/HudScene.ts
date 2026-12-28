@@ -19,6 +19,7 @@ import Phaser from 'phaser';
 import { FONT, GAME_WIDTH, PALETTE, RARITY_COLOR, SCENE, SFX, TEX } from '../game/keys';
 import { columnLayout, keepFitted } from '../game/layout';
 import { getSession, type Session } from '../game/Session';
+import { formatAiDebug } from '../ai/aiDebug';
 import { dailyScore } from '../meta/DailyChallenge';
 import { getAudio } from '../juice/AudioManager';
 import { creditRate } from '../data/balance';
@@ -186,6 +187,8 @@ export default class HudScene extends Phaser.Scene {
   // Debug.
   private debugText: Phaser.GameObjects.Text | null = null;
   private debugAccumMs = 0;
+  /** MLEE overlay (?aiDebug=1, dev builds only), bottom right. */
+  private aiDebugText: Phaser.GameObjects.Text | null = null;
   private dpsT: number[] = [];
   private dpsD: number[] = [];
 
@@ -208,6 +211,7 @@ export default class HudScene extends Phaser.Scene {
     this.backdropArmed = false;
     this.debugText = null;
     this.debugAccumMs = 0;
+    this.aiDebugText = null;
     this.dpsT = [];
     this.dpsD = [];
 
@@ -216,6 +220,7 @@ export default class HudScene extends Phaser.Scene {
     this.buildBossBar();
     this.buildOverlay();
     if (this.session.flags.debug) this.buildDebug();
+    if (this.session.flags.aiDebug) this.buildAiDebug();
 
     this.layout();
     this.rebuildPartRow();
@@ -315,11 +320,12 @@ export default class HudScene extends Phaser.Scene {
       this.pauseIcon.setAlpha(a);
     }
 
-    if (this.debugText) {
+    if (this.debugText || this.aiDebugText) {
       this.debugAccumMs += delta;
       if (this.debugAccumMs >= DEBUG_INTERVAL_MS) {
         this.debugAccumMs = 0;
         this.updateDebug();
+        this.updateAiDebug();
       }
     }
   }
@@ -519,6 +525,27 @@ export default class HudScene extends Phaser.Scene {
       .setDepth(OVERLAY_DEPTH - 1);
   }
 
+  private buildAiDebug(): void {
+    this.aiDebugText = this.add
+      .text(0, 0, '', {
+        fontFamily: 'Consolas, "Courier New", monospace',
+        fontSize: '20px',
+        color: '#d8c8ff',
+        backgroundColor: 'rgba(0,0,0,0.55)',
+        padding: { x: 8, y: 6 },
+      })
+      .setOrigin(1, 1)
+      .setDepth(OVERLAY_DEPTH - 1);
+    this.updateAiDebug();
+  }
+
+  private updateAiDebug(): void {
+    const text = this.aiDebugText;
+    if (!text) return;
+    const { runMode, mlee, sim } = this.session;
+    setTextIfChanged(text, formatAiDebug(runMode, sim.state.ai.config, sim.state.ai, mlee.modelSummary));
+  }
+
   // ---------------------------------------------------------------------------
   // Layout
   // ---------------------------------------------------------------------------
@@ -598,6 +625,7 @@ export default class HudScene extends Phaser.Scene {
     this.banner.setPosition(W / 2, T + TOP_BAR_H + 60);
     this.layoutBossBar(T, L, R);
     if (this.debugText) this.debugText.setPosition(L, H - ins.bottom);
+    if (this.aiDebugText) this.aiDebugText.setPosition(W - R, H - ins.bottom);
 
     // Pause overlay: full-canvas backdrop, content column centred.
     this.overlayBackdrop.setSize(W, H);

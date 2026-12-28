@@ -127,7 +127,7 @@ describe('prepareMleeRun', () => {
   it('derives the config from the run mode and hands it to the runtime and the Sim', () => {
     const sim = new Sim({ seed: 1 });
     const mlee = new MleeRuntime();
-    const s = { runMode: 'duel' as GameRunMode, mlee, sim };
+    const s = { runMode: 'duel' as GameRunMode, mlee, sim, flags: {} };
 
     const cfg = prepareMleeRun(s);
     expect(cfg.competitive).toBe(true);
