@@ -11,7 +11,7 @@
 import Phaser from 'phaser';
 import { FONT, GAME_HEIGHT, GAME_WIDTH, PALETTE, SCENE, SFX } from '../game/keys';
 import { columnLayout, onResizeSettled, type ColumnLayout } from '../game/layout';
-import { getSession, syncMetaBonuses, type RunMode } from '../game/Session';
+import { getSession, prepareMleeRun, syncMetaBonuses, type RunMode } from '../game/Session';
 import { encodeChallenge } from '../meta/ChallengeLink';
 import { dailyScore, submitPendingDailyScore } from '../meta/DailyChallenge';
 import { META_CURRENCY_NAME } from '../meta/MetaProgression';
@@ -699,6 +699,7 @@ export default class ResultsScene extends Phaser.Scene {
     // In-place reset (Req 15.2–15.3); new random seed unless ?seed= pins it.
     // Re-enter fullscreen if the player left it since the run started.
     void session.platform.requestFullscreen();
+    prepareMleeRun(session);
     session.sim.restart(session.flags.seed);
     this.scene.start(SCENE.game);
   }

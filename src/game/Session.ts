@@ -12,6 +12,9 @@ import type { PlatformService } from '../platform/PlatformService';
 import { InputManager } from '../sim/input/InputManager';
 import { Sim } from '../sim/Sim';
 import type { DuelLike } from '../duel/protocol';
+import type { GameRunMode, RunConfig } from '../ai/contracts';
+import { MleeRuntime } from '../ai/MleeRuntime';
+import { deriveRunConfig } from '../ai/runConfig';
 
 export interface Settings {
   musicMuted: boolean;
@@ -19,8 +22,11 @@ export interface Settings {
   shakeEnabled: boolean;
 }
 
-/** Which kind of run is (or was last) in progress. Daily runs disable meta stat bonuses. */
-export type RunMode = 'normal' | 'daily-ranked' | 'daily-practice' | 'challenge' | 'duel';
+/**
+ * Which kind of run is (or was last) in progress. Daily runs disable meta stat bonuses.
+ * Defined in `src/ai/contracts` so the AI layer doesn't import the game layer.
+ */
+export type RunMode = GameRunMode;
 
 export interface Session {
   readonly platform: PlatformService;
@@ -45,6 +51,8 @@ export interface Session {
   readonly challengeReady: Promise<void>;
   /** Live Duel Night client while a duel lobby/run is active, else null. */
   duel: DuelLike | null;
+  /** MLEE state that outlives a run (config now; models, profile and world in later phases). */
+  readonly mlee: MleeRuntime;
   readonly input: InputManager;
   /** Kept for the whole session (Req 18.6). */
   readonly settings: Settings;
@@ -67,6 +75,17 @@ function readFlags(): Session['flags'] {
 /** Pushes the current meta bonuses into the Sim for subsequent run starts. */
 export function syncMetaBonuses(s: Session): void {
   s.sim.setBonuses(s.meta.runBonuses());
+}
+
+/**
+ * Derives this run's MLEE config from `runMode` and hands it to the runtime
+ * and the Sim (living-ecosystem-engine Req 1.2). Call it after setting
+ * `runMode` and before every `sim.restart()`.
+ */
+export function prepareMleeRun(s: Pick<Session, 'runMode' | 'mlee' | 'sim'>): RunConfig {
+  const config = s.mlee.prepareRun(deriveRunConfig(s.runMode));
+  s.sim.setRunConfig(config);
+  return config;
 }
 
 export function initSession(platform: PlatformService): Session {
@@ -128,6 +147,7 @@ export function initSession(platform: PlatformService): Session {
     challengeTarget: null,
     challengeReady,
     duel: null,
+    mlee: new MleeRuntime(),
     input: new InputManager(hasTouch),
     settings: { musicMuted: false, sfxMuted: false, shakeEnabled: true },
     flags,

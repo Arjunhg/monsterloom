@@ -12,7 +12,7 @@
 import Phaser from 'phaser';
 import { DEPTH, FONT, GAME_WIDTH, PALETTE, SCENE } from '../game/keys';
 import { fitCameraToCanvas } from '../game/layout';
-import { getSession, type Session } from '../game/Session';
+import { getSession, prepareMleeRun, type Session } from '../game/Session';
 import { cosmeticLookFor } from '../meta/Shop';
 import { dailyScore } from '../meta/DailyChallenge';
 import { getAudio } from '../juice/AudioManager';
@@ -380,6 +380,8 @@ export default class GameScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true });
     btn.once('pointerup', () => {
       try {
+        // Error-boundary restart keeps the current run mode; refresh its config too.
+        prepareMleeRun(session);
         session.sim.restart();
       } catch (e) {
         session.platform.log('[GameScene] restart failed', e);
