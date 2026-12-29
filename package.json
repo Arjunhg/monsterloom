@@ -12,7 +12,8 @@
         "test": "vitest --run",
         "deploy": "npm run build && rundot deploy",
         "check:size": "node scripts/check-size.mjs",
-        "goldens:record": "node scripts/record-goldens.mjs"
+        "goldens:record": "node scripts/record-goldens.mjs",
+        "schema:gen": "node scripts/schema-gen.mjs"
     },
     "keywords": [
         "phaser",
