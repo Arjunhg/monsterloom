@@ -1,0 +1,577 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact.v1.json",
+  "title": "MLEE model artifact",
+  "description": "Manifest and payload formats for models exported by the ML lab and evaluated by the game. Validate manifests against #/$defs/manifest and payloads against #/$defs/payload.",
+  "$defs": {
+    "featureSchemaRef": {
+      "description": "Names and order of the model inputs; must equal the game feature descriptor",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Feature descriptor name, e.g. \"threat\"",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fields": {
+          "description": "Input field names in the exact order the model expects",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "manifest": {
+      "description": "Describes one exported model and points at its payload by hash",
+      "type": "object",
+      "properties": {
+        "modelId": {
+          "description": "e.g. \"profiler\", \"threat\", \"director\", \"elite-policy\"",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "version": {
+          "description": "Artifact version (semver)",
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "gmm",
+            "kmeans",
+            "trees",
+            "mlp",
+            "linear-ts",
+            "calibration"
+          ]
+        },
+        "featureSchema": {
+          "$ref": "#/$defs/featureSchemaRef"
+        },
+        "outputs": {
+          "description": "Output names in order",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "minGameVersion": {
+          "description": "Oldest game version (semver) this artifact supports",
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "sha256": {
+          "description": "SHA-256 (lowercase hex) of the payload file bytes",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "costOps": {
+          "description": "Static evaluation cost estimate, checked against the budget for this kind",
+          "type": "integer",
+          "minimum": 0
+        },
+        "trainedOn": {
+          "type": "object",
+          "properties": {
+            "dataset": {
+              "description": "Dataset id from its manifest",
+              "type": "string",
+              "minLength": 1
+            },
+            "commit": {
+              "description": "Git commit of the training code",
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "dataset",
+            "commit"
+          ],
+          "additionalProperties": false
+        },
+        "metrics": {
+          "description": "Evaluation metrics, e.g. {\"pr_auc\": 0.71}",
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "modelId",
+        "version",
+        "kind",
+        "featureSchema",
+        "outputs",
+        "minGameVersion",
+        "sha256",
+        "costOps",
+        "trainedOn",
+        "metrics"
+      ],
+      "additionalProperties": false
+    },
+    "scaler": {
+      "description": "Standardisation applied to inputs before the model: (x - mean) / scale",
+      "type": "object",
+      "properties": {
+        "mean": {
+          "description": "Per-feature mean subtracted first",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "scale": {
+          "description": "Per-feature divisor applied after the mean (non-zero)",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "mean",
+        "scale"
+      ],
+      "additionalProperties": false
+    },
+    "gmm": {
+      "description": "Gaussian mixture; outputs soft membership per component",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "gmm"
+        },
+        "formatVersion": {
+          "description": "Payload format version",
+          "const": 1
+        },
+        "covarianceType": {
+          "type": "string",
+          "enum": [
+            "diag",
+            "full"
+          ]
+        },
+        "weights": {
+          "description": "Mixture weights, one per component",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "means": {
+          "description": "Component means, n_components × n_features",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1
+          },
+          "minItems": 1
+        },
+        "precisionsCholesky": {
+          "description": "Per component: diag → n_features values; full → n_features² values, row-major (scikit-learn precisions_cholesky_)",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1
+          },
+          "minItems": 1
+        },
+        "scaler": {
+          "$ref": "#/$defs/scaler"
+        }
+      },
+      "required": [
+        "kind",
+        "formatVersion",
+        "covarianceType",
+        "weights",
+        "means",
+        "precisionsCholesky"
+      ],
+      "additionalProperties": false
+    },
+    "kmeans": {
+      "description": "K-Means centres; outputs softmax membership",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "kmeans"
+        },
+        "formatVersion": {
+          "description": "Payload format version",
+          "const": 1
+        },
+        "centers": {
+          "description": "Cluster centres, n_clusters × n_features",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1
+          },
+          "minItems": 1
+        },
+        "temperature": {
+          "description": "Softmax temperature over negative squared distances",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "scaler": {
+          "$ref": "#/$defs/scaler"
+        }
+      },
+      "required": [
+        "kind",
+        "formatVersion",
+        "centers",
+        "temperature"
+      ],
+      "additionalProperties": false
+    },
+    "tree": {
+      "description": "One regression tree in flat arrays; node 0 is the root",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "description": "Split feature per node, -1 for a leaf",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -1
+          },
+          "minItems": 1
+        },
+        "threshold": {
+          "description": "Go left when x < threshold",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "left": {
+          "description": "Left child node index, -1 for a leaf",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -1
+          }
+        },
+        "right": {
+          "description": "Right child node index, -1 for a leaf",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -1
+          }
+        },
+        "defaultLeft": {
+          "description": "Branch taken when the feature is missing (NaN)",
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          }
+        },
+        "value": {
+          "description": "Leaf value (ignored for split nodes)",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "feature",
+        "threshold",
+        "left",
+        "right",
+        "defaultLeft",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "trees": {
+      "description": "Gradient-boosted trees (from XGBoost); output = objective(baseMargin + sum of leaves)",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "trees"
+        },
+        "formatVersion": {
+          "description": "Payload format version",
+          "const": 1
+        },
+        "nFeatures": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "baseMargin": {
+          "description": "Added to the sum of leaf values",
+          "type": "number"
+        },
+        "objective": {
+          "description": "Link applied to the margin: logistic → probability",
+          "type": "string",
+          "enum": [
+            "logistic",
+            "identity"
+          ]
+        },
+        "trees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tree"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "kind",
+        "formatVersion",
+        "nFeatures",
+        "baseMargin",
+        "objective",
+        "trees"
+      ],
+      "additionalProperties": false
+    },
+    "calibration": {
+      "description": "Piecewise-linear calibration (e.g. fitted from isotonic regression)",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "calibration"
+        },
+        "formatVersion": {
+          "description": "Payload format version",
+          "const": 1
+        },
+        "x": {
+          "description": "Strictly increasing input points",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2
+        },
+        "y": {
+          "description": "Output at each point; linear between, clamped outside",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "kind",
+        "formatVersion",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "layer": {
+      "description": "Dense layer: y = activation(W x + b)",
+      "type": "object",
+      "properties": {
+        "inSize": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "outSize": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "weights": {
+          "description": "outSize × inSize values, row-major",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "bias": {
+          "description": "outSize values",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "activation": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "tanh",
+            "relu"
+          ]
+        }
+      },
+      "required": [
+        "inSize",
+        "outSize",
+        "weights",
+        "bias",
+        "activation"
+      ],
+      "additionalProperties": false
+    },
+    "mlp": {
+      "description": "Small multilayer perceptron (policy networks); outputs the last layer",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "mlp"
+        },
+        "formatVersion": {
+          "description": "Payload format version",
+          "const": 1
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/layer"
+          },
+          "minItems": 1
+        },
+        "scaler": {
+          "$ref": "#/$defs/scaler"
+        }
+      },
+      "required": [
+        "kind",
+        "formatVersion",
+        "layers"
+      ],
+      "additionalProperties": false
+    },
+    "linearTsArm": {
+      "type": "object",
+      "properties": {
+        "mean": {
+          "description": "Posterior mean, dim values",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "cov": {
+          "description": "Posterior covariance, dim × dim values, row-major, symmetric positive definite",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "mean",
+        "cov"
+      ],
+      "additionalProperties": false
+    },
+    "linear-ts": {
+      "description": "Bayesian linear regression per arm, for contextual Thompson Sampling",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "linear-ts"
+        },
+        "formatVersion": {
+          "description": "Payload format version",
+          "const": 1
+        },
+        "dim": {
+          "description": "Context vector length",
+          "type": "integer",
+          "minimum": 1
+        },
+        "arms": {
+          "description": "Arm (intent) ids in order",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "priors": {
+          "description": "One prior per arm",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/linearTsArm"
+          },
+          "minItems": 1
+        },
+        "noiseVar": {
+          "description": "Observation noise variance for online updates",
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "kind",
+        "formatVersion",
+        "dim",
+        "arms",
+        "priors",
+        "noiseVar"
+      ],
+      "additionalProperties": false
+    },
+    "payload": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/gmm"
+        },
+        {
+          "$ref": "#/$defs/kmeans"
+        },
+        {
+          "$ref": "#/$defs/trees"
+        },
+        {
+          "$ref": "#/$defs/calibration"
+        },
+        {
+          "$ref": "#/$defs/mlp"
+        },
+        {
+          "$ref": "#/$defs/linear-ts"
+        }
+      ]
+    }
+  }
+}
