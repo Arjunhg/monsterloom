@@ -1,0 +1,77 @@
+# Project Context: MLEE (v6 ML upgrade)
+
+Handoff notes for the Monsterloom Living Ecosystem Engine. Read [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) first for the codebase map, run and test commands, Windows gotchas and release history. Keep this file updated after every MLEE task.
+
+## Overview
+
+Version names: v4 = the thrill pack (Frenzy, Blood Moon, Achievements; Req 30–32, tasks 26–33, shipped) and v5 = Duel Night (Req 33, tasks 34–38) in the original spec. The ML upgrade is v6 and has its own spec.
+
+- **Goal:** in-depth ML learning plus a portfolio project. The jam is over, so theme and content can change, but the game must stay playable.
+- **Spec:** `.kiro/specs/living-ecosystem-engine/`. `requirements.md` and `design.md` approved (24 requirements, phases P0–P10). `tasks.md` written: 33 top-level tasks, one checkpoint per phase, optional `*` test tasks. The P1 re-record of goldens (task 4.6) should be its own commit.
+- **Background:** the user's AI conversations are in `upgrade_to_ml/conversation_with_gpt/` (the source of the MLEE idea) and `upgrade_to_ml/conversation_with_gemini/`.
+
+## Progress
+
+- **Progress:** tasks 1.1–1.4 and 2.1 done (1.5 skipped by the user: optional property tests). Next: 2.2 (ModelRegistry).
+
+## Working alongside Snowmageddon (winter jam)
+
+A separate agent builds the winter jam mode in its own git worktree (`game-snow/`, branches `feat/snow-*`, context file `PROJECT_CONTEXT_SNOW.md`, spec `.kiro/specs/winter-jam-snowmageddon/`). MLEE work must not modify `src/winter/`, `tests/winter/`, winter assets, the winter spec or `PROJECT_CONTEXT_SNOW.md`, and must keep any winter integrations when editing shared files (TitleScene, Session, Sim, data, package.json, .gitignore, …).
+
+- **Winter coordination points** (flag to the user before the task starts):
+  - `.gitignore` has a `*.md` rule with exceptions for the `PROJECT_CONTEXT*.md` files and `**/specs/**/*.md`, so those can be committed (a worktree only contains committed files). Future `docs/mlee/*.md`, `ml/README.md`, model cards and `ml/reports/*.md` are still ignored and need exceptions, starting with task 3 (`docs/mlee/ARCHITECTURE.md`).
+  - P1 (task 4) changes shared Sim code: `DamageQueue.push` gains a family argument (9 call sites), `damagePlayer` gains a source argument, `EnemyStore` gains `resist`/`variant`, `BodyPartDef`/mutations gain a family, `enemyHit` events carry family/source, two new parts and two mutations are added, and the goldens are re-recorded as set `p1`. Winter code that reuses these through adapters must adapt after P1 merges.
+  - Classic `Sim`/`RunState`/`SimContext` import `src/ai` (inert disabled config and no-op hooks since 1.2/1.3). Winter reusing them pulls `src/ai` in transitively.
+  - Title screen: MLEE adds a research-data toggle (6.3), "Reset world" (18.2) and a Species Journal entry (25.2); winter adds its route there. Agree on layout.
+  - Other shared scene edits: GameScene event fan-out (6.3), UpgradeScene menu logging (6.3), ResultsScene export/evolution summary (6.3, 25.2), HudScene AI overlay (1.3, done).
+  - Dev ports: MLEE uses Vite 5191 and CDP 9481 for probes. Winter should pick others (e.g. 5192, 9482+).
+  - Deploys: both share the RUN game id. Whatever is deployed replaces the private release, so deploy only from merged `master` and say which features it contains.
+
+## Agreed decisions
+
+- Python trains and TypeScript runs the game; the browser never calls Python.
+- The world is per-player first, with a shared server-run world in a later phase.
+- Training data comes from bots in the real TS sim, driven from Python through a Node process. Human telemetry validates the bots.
+- Lore uses templates first, then a LoRA fine-tuned small language model with retrieval, run locally or on desktop.
+- Competitive modes keep the baseline AI.
+- The browser build stays deployable to RUN.
+- New damage families (e.g. venom, flame, frost, shock) give the Evolution layer real pressures.
+
+## Measurements
+
+- **Measured headless speed (for budgets):** real Sim in Node, invincible circling bot, full 540 s night in 9.5–13.5 s (40–57× real time, 132–169 avg enemies); last 2 minutes 17–21× at 330–375 enemies. Machine: 8 logical cores, 16 GB RAM, GTX 1050 4 GB. Python 3.14.3 installed; the lab plans to pin 3.12 via `uv` for library wheels.
+
+## Task notes
+
+### 1.1 Parity baseline
+
+- **Parity baseline:** `tests/fixtures/mlee/golden/p0/` (12 goldens + `manifest.json`, recorded from commit `da75f5d`, about 140 KB). `tests/mlee/unit/parity.test.ts` replays them on every `npm run test` (~10 s). If it fails, gameplay changed. That's a bug unless the change is deliberate, in which case re-record into a new set (`npm run goldens:record -- p1`) and switch `ACTIVE_GOLDEN_SET` in `tests/mlee/helpers/scripted.ts`.
+- Verified: a 1-point change to player speed makes all 12 replays fail; reverting makes them pass. Full suite 301 passed + 1 skipped (the recorder, which only runs via `npm run goldens:record`).
+
+### 1.2 Run configuration
+
+- **Run config (1.2):** `src/ai/contracts.ts` (AI modes, `RunConfig`, decision and artifact types, `GameRunMode`, which `Session.RunMode` now re-exports), `src/ai/runConfig.ts` (`deriveRunConfig`), `src/data/mlee.ts` (rates, intervals, budgets; `defaultNormalMode: 'disabled'`, so the shipped game is still the baseline), `src/ai/runAiState.ts` (`RunState.ai`, reset every run), `src/ai/MleeRuntime.ts` (`Session.mlee`, outlives runs). Competitive runs are never adaptive: an `adaptive` override becomes `observe`.
+- **Run starts:** every `sim.restart()` in TitleScene (normal, daily, challenge, duel), ResultsScene (Another Night) and GameScene (error-boundary restart) is preceded by `prepareMleeRun(session)`. `Sim.setRunConfig()` takes effect at the next restart only. A test fails if a scene adds a `sim.restart()` without the call.
+- Tests: `tests/mlee/unit/runConfig.test.ts` (11). Full suite 312 passed + 1 skipped; parity unchanged; build and size check pass (0.65 MB). Not browser-checked yet; the task 3 checkpoint includes a play-check.
+
+### 1.3 Hook systems and dev URLs
+
+- **Hooks (1.3):** `src/ai/hooks.ts` (`SimAiHooks`: observe, encounter, tactics; `NULL_AI_HOOKS`). Three always-present systems in `src/sim/systems/` (`AiObserveSystem` after the player, `EncounterSystem` before the SpawnDirector, `TacticSystem` before enemy AI) each check one RunConfig flag and call `ctx.ai`. `MleeRuntime.prepareRun` builds the hooks (no-ops for now); `Sim.setAiHooks` applies at restart like the config. `state.ai.hookCalls` counts calls per run.
+- **MLEE dev URLs** (dev builds only; production ignores them):
+
+  | URL | Look for |
+  |---|---|
+  | http://localhost:5173/?ai=observe&aiDebug=1 | Bottom-right purple overlay: `MLEE observe · normal`, telemetry on, threat shadow, every gameplay layer off, `world frozen`, the `obs` hook count rising (~60/s), `enc 0 · tac 0`. Play is identical to a normal run |
+  | http://localhost:5173/?ai=adaptive&aiDebug=1 | `MLEE adaptive`, all layers on, `world evolves at run end`, all three hook counts rising together. Play is still identical, because the hooks are no-ops until later phases |
+  | http://localhost:5173/?aiDebug=1, then a Daily or Duel run | `(competitive)` in the first line and every gameplay layer off; with `&ai=adaptive` added, the mode shows `observe` |
+- Verified in headless Edge (dev server): the overlay text and hook counts match the table for observe, adaptive and a plain URL (no overlay), with no console errors. Tests: `tests/mlee/unit/hooks.test.ts` (18), including observe and adaptive reproducing the golden runs exactly. Full suite 330 passed + 1 skipped; build and size check pass.
+
+### 1.4 Engine boundary
+
+- **Engine boundary (1.4):** `src/sim`, `src/ai` and `src/data` may only import each other. No packages, no browser or Vite globals (`window`, `document`, `fetch`, timers, `import.meta`), no wall clock or unseeded randomness. `tests/mlee/unit/boundaries.test.ts` enforces it on every test run, listing file, line and rule. The only exceptions are `globalThis.crypto` and `Math.random` in `newSeed()` (`SeededRNG.ts`), listed with reasons in `ALLOWLIST` in `tests/mlee/helpers/boundaries.ts`. Code that needs a browser API (e.g. the model registry's browser fetch and watchdog) must live outside these folders and be passed in.
+
+### 2.1 Schemas and SHA-256
+
+- **Schemas (2.1):** shared data formats are described once in TS with the builders in `src/ai/schemaGen.ts`. One descriptor gives a committed JSON Schema in `schemas/` (for Python) and a TS validator (`validate(bundle, defName, value)`). After changing a descriptor run `npm run schema:gen`; `tests/mlee/unit/schemas.test.ts` fails while a committed file is stale. Validate against `#/$defs/<name>` (for example `artifact.v1.json#/$defs/manifest`). Only the JSON Schema subset the TS validator implements can be expressed, so they agree; array-length rules are checked by the evaluators (2.3).
+- **Artifact format:** `schemas/artifact.v1.json` = `manifest` (model id, semver version, kind, exact input field order, outputs, min game version, payload SHA-256, cost estimate, dataset/commit, metrics) and a `payload` union with one format per model kind. Python `jsonschema` 4.26 is already installed globally and agreed with the TS validator on 24 cases (one-off check, files deleted).
+- **SHA-256:** `src/ai/registry/sha256.ts`, synchronous pure TS (Web Crypto is async and not everywhere). Matches NIST vectors and Node `crypto`, including non-ASCII and lone surrogates.

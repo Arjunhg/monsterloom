@@ -9,3 +9,14 @@ dist-ssr/
 coverage/
 rundot/docs/
 .rundot-docs/
+.wrangler/
+*.md
+!PROJECT_CONTEXT.md
+!PROJECT_CONTEXT_MLEE.md
+!PROJECT_CONTEXT_SNOW.md
+!PROJECT_CONTEXT_SNOW_MLEE.md
+!**/specs/**/*.md
+!docs/**/*.md
+!ml/**/*.md
+.partykit/
+*.txt
