@@ -1,0 +1,65 @@
+# Snowmageddon project context
+
+Winter-only handoff. Read this and the [task plan](.kiro/specs/winter-jam-snowmageddon/tasks.md) before editing. The [requirements](.kiro/specs/winter-jam-snowmageddon/requirements.md) define acceptance and the [design](.kiro/specs/winter-jam-snowmageddon/design.md) defines tuning. Update here at each phase and playable checkpoint.
+
+## Phase 0 · tasks 1–3 · audit and evidence
+
+- Worktree 'current dir path', branch feat/snow-p00-baseline. Clean start from merged master 2759a3fc094f7e4ac90e34ddffc4611fdcdd88b1 (PR #25). No locally visible unmerged MLEE branch required. Confirm current checkout and status each session.
+- Output is a headless test and winter documentation only. No new game mode, runtime edits, controls, visual captures, shared-file edits, golden updates, submission, commit or push. Owner handles Git and publication. Gate A still needs Phase 1 and 2.
+- Reserve Vite 5192 (strict port) and debugger 9482 or higher. MLEE uses 5191/9481. Never stop another agent's server. No server needed in Phase 0.
+- Keep PROJECT_CONTEXT.md for Classic and PROJECT_CONTEXT_MLEE.md for MLEE. Future combined work can use PROJECT_CONTEXT_SNOW_MLEE.md after separate approval. Do not touch MLEE schemas, generated files, tests or profile data. Discuss changes to shared entry points, package configuration and scene layout before editing. Preserve existing title controls and allow room for later journal/reset actions. Future MLEE damage families may change shared signatures and golden set. Recheck adapters against the merged version and run its active fixtures without regenerating them.
+
+### Inventory · 1.1
+
+- src/main.ts registers Boot, Title, Game, HUD, Upgrade and Results. TitleScene consumes pending friend challenges, claims ranked daily or starts practice, starts normal play and handles duel client/room entry. Those paths set runMode and prepareMleeRun before restart. Preserve pending launch precedence, room polling and exit. Winter should route before Classic start into its own session.
+- src/game/Session.ts owns the Classic Sim, meta bonuses, daily load and AI config. ResultsScene records pending daily before posting, tracks finishes, awards progression once, saves, shares cards and polls duels. Never call Classic settlement or daily claims from winter. Use PlatformService, never direct SDK access.
+- Sim creates RunState from seed/config/bonuses and a disabled default RunConfig, creates context with null hooks and runs at 60 Hz. Current order is clock → player → observe → Blood Moon → encounter → spawn → boss → tactic → enemy AI → spatial index → separation → merge → abilities → mutations → projectiles → damage → Frenzy → contact → orbs → tokens → energy. Pauses stop stepping.
+- The merged baseline already contains AI contracts, hooks, schemas and registry. Classic Sim transitively imports AI. Its disabled config and NULL_AI_HOOKS suffice for this Classic benchmark only. Winter core must stay independent. Never let dev ai/aiDebug flags, MLEE.defaultNormalMode or model availability set winter behaviour. No branch-only symbols used.
+- Classic parity set p0 selected by tests/mlee/helpers/scripted.ts at this revision. Preserve it. Do not use the MLEE helper as a test dependency. Recheck ACTIVE_GOLDEN_SET after the other stream promotes p1.
+
+### Verification · 1.2 and 2.1
+
+Node 22.12.0, isolated npm ci from package-lock.json. Before edits npm test passed 389 tests with two skipped. npm run build passed (Vite 6.4.1, existing 534.99 kB main chunk warning). npm run check:size passed with relative paths. dist contained 681,262 bytes of 15,728,640, leaving 15,047,378 bytes (14.35 MiB). D12's provisional extra 4 MiB is inside that allowance. No claim about mobile runtime performance.
+
+After the fixture was added the full suite with SNOW_BASELINE=1 passed 396 tests with two skipped. The standalone strict TypeScript check passed. No failing seeds.
+
+Run from this worktree in PowerShell. The six expensive cases are opt-in. The summary unit test runs by default.
+
+~~~powershell
+$env:SNOW_BASELINE = '1'
+try {
+  npm.cmd test -- tests/winter/openingBaseline.test.ts --reporter=verbose --silent=false
+} finally {
+  Remove-Item Env:SNOW_BASELINE
+}
+node node_modules/typescript/bin/tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler --skipLibCheck tests/winter/openingBaseline.test.ts src/vite-env.d.ts
+~~~
+
+### Opening evidence · 2.2
+
+Classic only, fresh seeds 1–100 per row. First offer picked automatically, level before token. No bonus, no AI. Script uses independent seeded headings, circle turns at 1.2 radians/s. Trials clone the config, add evenly spaced imps and fire three 12-damage globs every 0.45s. Four, five and eight use respective radius/pickup pairs 280/140, 280/170 and 230/165. Continue to death or cutoff even after a choice. These are measurements of simulated inputs, not player retention.
+
+Seconds shown as Q1 / median / Q3 using sorted ranks 25, 50, 75 across all 100, then missing count in parentheses. Dash means rank unreached. All runs killed at least one enemy. No mutation or Frenzy in any cohort (100 missing each). Death column gives actual deaths rather than missing count. Early hurt includes first damage through offer tick or observation end if no menu. No ties occurred.
+
+| Cohort | Kill | First hit | Playable offer | Death quartiles | Deaths | Early hurt (without offer) |
+|---|---|---|---|---|---:|---|
+| Script 60s | 5.5/7.4/9.1 | 10.3/12.1/17.0 (0) | 27.1/32.0/40.0 (18) | 35.8/44.9/53.9 | 86 | 99 (18) |
+| Idle 60s | 5.4/7.1/7.5 | 11.8/14.8/17.5 (0) | –/–/– (85) | 22.1/23.9/26.3 | 99 | 100 (85) |
+| Circle 60s | 6.0/7.1/9.2 | 6.5/9.6/12.6 (0) | 26.6/35.6/50.3 (20) | 51.6/56.1/– | 65 | 100 (20) |
+| Four 20s | 0.6/0.6/0.6 | –/–/– (98) | 15.5/18.6/– (38) | –/–/– | 0 | 1 (1) |
+| Five 20s | 0.6/0.6/0.6 | –/–/– (91) | 7.6/11.2/15.4 (7) | –/–/– | 0 | 8 (0) |
+| Eight 20s | 0.4/0.5/0.5 | 1.6/–/– (52) | 2.6/2.9/4.1 (2) | –/–/– | 0 | 41 (0) |
+
+Historical first-level counts match. Idle seed 88 reached threshold on fatal tick 1801. Contact ends the run, OrbSystem still credits energy and EnergySystem suppresses the menu. Thus 16 idle thresholds but only 15 playable offers. Other cohorts match threshold and offer counts. Tick × SIM_STEP avoids accumulated-clock rounding near tenths. Prefer five for later D03 testing. It meets the exploratory timing and early-hit targets but seven runs still missed a choice. Test the real tutorial guarantees separately.
+
+### Frozen Phase 0 scope · 3.1
+
+- Candidate manifest snow-p0-a for [Snow Surprise](https://run.world/jams/). [Official rules](https://policy.run.world/winterjam-rules.html) §§1, 7–9 specify the themed work and entry window from Dec 17 2026 noon PT to Jan 11 2027 noon PT. Preserve dated original work and credit every team member. Reconfirm eligibility, live status and deadlines before release.
+- Include independent 300s solo run, gated opening, starter, discoverable drifts, Avalanche/Glacier/Golden, Maw/Arms/Eye/Wings and their counters, Northern Lights/Abominable Beast, Apocalypse/Frozen Time/Mutation Madness, rules director, imps/shamblers/burrowers, merges, elites, Rimejaw/Bellback/Frost Mother, required anatomy and cues, accessibility, recap, retry and local metrics. No MLEE dependency. Optional content stays hidden until enabled and tested.
+- No winter assets created yet. NOTICE.md identifies Arjun Sharma as project author, original procedural game art/audio under project MIT, separate RUN template terms in LICENSE-RUN.txt and separate brand rights. Check src/render/textures.ts and src/juice/AudioManager.ts for existing sources. Do not assume thumbnail rights. Record each new asset's author, source, permission, dimensions/duration and compressed weight before enabling. Confirm final contributor list with owner.
+- No verified winter ranked board, atomic attempt service, invite route or aggregate reporting permission. Keep these off. Existing Classic features do not prove winter support. No live service calls in Phase 0.
+- Owner releases only from reviewed merged master. List included modes, run tests/build/size, verify current known-good build and rollback path in RUN, then private smoke, public visibility and separate Creator Hub entry with confirmation. One shared RUN ID, coordinate private slot. PROJECT_CONTEXT.md records public v1.0.18 and private v1.0.19 historically. Neither is verified live here. Preserve a known-good merged artifact before release and restore through owner-approved release flow if needed. Commit 2759a3f is the tested local pre-winter source fallback, not a verified public release.
+
+## Next
+
+After owner review and merge, start Phase 1 task 4 on feat/snow-p01-isolation from updated master. Coordinate TitleScene routing with MLEE first. Validate both manifests in task 5. No gameplay changes in this phase.

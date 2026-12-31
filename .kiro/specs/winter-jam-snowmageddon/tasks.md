@@ -2,9 +2,9 @@
 
 ## Overview
 
-Planning only. Nothing below is implemented or signed off. Read [requirements.md](requirements.md) and [design.md](design.md) first. Preserve the current worktree, including concurrent MLEE work. Resolve actual paths at implementation time. Proposed winter modules may be grouped differently if the dependency boundaries remain intact.
+Phase 0 audit complete. Gameplay implementation has not started. Read [requirements.md](requirements.md) and [design.md](design.md) first. Preserve the current worktree, including concurrent MLEE work. Resolve actual paths at implementation time. Proposed winter modules may be grouped differently if the dependency boundaries remain intact.
 
-- Each checked item requires implementation and its listed verification. At the first winter implementation task create `PROJECT_CONTEXT_SNOW.md` at the winter worktree root if absent. Read it at the start of every later session and update it after every phase and playable checkpoint. Record branch, base commit, task IDs, enabled scope, controls, test commands and outcomes, failing seeds, build and visual evidence, shared files touched, outstanding risks and next steps. Reserve `PROJECT_CONTEXT.md` for Classic and MLEE. Never update it for winter.
+- Each checked item requires implementation and its listed verification. At the first winter implementation task create `PROJECT_CONTEXT_SNOW.md` at the winter worktree root if absent. Read it at the start of every later session and update it after every phase and playable checkpoint. Record branch, base commit, task IDs, enabled scope, controls, test commands and outcomes, failing seeds, build and visual evidence, shared files touched, outstanding risks and next steps. Reserve `PROJECT_CONTEXT.md` for Classic, `PROJECT_CONTEXT_MLEE.md` for MLEE and `PROJECT_CONTEXT_SNOW_MLEE.md` for a future joint integration. Use Vite 5192 and debugger 9482 or higher. Coordinate shared changes and release only from reviewed merged master.
 - Use a dedicated winter Git worktree when MLEE work is concurrent. Confirm working directory, branch and status before editing. Leave the MLEE checkout and its pending changes alone. Suggested phase branches are `feat/snow-p00-baseline`, `feat/snow-p01-isolation`, etc. Use `feat(snow): …` for PR titles. Base each phase on the latest merged master, or explicitly record the parent branch for stacked PRs. The owner handles commits, pushes and PRs.
 - Keep winter changes in `src/winter/`, `tests/winter/` and winter-owned assets and docs. Do not edit MLEE code, schemas, fixtures or tests. Coordinate any overlapping edits to shared entry points, configuration or tooling before changing them. Keep shared diffs small and review both suites against the merged base. Branch names convey intent only.
 - At worktree setup, verify these local specs and the winter handoff are available. Ignored files do not follow a new checkout automatically. Preserve the latest numbered task list and handoff between branches. Never overwrite a newer local copy or change ignore rules as part of a gameplay task.
@@ -25,14 +25,14 @@ Planning only. Nothing below is implemented or signed off. Read [requirements.md
 
 ### Phase 0 — Audit and evidence
 
-- [ ] 1. [P0] Baseline inventory. Depends on none. R01 R03 R26 R28 · D01 D14.
-  - [ ] 1.1 Inspect git status, current scene entry points, daily and multiplayer dispatch, RunState construction, system order, AI switches, asset source and package size. Record which symbols exist only on the MLEE branch.
-  - [ ] 1.2 Run npm test, npm run build and npm run check:size before edits. Preserve results and separate pre-existing failures. Record Classic golden set and social/save behaviour without rewriting them.
-- [ ] 2. [P0] Reproduce opening data. Depends on 1. R02 R05 R24 · D03 D14.
-  - [ ] 2.1 Add an isolated headless measurement fixture following tests/mlee/helpers/scripted.ts behaviour without importing MLEE tests. Track choice and damage order by tick. Simulate 100 seeds per style plus the three 20s variants from requirements.
-  - [ ] 2.2 Report median, quartiles, unreached milestones and deaths separately. Investigate drift from historical values before treating them as a baseline.
-- [ ] 3. [P0] Freeze submission manifest. Depends on 1. R01 R28 · D01 D12.
-  - [ ] 3.1 Record eligible work window, original asset provenance, contributors and proposed P0 manifest. Confirm shipping workflow, rollback build and available size headroom. Identify unavailable optional services.
+- [x] 1. [P0] Baseline inventory. Depends on none. R01 R03 R26 R28 · D01 D14.
+  - [x] 1.1 Inspect git status, current scene entry points, daily and multiplayer dispatch, RunState construction, system order, AI switches, asset source and package size. Record which symbols exist only on the MLEE branch.
+  - [x] 1.2 Run npm test, npm run build and npm run check:size before edits. Preserve results and separate pre-existing failures. Record Classic golden set and social/save behaviour without rewriting them.
+- [x] 2. [P0] Reproduce opening data. Depends on 1. R02 R05 R24 · D03 D14.
+  - [x] 2.1 Add an isolated headless measurement fixture following tests/mlee/helpers/scripted.ts behaviour without importing MLEE tests. Track choice and damage order by tick. Simulate 100 seeds per style plus the three 20s variants from requirements.
+  - [x] 2.2 Report median, quartiles, unreached milestones and deaths separately. Investigate drift from historical values before treating them as a baseline.
+- [x] 3. [P0] Freeze submission manifest. Depends on 1. R01 R28 · D01 D12.
+  - [x] 3.1 Record eligible work window, original asset provenance, contributors and proposed P0 manifest. Confirm shipping workflow, rollback build and available size headroom. Identify unavailable optional services.
 
 ### Phase 1 — Mode isolation
 
