@@ -82,6 +82,17 @@ Branch feat/snow-p02-deterministic-core from aff9f1c (PR #28). Only winter code,
 - Browser smoke at 725×650 verified keyboard movement, drag, pause at 4:56, resume, new session at 5:00 with a fresh seed, and return to the original menu. Physical phone, live RUN services and later combat remain unverified.
 - Verification from game-snow with SNOW_BASELINE=1 and npm.cmd test passed 471 tests with 2 skipped. Standalone strict TypeScript checks on core, boundary and routing tests passed. npm.cmd run build and npm.cmd run check:size passed at 0.65 MiB. Existing Vite >500 kB main chunk warning remains. No failing seeds.
 
+## Phase 3 · task 8 · first-minute timeline
+
+Branch feat/snow-p03-first-minute from b8036f9 (merged master). Only winter core, tests and handoff files changed. No shared files, MLEE, dependencies or fixture edits.
+
+- Opening.ts stages tick zero before aim. WinterRun calls scheduleOpening before movement and settleOpening after collection and terminal arbitration. Opening state, handles, feed carry and spawn draws participate in hashes. Reliable cues include target generations, world coordinates, headings in radians, expiry and locked lane data where applicable. Presentation may drain facts without affecting gameplay.
+- Tick log for a stationary no-pickup run (seed 42, 60 Hz): five imps at 0, alternating feed 180/270/360/450, ridge 300, window 480, pull 660, cache +6 and pack 720, harmless lane 780→900, ring 1080→1200, second window 1260, cache +8 at 1440, fusion check 1500, crest 1680, gold 1860, ordinary offers 1920, missed drift 2220→2280 (+6), paired tracks 2400→2520 and 2580→2700, quarter traffic 3000, shadow 3120, crack 3360, Rimejaw and tell 3600. Boss timeout 5100, ordinary director eligible 5400.
+- D03 feed uses [3,8) then scripted encounters until D09 budget starts at 25s. Teaching pack tracks movement during its staging second only. Paired tracks reserve both world X coordinates at 40s with 168 units clear after expansion. Later hazard systems must recheck safety, handle offscreen warnings and transfer active lane ownership on entry. No ball collision, shatter or damage yet.
+- Task 10 must debit the first two costs and increment opening.paid by the spend. Until then caches top up to cumulative 6/14 and do not force a menu. No automatic choice. Task 17 must share the gold drift release across other triggers. Task 27 must consult ordinaryDirectorAllowed before scheduling, keeping decide as a policy primitive. Later actors and boss logic consume these spawn refs and cues without duplicating spawns.
+- Preview controls and appearance unchanged from Phase 2. No new rendering, audio or browser evidence this phase. Task 33 integration and Gate B remain open. Death test injects lethal HP before a cache until combat exists.
+- Verification: SNOW_BASELINE=1 with npm.cmd test passed 481 tests (2 skipped), including 10 new opening tests. Strict standalone TypeScript check on tests/winter/opening.test.ts, npm.cmd run build and npm.cmd run check:size passed (0.65 MB). Existing Vite main chunk warning above 500 kB remains. No failing seeds.
+
 ## Next
 
-After owner review and merge, Phase 3 task 8 is the opening timeline. Start from the newly merged base. Keep timing and scene readouts separate, use the active tick for every beat, and retain replay and isolation coverage.
+After owner review and merge, Phase 4 tasks 9 and 10 add immediate combat and offer gates. Continue in the dedicated Snow worktree.

@@ -3,8 +3,8 @@ import { digest, Streams } from './determinism';
 import { Entities, type Ref } from './Entities';
 import { observe, POLICY_VERSION, resolveChoice, type Candidate, type Decision, type Observation } from './policy';
 
-export const HZ = 60;
-export const VIEW = Object.freeze({ width: 720, height: 1560 });
+import { HZ, VIEW, openingState, scheduleOpening, settleOpening, type OpeningCue } from './Opening';
+export { HZ, VIEW };
 type Rules = ReturnType<typeof prepareWinter>;
 type Reason = 'user' | 'blur';
 type Outcome = 'defeat' | 'boss' | 'dawn';
@@ -19,7 +19,7 @@ type Offer = Readonly<{ id: number; options: readonly string[] }>;
 type Fact = Readonly<{
   tick: number; sequence: number; kind: 'entrance' | 'warning' | 'transition' | 'choice' | 'outcome' | 'impact';
   source?: Ref; target?: Ref; x: number; y: number; cause: string; magnitude?: number;
-  oldForm?: string; newForm?: string; expiry?: number;
+  heading?: number; lane?: OpeningCue['lane']; oldForm?: string; newForm?: string; expiry?: number;
 }>;
 
 export function direction(x: number, y: number): Input {
@@ -35,7 +35,7 @@ export function outcome(hp: number, bossKilled: boolean, tick: number, end: numb
 
 function initialState() {
   return {
-    tick: 0,
+    tick: 0, opening: openingState(),
     player: { x: 0, y: 0, facing: 1, hp: 100, invulnerableUntil: 90 },
     energy: 0, score: 0, result: null as Readonly<{ outcome: Outcome; score: number; tick: number }> | null,
     input: direction(0, 0), paused: { user: false, blur: false },
@@ -69,6 +69,7 @@ export class WinterRun {
     this.streams = new Streams(this.header.rulesVersion, this.header.seed);
     this.entities = new Entities(rules.data.caps);
     this.emit('entrance', 'start');
+    scheduleOpening(this.state, this.entities, this.streams, this.openingCue);
   }
 
   get rulesDurationTicks() { return this.rules.data.duration * HZ; }
@@ -94,6 +95,12 @@ export class WinterRun {
     return { header: this.header, commands: this.commands.slice(), checkpoints: this.checkpoints.slice(),
       decisions: this.state.director.decisions.slice(), tick: this.tick, hash: this.hash() };
   }
+
+  private readonly openingCue = (cue: OpeningCue) => {
+    const { player, tick } = this.state;
+    this.reliable.push(Object.freeze({ tick, sequence: this.sequence++, x: player.x, y: player.y,
+      kind: 'transition' as const, ...cue }));
+  };
 
   private emit(kind: Fact['kind'], cause: string, magnitude?: number) {
     const { player, tick } = this.state;
@@ -171,6 +178,13 @@ export class WinterRun {
     return true;
   }
 
+  // Scheduling gate for ordinary events and ambient passes. decide() remains
+  // the low-level policy seam used independently by replay and policy tests.
+  get ordinaryDirectorAllowed() {
+    return !this.result && !this.paused && this.tick >= this.state.opening.directorFrom &&
+      !this.state.opening.boss;
+  }
+
   // The director supplies only eligible rows. No policy parameter is accepted here.
   decide(candidates: readonly Candidate[]): Decision | null {
     if (this.result || this.paused) return null;
@@ -213,11 +227,25 @@ export class WinterRun {
         this.entities.get(status.source) && this.entities.get(status.target));
     }
     const p = s.player;
+    if (s.tick <= 60 * HZ && p.hp > 0) {
+      if (s.input.x || s.input.y) s.opening.heading = Math.atan2(s.input.y, s.input.x);
+      scheduleOpening(s, this.entities, this.streams, this.openingCue);
+      s.director.occupiedLanes = s.opening.lanes.map(lane => lane.x);
+      if (s.opening.boss) s.director.phase = 'boss';
+    }
+    const boss = s.opening.boss;
+    if (boss && (s.tick >= 85 * HZ || !this.entities.get(boss))) {
+      if (this.entities.release(boss)) this.openingCue({ cause: 'boss-retreat', target: boss });
+      s.opening.boss = null;
+      s.opening.directorFrom = s.tick + 5 * HZ;
+      s.director.phase = 'relief';
+    }
     p.x += s.input.x * 220 / (1024 * HZ);
     p.y += s.input.y * 220 / (1024 * HZ);
     if (s.input.x) p.facing = Math.sign(s.input.x);
     // Future combat and contact systems resolve here before terminal arbitration.
     const end = outcome(p.hp, s.boss.finalKilled, s.tick, this.rulesDurationTicks);
+    if (!end && s.tick <= 60 * HZ) settleOpening(s, this.entities, this.openingCue);
     if (end) {
       s.result = Object.freeze({ outcome: end, score: s.score, tick: s.tick });
       s.offers.length = 0;
