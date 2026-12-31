@@ -2,7 +2,7 @@
 
 ## Overview
 
-Phases 0 and 1 complete. Development preview only. The simulation begins in Phase 2. Read [requirements.md](requirements.md) and [design.md](design.md) first. Preserve the current worktree, including concurrent MLEE work. Resolve actual paths at implementation time. Proposed winter modules may be grouped differently if the dependency boundaries remain intact.
+Phases 0–2 complete. Gate A verified. The development preview supports movement, pause and retry. Read [requirements.md](requirements.md) and [design.md](design.md) first. Preserve the current worktree, including concurrent MLEE work. Resolve actual paths at implementation time. Proposed winter modules may be grouped differently if the dependency boundaries remain intact.
 
 - Each checked item requires implementation and its listed verification. At the first winter implementation task create `PROJECT_CONTEXT_SNOW.md` at the winter worktree root if absent. Read it at the start of every later session and update it after every phase and playable checkpoint. Record branch, base commit, task IDs, enabled scope, controls, test commands and outcomes, failing seeds, build and visual evidence, shared files touched, outstanding risks and next steps. Reserve `PROJECT_CONTEXT.md` for Classic, `PROJECT_CONTEXT_MLEE.md` for MLEE and `PROJECT_CONTEXT_SNOW_MLEE.md` for a future joint integration. Use Vite 5192 and debugger 9482 or higher. Coordinate shared changes and release only from reviewed merged master.
 - Use a dedicated winter Git worktree when MLEE work is concurrent. Confirm working directory, branch and status before editing. Leave the MLEE checkout and its pending changes alone. Suggested phase branches are `feat/snow-p00-baseline`, `feat/snow-p01-isolation`, etc. Use `feat(snow): …` for PR titles. Base each phase on the latest merged master, or explicitly record the parent branch for stacked PRs. The owner handles commits, pushes and PRs.
@@ -45,12 +45,12 @@ Phases 0 and 1 complete. Development preview only. The simulation begins in Phas
 
 ### Phase 2 — Deterministic core
 
-- [ ] 6. [P0] Run data and stepping. Depends on 5. R03 R05 R25 R26 · D02 D14.
-  - [ ] 6.1 Define header, fixed arena, sidecar stores, generational references, commands, independent RNG and event facts. Wire movement, fixed ticks, pause reasons, terminal arbitration and clean restart.
-  - [ ] 6.2 Verify D14 properties 1 and 2 at 30/60/120 Hz presentation, background interruptions and identical accepted choices. Compare hashes and first stream draws.
-- [ ] 7. [P0] Decision seam. Depends on 6. R13 R26 R27 · D13.
-  - [ ] 7.1 Supply frozen observations, candidate IDs, single roll and deterministic default. Refuse external policy selection in jam composition. Add tests for invalid suggestions using local fakes only.
-  - [ ] 7.2 Check import graph, no model fetch or AI telemetry, no inherited adaptive flags, no extra draw on refusal. Pass property 10 and Gate A.
+- [x] 6. [P0] Run data and stepping. Depends on 5. R03 R05 R25 R26 · D02 D14.
+  - [x] 6.1 Define header, fixed arena, sidecar stores, generational references, commands, independent RNG and event facts. Wire movement, fixed ticks, pause reasons, terminal arbitration and clean restart.
+  - [x] 6.2 Verify D14 properties 1 and 2 at 30/60/120 Hz presentation, background interruptions and identical accepted choices. Compare hashes and first stream draws.
+- [x] 7. [P0] Decision seam. Depends on 6. R13 R26 R27 · D13.
+  - [x] 7.1 Supply frozen observations, candidate IDs, single roll and deterministic default. Refuse external policy selection in jam composition. Add tests for invalid suggestions using local fakes only.
+  - [x] 7.2 Check import graph, no model fetch or AI telemetry, no inherited adaptive flags, no extra draw on refusal. Pass property 10 and Gate A.
 
 ### Phase 3 — First minute
 

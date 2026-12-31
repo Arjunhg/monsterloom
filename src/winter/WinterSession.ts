@@ -1,9 +1,10 @@
+import { WinterRun } from './core/WinterRun';
 import type { prepareWinter } from './data/catalog';
 
 type Rules = ReturnType<typeof prepareWinter>;
 export type WinterState =
   | { phase: 'closed' | 'loading' | 'error' }
-  | { phase: 'ready'; seed: number; rules: Rules };
+  | { phase: 'ready'; seed: number; rules: Rules; run: WinterRun };
 
 export class WinterSession {
   private generation = 0;
@@ -23,7 +24,8 @@ export class WinterSession {
     try {
       const rules = await this.load();
       if (this.generation !== generation) return;
-      this.current = { phase: 'ready', rules, seed: this.nextSeed() >>> 0 };
+      const seed = this.nextSeed() >>> 0;
+      this.current = { phase: 'ready', rules, seed, run: new WinterRun(rules, seed) };
     } catch {
       if (this.generation !== generation) return;
       this.current = { phase: 'error' };
