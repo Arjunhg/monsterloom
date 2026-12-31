@@ -98,16 +98,20 @@ export default class TitleScene extends Phaser.Scene {
     this.add.tileSprite(0, H * 0.45, W, H * 0.55, TEX.ground).setOrigin(0, 0).setAlpha(0.7);
     this.add.image(cx, H / 2, TEX.vignette).setDisplaySize(W, H);
 
+    const showWinter = import.meta.env.DEV && new URLSearchParams(window.location.search).get('snow') === '1';
+    // Make room for one extra mode row without moving settings or the footer.
+    const headerY = oy - (showWinter ? 108 : 0);
+
     // Moon.
     const moon = this.add.graphics();
     moon.fillStyle(PALETTE.dawn, 0.9);
-    moon.fillCircle(ox + 560, oy + 200, 70);
+    moon.fillCircle(ox + 560, headerY + 200, 70);
     moon.fillStyle(PALETTE.night, 1);
-    moon.fillCircle(ox + 590, oy + 180, 62);
+    moon.fillCircle(ox + 590, headerY + 180, 62);
 
     // Title.
     this.add
-      .text(cx, oy + 360, 'Monster Mash\nSurvivor', {
+      .text(cx, headerY + 360, 'Monster Mash\nSurvivor', {
         fontFamily: FONT,
         fontSize: '84px',
         fontStyle: 'bold',
@@ -120,18 +124,47 @@ export default class TitleScene extends Phaser.Scene {
 
     // Bobbing player blob.
     this.bonesText = this.add
-      .text(cx, oy + 480, '', { fontFamily: FONT, fontSize: '34px', color: '#ffd166' })
+      .text(cx, headerY + 480, '', { fontFamily: FONT, fontSize: '34px', color: '#ffd166' })
       .setOrigin(0.5);
     this.badgesText = this.add
-      .text(cx, oy + 522, '', { fontFamily: FONT, fontSize: '24px', color: PALETTE.textDim })
+      .text(cx, headerY + 522, '', { fontFamily: FONT, fontSize: '24px', color: PALETTE.textDim })
       .setOrigin(0.5);
     this.refreshBones();
 
-    const blob = this.add.image(cx, oy + 640, TEX.playerBody).setScale(3);
-    this.tweens.add({ targets: blob, y: oy + 610, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const blob = this.add.image(cx, headerY + 640, TEX.playerBody).setScale(3);
+    this.tweens.add({ targets: blob, y: headerY + 610, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+
+    // Keep the preview off production builds and wait for launch-link priority.
+    if (showWinter) {
+      let active = true;
+      let loading = false;
+      const startWinter = () => {
+        if (loading || this.starting || this.duelPanel || this.lbPanel || this.unlockPanel) return;
+        loading = true;
+        const session = getSession();
+        void Promise.all([session.challengeReady, import('../winter/WinterScene')]).then(([, winter]) => {
+          loading = false;
+          if (!active || !this.scene.isActive(SCENE.title) || this.starting ||
+              session.pendingChallenge || this.duelPanel || this.lbPanel || this.unlockPanel) return;
+          const { WINTER_SCENE, WinterScene } = winter;
+          this.starting = true;
+          if (!this.game.scene.keys[WINTER_SCENE]) this.scene.add(WINTER_SCENE, WinterScene, false);
+          this.scene.start(WINTER_SCENE);
+        }, () => {
+          loading = false;
+          if (active && !this.starting) this.showToast('Winter load failed. Tap again to retry.');
+        });
+      };
+      this.makeButton(cx, oy + 842, 440, 92, 'Snowmageddon · 5 min', '34px', startWinter);
+      this.input.keyboard?.on('keydown-W', startWinter);
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        active = false;
+        this.input.keyboard?.off('keydown-W', startWinter);
+      });
+    }
 
     // Start button (big tap target, Req 1.5).
-    this.makeButton(cx, oy + 830, 460, 120, 'Start Night', '56px', () => this.startRun());
+    this.makeButton(cx, headerY + 830, 460, 120, 'Start Night', '56px', () => this.startRun());
     this.dailyButtonText = this.makeButton(cx, oy + 950, 440, 92, 'Daily Challenge', '40px', () => this.startDaily());
     this.makeButton(cx - 226, oy + 1062, 214, 84, 'Unlocks', '32px', () => this.openUnlocks());
     this.makeButton(cx, oy + 1062, 214, 84, 'Duel Night', '32px', () => this.openDuel());
@@ -278,7 +311,7 @@ export default class TitleScene extends Phaser.Scene {
   private refreshDailyLabel(): void {
     const session = getSession();
     const ranked = session.daily.rankedAvailable(utcDateKey());
-    this.dailyButtonText?.setText(ranked ? 'Daily Â· Ranked' : 'Daily Â· Practice');
+    this.dailyButtonText?.setText(ranked ? 'Daily · Ranked' : 'Daily · Practice');
   }
 
   /** Starts the pending friend-challenge run with its encoded seed (Req 28.4). */
