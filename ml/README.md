@@ -64,16 +64,69 @@ Keep the `<2.15` bound. A newer PyTorch would install fine but fail on this GPU 
 
 `python -m mlee` works the same as `mlee`.
 
+## Experiments
+
+Every training run takes one YAML file from `configs/`:
+
+```yaml
+experiment: profiler          # MLflow experiment name (lowercase, -, _)
+run_name: gmm-k4              # optional
+seed: 1234                    # master seed, 0..2^32-1
+dataset: data/processed/ds-0007/manifest.json   # optional, relative to ml/
+params:                       # model settings, logged as MLflow params
+  n_components: 4
+tags:                         # optional
+  purpose: baseline
+```
+
+Unknown keys, duplicate keys, a boolean or out-of-range seed, and non-plain values (dates, NaN) are errors. Nested params are logged as dotted names (`model.n_init`).
+
+A script wraps its work in `tracked_run`:
+
+```python
+from mlee.config import load_config
+from mlee.tracking import tracked_run
+
+cfg = load_config("configs/smoke.yaml")
+with tracked_run(cfg) as run:
+    model = KMeans(..., random_state=run.sub_seed("model")).fit(x)
+    run.log_metrics({"inertia": model.inertia_})
+    run.log_json("cluster_sizes.json", sizes)
+```
+
+On entry `tracked_run` seeds `random`, NumPy and PyTorch (with deterministic algorithms on). It then records the following with the run:
+- the params;
+- the seed;
+- the config file, plus its resolved form and content hash;
+- the git commit, and whether the tree had uncommitted changes;
+- the dataset manifest and its SHA-256;
+- the Python and library versions.
+
+A run that raises is marked `FAILED`. Use `run.sub_seed(name)` or `run.rng(name)` for each random step. They give independent, stable seeds, so adding a step doesn't change the others.
+
+For RL, `run.tensorboard_dir()` is the log folder to pass to Stable-Baselines3 (`tensorboard_log=`). `run.tensorboard_writer()` gives a PyTorch `SummaryWriter`. The event files are copied into the run's artifacts when it ends.
+
+Runs are stored in `ml/mlruns/`: SQLite database `mlflow.db`, `artifacts/`, `tensorboard/`. MLflow 3 refuses its old folder-based store by default, so the lab uses SQLite, which needs no server. To browse:
+
+```powershell
+cd ml
+uv run mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db
+uv run tensorboard --logdir mlruns/tensorboard
+```
+
+`configs/smoke.yaml` is a tiny K-Means run that the tests use to check reproducibility. The same seed gives the same metrics.
+
 ## Layout
 
 ```
 ml/
   pyproject.toml  uv.lock  .python-version   project, pinned dependencies, Python 3.12
-  src/mlee/                                  the package (cli.py, doctor.py, paths.py; more per task)
+  src/mlee/                                  the package (cli, doctor, paths, config, seeding, tracking; more per task)
+  configs/                                   one YAML per experiment
   tests/                                     pytest + Hypothesis
   data/        (git-ignored)                 datasets
   artifacts/   (git-ignored)                 training outputs before promotion
-  mlruns/      (git-ignored)                 experiment tracking store
+  mlruns/      (git-ignored)                 experiment tracking store (MLflow SQLite, artifacts, TensorBoard)
   reports/                                   phase reports and plots (committed)
 ```
 
