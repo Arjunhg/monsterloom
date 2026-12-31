@@ -572,6 +572,70 @@
           "$ref": "#/$defs/linear-ts"
         }
       ]
+    },
+    "indexEntry": {
+      "description": "One model in a set",
+      "type": "object",
+      "properties": {
+        "modelId": {
+          "description": "Must equal the manifest modelId",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "manifest": {
+          "description": "Manifest path, relative to the models root",
+          "type": "string",
+          "pattern": "^(?!.*\\.\\.)[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*\\.json$"
+        },
+        "payload": {
+          "description": "Payload path, relative to the models root",
+          "type": "string",
+          "pattern": "^(?!.*\\.\\.)[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*\\.json$"
+        }
+      },
+      "required": [
+        "modelId",
+        "manifest",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    "index": {
+      "description": "public/models/index.json: which artifacts make up each model set",
+      "type": "object",
+      "properties": {
+        "formatVersion": {
+          "description": "Index format version",
+          "const": 1
+        },
+        "sets": {
+          "description": "Model sets by id; a RunConfig names one set",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "models": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/indexEntry"
+                }
+              }
+            },
+            "required": [
+              "models"
+            ],
+            "additionalProperties": false
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          }
+        }
+      },
+      "required": [
+        "formatVersion",
+        "sets"
+      ],
+      "additionalProperties": false
     }
   }
 }

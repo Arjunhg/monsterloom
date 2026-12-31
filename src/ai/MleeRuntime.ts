@@ -9,11 +9,32 @@
  */
 import { DISABLED_RUN_CONFIG, type RunConfig } from './contracts';
 import { NULL_AI_HOOKS, type SimAiHooks } from './hooks';
+import type { ModelRegistry } from './registry/ModelRegistry';
+import type { LoadReport } from './registry/types';
+
+export interface MleeRuntimeOptions {
+  /** Model registry built by the host (browser or headless). Without one, every feature uses its fallback. */
+  registry?: ModelRegistry;
+}
 
 export class MleeRuntime {
   private current: RunConfig = DISABLED_RUN_CONFIG;
   private hooks: SimAiHooks = NULL_AI_HOOKS;
   private runs = 0;
+  /** Model registry, or null when the host provided none. */
+  readonly models: ModelRegistry | null;
+
+  constructor(opts: MleeRuntimeOptions = {}) {
+    this.models = opts.registry ?? null;
+  }
+
+  /**
+   * Loads a model set between runs (Req 2.1). Never rejects. Without a
+   * registry nothing is loaded and every feature keeps its fallback.
+   */
+  async loadModels(modelSet: string | null): Promise<LoadReport | null> {
+    return this.models ? this.models.load(modelSet) : null;
+  }
 
   /** Config of the run being played (or last prepared). */
   get runConfig(): RunConfig {
@@ -30,12 +51,9 @@ export class MleeRuntime {
     return this.runs;
   }
 
-  /**
-   * One-line state of the model registry for the debug overlay. Until the
-   * registry exists (task 2.2) every feature uses its rule-based fallback.
-   */
+  /** One-line state of the model registry for the debug overlay. */
   get modelSummary(): string {
-    return 'none loaded (rule fallbacks)';
+    return this.models ? this.models.summary() : 'none loaded (rule fallbacks)';
   }
 
   /**
@@ -43,6 +61,8 @@ export class MleeRuntime {
    * the hooks the Sim will call; each MLEE layer plugs into them as it lands.
    */
   prepareRun(config: RunConfig): RunConfig {
+    // Close the previous run's model timing window; slow models drop out from this run on.
+    if (this.runs > 0) this.models?.endRun();
     this.current = config;
     this.hooks = NULL_AI_HOOKS;
     this.runs++;

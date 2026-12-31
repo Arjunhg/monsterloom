@@ -7,8 +7,11 @@
  * - `<model>.json` (`payload`): the numbers, in one of the per-kind formats
  *   below. The evaluators (task 2.3) read these formats.
  *
+ * `public/models/index.json` (`index`) lists which manifests and payloads
+ * make up each model set.
+ *
  * Generated to `schemas/artifact.v1.json`. Python validates against
- * `#/$defs/manifest` and `#/$defs/payload`. Shape rules JSON Schema can't
+ * `#/$defs/manifest`, `#/$defs/payload` and `#/$defs/index`. Shape rules JSON Schema can't
  * express (matching array lengths, sorted calibration points) are checked when
  * an evaluator is built from the payload.
  */
@@ -18,8 +21,22 @@ import { s, type SchemaBundle } from '../schemaGen';
 /** Payload format version, bumped only for incompatible payload changes. */
 export const PAYLOAD_FORMAT_VERSION = 1;
 
+/** Model-set index format version (`public/models/index.json`). */
+export const INDEX_FORMAT_VERSION = 1;
+
+/** True for a path an ArtifactSource may read: `index.json` or a safe relative `*.json` path. */
+export function isSafeArtifactPath(path: string): boolean {
+  return path === 'index.json' || new RegExp(ARTIFACT_PATH_PATTERN, 'u').test(path);
+}
+
 const SEMVER = '^[0-9]+\\.[0-9]+\\.[0-9]+$';
 const IDENT = '^[a-z][a-z0-9_-]*$';
+/**
+ * Relative path to a JSON file inside the models root: lowercase segments, no
+ * leading slash, no backslash, no "..", no scheme. Sources only read inside the root.
+ */
+const ARTIFACT_PATH = '^(?!.*\\.\\.)[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*\\.json$';
+export const ARTIFACT_PATH_PATTERN = ARTIFACT_PATH;
 
 const vec = (description?: string) => s.array(s.number(), { description });
 const nonEmptyVec = (description?: string) => s.array(s.number(), { minItems: 1, description });
@@ -168,5 +185,25 @@ export const ARTIFACT_SCHEMA: SchemaBundle = {
     ),
 
     payload: s.anyOf(s.ref('gmm'), s.ref('kmeans'), s.ref('trees'), s.ref('calibration'), s.ref('mlp'), s.ref('linear-ts')),
+
+    indexEntry: s.object(
+      {
+        modelId: s.string({ pattern: IDENT, description: 'Must equal the manifest modelId' }),
+        manifest: s.string({ pattern: ARTIFACT_PATH, description: 'Manifest path, relative to the models root' }),
+        payload: s.string({ pattern: ARTIFACT_PATH, description: 'Payload path, relative to the models root' }),
+      },
+      { description: 'One model in a set' },
+    ),
+
+    index: s.object(
+      {
+        formatVersion: s.literal(INDEX_FORMAT_VERSION, 'Index format version'),
+        sets: s.record(
+          s.object({ models: s.array(s.ref('indexEntry')) }),
+          { keyPattern: IDENT, description: 'Model sets by id; a RunConfig names one set' },
+        ),
+      },
+      { description: 'public/models/index.json: which artifacts make up each model set' },
+    ),
   },
 };
