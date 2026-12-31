@@ -9,7 +9,7 @@ import { WinterScene, WINTER_SCENE } from '../../src/winter/WinterScene';
 // Only replace the view surface. Title dispatch, session, save logic and simulation are real.
 vi.mock('../../src/duel/DuelClient', () => ({ createDuelClient: vi.fn() }));
 vi.mock('phaser', () => ({ default: {
-  Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown', PRE_UPDATE: 'update' } },
+  Scene: class {}, Core: { Events: { BLUR: 'blur', HIDDEN: 'hidden' } }, Scenes: { Events: { SHUTDOWN: 'shutdown', PRE_UPDATE: 'preupdate', UPDATE: 'update' } },
   Scale: { Events: { RESIZE: 'resize' } },
 } }));
 vi.mock('../../src/juice/AudioManager', () => ({ getAudio: () => ({ unlock: vi.fn() }) }));
@@ -29,7 +29,7 @@ function mount(view: TitleScene | WinterScene, textures = true) {
   const labels: string[] = [];
   const item = {
     setOrigin: () => item, setAlpha: () => item, setDisplaySize: () => item,
-    setScale: () => item, setPosition: () => item, setTint: () => item,
+    setFlipX: () => item, setScale: () => item, setPosition: () => item, setTint: () => item,
     setVisible: () => item, setInteractive: () => item, setFixedSize: () => item,
     setPadding: () => item, setBackgroundColor: () => item, setDepth: () => item,
     setText: (t: string) => { labels.push(t); return item; },
@@ -39,7 +39,7 @@ function mount(view: TitleScene | WinterScene, textures = true) {
   };
   Object.assign(view, {
     input: Object.assign(new EventEmitter(), { keyboard }), events, sound: {},
-    game: { scene: { keys: {} } }, scene: { start, add: vi.fn(), isActive: () => !start.mock.calls.length },
+    game: { events: new EventEmitter(), scene: { keys: {} } }, scene: { start, add: vi.fn(), isActive: () => !start.mock.calls.length },
     scale: Object.assign(new EventEmitter(), { width: 720, height: 1560 }),
     cameras: { main: { setViewport: vi.fn(), setBackgroundColor: vi.fn() } },
     add: { graphics: () => item, image: () => item, tileSprite: () => item, zone: () => item,
@@ -47,7 +47,7 @@ function mount(view: TitleScene | WinterScene, textures = true) {
     tweens: { add: vi.fn() }, textures: { exists: () => textures },
   });
   view.create();
-  return { keyboard, events, start, labels };
+  return { keyboard, events, start, labels, gameEvents: view.game.events };
 }
 
 function boot(search = '?snow=1') {
@@ -80,6 +80,23 @@ it('delayed friend links win over a pending winter tap', async () => {
   expect(title.start.mock.calls).toEqual([['game']]);
   expect(session.runMode).toBe('challenge');
   expect(session.challengeTarget).toBe(42);
+});
+
+it('freezes on blur, requires manual resume and removes listeners on shutdown', async () => {
+  const { events, gameEvents, keyboard, labels } = mount(new WinterScene());
+  await flush();
+  events.emit('update', 0, 1000 / 60);
+  gameEvents.emit('blur');
+  events.emit('update', 0, 5000);
+  expect(labels).toContain('Paused');
+  expect(labels).toContain('Resume');
+  keyboard.emit('keydown', { code: 'KeyP', repeat: false });
+  events.emit('update', 0, 1000 / 60);
+  expect(labels.at(-1)).toBe('Drag or use WASD to move');
+  events.emit('shutdown');
+  expect(gameEvents.listenerCount('blur')).toBe(0);
+  expect(gameEvents.listenerCount('hidden')).toBe(0);
+  expect(events.listenerCount('update')).toBe(0);
 });
 
 it('recovers from missing art and cleans up shortcuts on exit', async () => {
