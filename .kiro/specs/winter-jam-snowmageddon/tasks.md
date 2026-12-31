@@ -2,7 +2,7 @@
 
 ## Overview
 
-Phases 0–2 complete. Gate A verified. The development preview supports movement, pause and retry. Read [requirements.md](requirements.md) and [design.md](design.md) first. Preserve the current worktree, including concurrent MLEE work. Resolve actual paths at implementation time. Proposed winter modules may be grouped differently if the dependency boundaries remain intact.
+Phases 0–3 complete. Gate A verified. The development preview supports movement, pause and retry. Read [requirements.md](requirements.md) and [design.md](design.md) first. Preserve the current worktree, including concurrent MLEE work. Resolve actual paths at implementation time. Proposed winter modules may be grouped differently if the dependency boundaries remain intact.
 
 - Each checked item requires implementation and its listed verification. At the first winter implementation task create `PROJECT_CONTEXT_SNOW.md` at the winter worktree root if absent. Read it at the start of every later session and update it after every phase and playable checkpoint. Record branch, base commit, task IDs, enabled scope, controls, test commands and outcomes, failing seeds, build and visual evidence, shared files touched, outstanding risks and next steps. Reserve `PROJECT_CONTEXT.md` for Classic, `PROJECT_CONTEXT_MLEE.md` for MLEE and `PROJECT_CONTEXT_SNOW_MLEE.md` for a future joint integration. Use Vite 5192 and debugger 9482 or higher. Coordinate shared changes and release only from reviewed merged master.
 - Use a dedicated winter Git worktree when MLEE work is concurrent. Confirm working directory, branch and status before editing. Leave the MLEE checkout and its pending changes alone. Suggested phase branches are `feat/snow-p00-baseline`, `feat/snow-p01-isolation`, etc. Use `feat(snow): …` for PR titles. Base each phase on the latest merged master, or explicitly record the parent branch for stacked PRs. The owner handles commits, pushes and PRs.
@@ -54,9 +54,9 @@ Phases 0–2 complete. Gate A verified. The development preview supports movemen
 
 ### Phase 3 — First minute
 
-- [ ] 8. [P0] Opening timeline. Depends on 2 6. R02 R04 R06 · D03.
-  - [ ] 8.1 Encode tick milestones, initial five positions, controlled feed, ring gate, cache fallbacks, auto-opening drift, paired lanes and boss reservation. Expose timeline facts for later systems.
-  - [ ] 8.2 Test each milestone at tick −1, exact and +1, pause on each boundary, no pickup, death and retry. Assert no overlap with ordinary director. Integration sign-off waits for 33.
+- [x] 8. [P0] Opening timeline. Depends on 2 6. R02 R04 R06 · D03.
+  - [x] 8.1 Encode tick milestones, initial five positions, controlled feed, ring gate, cache fallbacks, auto-opening drift, paired lanes and boss reservation. Expose timeline facts for later systems.
+  - [x] 8.2 Test each milestone at tick −1, exact and +1, pause on each boundary, no pickup, death and retry. Assert no overlap with ordinary director. Integration sign-off waits for 33.
 
 ### Phase 4 — Immediate combat
 
