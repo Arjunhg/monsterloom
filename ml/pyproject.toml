@@ -1,0 +1,77 @@
+[project]
+name = "mlee"
+version = "0.1.0"
+description = "Python ML lab for MLEE (Monsterloom Living Ecosystem Engine): training, evaluation and export of the models the game runs."
+readme = "README.md"
+# Pinned to 3.12: several ML libraries publish wheels for new Python versions late.
+requires-python = "==3.12.*"
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "scikit-learn>=1.5",
+    "xgboost>=2.1",
+    "jsonschema>=4.23",
+    "pyyaml>=6.0",
+    "mlflow>=2.17",
+    "matplotlib>=3.9",
+]
+
+[project.optional-dependencies]
+# Reinforcement learning (P9) and anything else that needs PyTorch.
+rl = [
+    "torch>=2.14,<2.15",
+    "gymnasium>=1.0",
+    "stable-baselines3>=2.4",
+    "sb3-contrib>=2.4",
+    "tensorboard>=2.18",
+]
+# Evolution research (P6).
+evo = [
+    "ribs>=0.7",
+    "cma>=4.0",
+    # ribs needs numba. Old numba releases declare no numpy upper bound, so without
+    # this floor the resolver picks numba 0.53 (no Python 3.12 build) to keep the newest numpy.
+    "numba>=0.61",
+]
+# Language-model lore (P8).
+lore = [
+    "torch>=2.14,<2.15",
+    "transformers>=4.46",
+    "peft>=0.13",
+    "datasets>=3.0",
+    "sentence-transformers>=3.2",
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+]
+
+[project.scripts]
+mlee = "mlee.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "hypothesis>=6.115",
+]
+
+[build-system]
+requires = ["uv_build>=0.10,<0.11"]
+build-backend = "uv_build"
+
+# PyTorch with CUDA 12.6, the last CUDA build with kernels for Pascal GPUs
+# (GTX 1050, compute capability 6.1). PyTorch 2.14 is the last release that
+# publishes cu126 wheels, hence the <2.15 bound above. macOS has no CUDA and
+# takes the normal PyPI wheel.
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu126", marker = "sys_platform == 'win32' or sys_platform == 'linux'" },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

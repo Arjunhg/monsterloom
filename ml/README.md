@@ -1,0 +1,85 @@
+# MLEE Python lab
+
+The Python side of MLEE (Monsterloom Living Ecosystem Engine), the machine-learning layer of Monster Mash Survivor. The lab trains, evaluates and exports models. The game runs the exported models itself in TypeScript (`src/ai/registry/evaluators/`), so the browser build never depends on Python. See `docs/mlee/ARCHITECTURE.md` for how the pieces fit.
+
+Plan and status: `.kiro/specs/living-ecosystem-engine/tasks.md`. Task 4 sets up the lab, tracking and export. The data pipeline, simulation bridge and evaluation harness follow in task 14, after the headless runner exists.
+
+## Setup
+
+Needs [uv](https://docs.astral.sh/uv/) and Python 3.12. uv uses an installed 3.12 or downloads one.
+
+```powershell
+cd ml
+uv sync --all-extras     # or pick extras: uv sync --extra rl
+uv run mlee doctor       # add --require-cuda to fail without a working GPU
+uv run pytest
+```
+
+`uv sync` creates `ml/.venv` from `uv.lock`, including the `dev` group (pytest, Hypothesis). Without `--extra`/`--all-extras` it installs the base packages only and removes any extras installed before.
+
+| Install | Packages | Used in |
+|---|---|---|
+| base | numpy, pandas, pyarrow, scikit-learn, xgboost, jsonschema, pyyaml, mlflow, matplotlib | data, profiler, threat model, tracking, export |
+| `rl` | torch, gymnasium, stable-baselines3, sb3-contrib, tensorboard | reinforcement learning (P9) |
+| `evo` | ribs (pyribs), cma, numba | evolution research (P6) |
+| `lore` | torch, transformers, peft, datasets, sentence-transformers, fastapi, uvicorn | language-model lore (P8) |
+
+All extras together take about 4.8 GB in `.venv`, mostly PyTorch with CUDA.
+
+### PyTorch and the GPU
+
+PyTorch is pinned to `>=2.14,<2.15` from the CUDA 12.6 index (`https://download.pytorch.org/whl/cu126`), set in `pyproject.toml` under `[tool.uv.sources]`. This is the only way to get prebuilt GPU support for a Pascal card such as the GTX 1050 (compute capability 6.1):
+
+- PyTorch's CUDA 12.8/12.9 and 13.x builds have no kernels for Pascal.
+- 2.14 is the last release with CUDA 12.6 wheels ([PyTorch notice](https://dev-discuss.pytorch.org/t/notice-cuda-12-6-wheels-will-no-longer-be-published-from-pytorch-2-15-drops-maxwell-pascal-volta/3432)).
+
+macOS takes the normal PyPI wheel (no CUDA).
+
+Verified on 2027-01-01 on Windows 10, GTX 1050 4 GB, NVIDIA driver 576.02 (CUDA 12.9 runtime), Python 3.12.2, uv 0.10.6:
+
+```powershell
+cd ml
+uv sync --all-extras
+uv run mlee doctor --require-cuda
+```
+
+Result: torch `2.14.1+cu126`, arch list includes `sm_61`, `NVIDIA GeForce GTX 1050 (sm_61)`, GPU matmul matches the CPU (4096 × 4096 in 276 ms on the GPU vs 727 ms on the CPU, max relative error 2.8e-6).
+
+The equivalent plain pip command is:
+
+```powershell
+pip install "torch==2.14.1" --index-url https://download.pytorch.org/whl/cu126
+```
+
+Keep the `<2.15` bound. A newer PyTorch would install fine but fail on this GPU with "no kernel image is available". `mlee doctor` runs a small GPU matmul to catch that.
+
+## Commands
+
+| Command | Status |
+|---|---|
+| `mlee doctor [--require-cuda]` | Checks Python, packages, extras, the repository paths and the GPU |
+| `mlee export` | Task 4.3: trained model → game artifact (payload, manifest, model card, golden vectors) |
+| `mlee promote` | Task 4.3: approved artifact → `public/models/` and `index.json` |
+| `mlee ingest`, `mlee eval`, `mlee bench` | Added in task 14 |
+
+`python -m mlee` works the same as `mlee`.
+
+## Layout
+
+```
+ml/
+  pyproject.toml  uv.lock  .python-version   project, pinned dependencies, Python 3.12
+  src/mlee/                                  the package (cli.py, doctor.py, paths.py; more per task)
+  tests/                                     pytest + Hypothesis
+  data/        (git-ignored)                 datasets
+  artifacts/   (git-ignored)                 training outputs before promotion
+  mlruns/      (git-ignored)                 experiment tracking store
+  reports/                                   phase reports and plots (committed)
+```
+
+The lab finds the game repository by walking up to the folder with `package.json` and `schemas/artifact.v1.json`. Set `MLEE_REPO_ROOT` to override. Shared formats are read from `schemas/`, which the TypeScript side generates (`npm run schema:gen`). They are never edited by hand.
+
+## Troubleshooting
+
+- **uv says "Failed to hardlink files" or is slow on Windows:** the uv cache (on `C:`) and the repository are on different drives. Set `UV_LINK_MODE=copy`, or move the cache with `UV_CACHE_DIR`.
+- **`uv run` picks the wrong Python:** check `uv python find 3.12`. `.python-version` asks for 3.12, and `requires-python` rejects anything else.

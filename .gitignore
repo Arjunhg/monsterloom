@@ -20,3 +20,12 @@ rundot/docs/
 !ml/**/*.md
 .partykit/
 *.txt
+
+# MLEE Python lab (ml/): environment, datasets, training outputs, experiment store
+ml/.venv/
+ml/data/
+ml/artifacts/
+ml/mlruns/
+__pycache__/
+.pytest_cache/
+.hypothesis/
