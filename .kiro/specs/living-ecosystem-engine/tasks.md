@@ -63,7 +63,8 @@ Conventions:
     - `public/models/index.json` (empty model set for now).
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
 
-  - [ ] 2.3 Implement the evaluators
+  - [x] 2.3 Implement the evaluators
+    - Done as: six factories plus `DEFAULT_FACTORIES` in `src/ai/registry/evaluators/`. linear-ts gives each run its own posterior (`createPosterior()`) with Sherman–Morrison updates; `sampleScores` draws θᵀx from N(μᵀx, xᵀΣx) directly (same distribution, one normal per arm), `sampleTheta` uses the Cholesky factor. Fixtures and numpy/torch reference outputs come from `tests/fixtures/mlee/models/make_fixtures.py`. The registry's timed wrapper now inherits from the evaluator so kind-specific methods stay reachable.
     - `src/ai/registry/evaluators/`: `gmm.ts` (log-likelihoods + softmax, full or diagonal), `kmeans.ts` (softmax over negative distances), `trees.ts` (compact array trees, sum + sigmoid), `calibration.ts` (piecewise-linear), `mlp.ts` (dense layers, tanh/relu, masked argmax), `linearTS.ts` (posterior mean/covariance, Cholesky, sampling from a passed RNG).
     - All take `Float32Array` inputs and preallocated scratch buffers; no allocation per call, no async. Each exposes `costOps`.
     - Hand-built fixture artifacts in `tests/fixtures/mlee/models/` for each kind.

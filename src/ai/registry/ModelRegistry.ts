@@ -332,20 +332,19 @@ export class ModelRegistry {
 
     const timing: Timing = { calls: 0, totalMs: 0 };
     const clock = o.clock;
-    const timed: Evaluator = clock
-      ? {
-          kind: evaluator.kind,
-          inputSize: evaluator.inputSize,
-          outputSize: evaluator.outputSize,
-          costOps: evaluator.costOps,
-          evaluate(input, out) {
-            const t0 = clock();
-            evaluator.evaluate(input, out);
-            timing.totalMs += clock() - t0;
-            timing.calls++;
-          },
-        }
-      : evaluator;
+    // The timed wrapper inherits from the evaluator so kind-specific extras
+    // (e.g. linear-ts `createPosterior`) stay reachable; only `evaluate` is timed.
+    let timed: Evaluator = evaluator;
+    if (clock) {
+      const wrapper = Object.create(evaluator) as { -readonly [K in keyof Evaluator]: Evaluator[K] };
+      wrapper.evaluate = (input, out) => {
+        const t0 = clock();
+        evaluator.evaluate(input, out);
+        timing.totalMs += clock() - t0;
+        timing.calls++;
+      };
+      timed = wrapper;
+    }
     return { manifest, evaluator, timed, timing };
   }
 }

@@ -1,0 +1,26 @@
+{
+ "modelId": "fx-trees",
+ "version": "1.0.0",
+ "kind": "trees",
+ "featureSchema": {
+  "name": "fx-trees",
+  "version": 1,
+  "fields": [
+   "f0",
+   "f1",
+   "f2",
+   "f3"
+  ]
+ },
+ "outputs": [
+  "p"
+ ],
+ "minGameVersion": "1.0.0",
+ "sha256": "d4a69369f7a2b03d76098477a8d2a1cd09087a9eed9ca75c8f6392681b361967",
+ "costOps": 8,
+ "trainedOn": {
+  "dataset": "hand-built-fixture",
+  "commit": "fixture"
+ },
+ "metrics": {}
+}

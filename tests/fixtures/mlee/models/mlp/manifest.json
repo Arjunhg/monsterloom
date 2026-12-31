@@ -1,0 +1,30 @@
+{
+ "modelId": "fx-mlp",
+ "version": "1.0.0",
+ "kind": "mlp",
+ "featureSchema": {
+  "name": "fx-mlp",
+  "version": 1,
+  "fields": [
+   "f0",
+   "f1",
+   "f2",
+   "f3",
+   "f4"
+  ]
+ },
+ "outputs": [
+  "chase",
+  "flank",
+  "retreat",
+  "charge"
+ ],
+ "minGameVersion": "1.0.0",
+ "sha256": "9f861586ad8cfefa139926a76931157a6b6bb41ae758d997adbf4c15fd9c7ed5",
+ "costOps": 186,
+ "trainedOn": {
+  "dataset": "hand-built-fixture",
+  "commit": "fixture"
+ },
+ "metrics": {}
+}
