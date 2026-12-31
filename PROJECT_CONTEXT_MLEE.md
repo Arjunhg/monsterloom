@@ -12,7 +12,7 @@ Version names: v4 = the thrill pack (Frenzy, Blood Moon, Achievements; Req 30–
 
 ## Progress
 
-- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint: gates, browser smoke test and `docs/mlee/ARCHITECTURE.md` done; waiting for the user's play-check before ticking it. Then task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
+- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Next: task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
 
 ## Working alongside Snowmageddon (winter jam)
 
@@ -24,7 +24,7 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
   - Classic `Sim`/`RunState`/`SimContext` import `src/ai` (inert disabled config and no-op hooks since 1.2/1.3). Winter reusing them pulls `src/ai` in transitively.
   - Title screen: MLEE adds a research-data toggle (8.3), "Reset world" (20.2) and a Species Journal entry (27.2); winter adds its route there. Agree on layout.
   - Other shared scene edits: GameScene event fan-out (8.3), UpgradeScene menu logging (8.3), ResultsScene export/evolution summary (8.3, 27.2), HudScene AI overlay (1.3, done).
-  - Dev ports: MLEE uses Vite 5191 and CDP 9481 for probes. Winter should pick others (e.g. 5192, 9482+).
+  - Dev ports: MLEE uses Vite 5191, CDP 9481 for probes and the default RUN multiplayer helper 9001 (plain `npx vite --port 5191`, no custom config). Winter uses Vite 5192 and helper 9003.
   - Deploys: both share the RUN game id. Whatever is deployed replaces the private release, so deploy only from merged `master` and say which features it contains.
 
 ## Agreed decisions
@@ -97,7 +97,8 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
 
 - **Gates (on master with winter P0/P1 merged):** `npx tsc --noEmit` and the `src` + `headless` + `tests/mlee` type-check clean; `npm run test` 452 passed + 8 skipped; parity (12 goldens) and boundary tests pass; `npm run build` OK; `npm run check:size` 0.65 MB. 2.4 (optional registry property tests) was not done.
 - **Browser smoke test (headless Edge over CDP, dev build):** each case started through the real TitleScene method and played about 4 s with no console errors. Default normal run: `disabled`, no hook calls. `?ai=observe` normal: only the observe hook runs. `?ai=adaptive` normal: all three hooks run and all gameplay flags are on. `?ai=adaptive` daily and duel: lowered to `observe (competitive)`, no gameplay flags, no encounter or tactic calls. The `?aiDebug=1` panel showed the right first line each time.
-- **Dev server port clash:** the RUN SDK multiplayer plugin opens a helper on port 9001. Winter's dev server (`game-snow`, Vite 5192) already holds it, so `npx vite --port 5191` fails with EADDRINUSE. Workaround used for the smoke test: a temporary Vite config with `rundotMultiplayerPlugin({ devPort: 9002 })` (deleted afterwards). Duel rooms in dev need the helper, so only one worktree can run real dev duels at a time.
+- **Dev server ports:** the RUN SDK multiplayer plugin opens a helper on port 9001. During this checkpoint winter's dev server held it, so the smoke test used a temporary Vite config on 9002. Resolved since: winter moved its helper to 9003 (Vite 5192), so MLEE uses plain `npx vite --port 5191` with the default 9001 and needs no custom config.
 - **Docs:** `docs/mlee/ARCHITECTURE.md` started (layers and boundary, contracts, run config, hooks and frame flow, parity, schemas, registry, evaluators, open items, test map). Later phases extend it.
-- **Found, not fixed (shared file, outside MLEE):** `src/scenes/TitleScene.ts` has a UTF-8 BOM and 18 double-encoded characters since commit `60ad4e7` (feat(duel): PartyServer WebSocket transport). Players see text like `Waiting for a rivalâ€¦` and `Couldn't save â€” will retry next run` (duel panel, toasts, leaderboard "Loading scores…", shop). Reported to the user.
-- **Still open:** user play-check of a normal, daily and duel run; registry wiring in `Session.ts` (deferred to P5); which game version `minGameVersion` compares against (`package.json` 1.0.0 vs RUN 1.0.19).
+- **TitleScene encoding (found here, fixed by winter):** `src/scenes/TitleScene.ts` had a UTF-8 BOM and 18 double-encoded characters since commit `60ad4e7` (feat(duel): PartyServer WebSocket transport), visible as text like `Waiting for a rivalâ€¦`. The winter agent fixes it in its own branch (PR #30). MLEE leaves TitleScene encoding to that PR.
+- **Play-check:** the user played normal, daily and duel runs; everything worked as before.
+- **Still open:** registry wiring in `Session.ts` (deferred to P5); which game version `minGameVersion` compares against (`package.json` 1.0.0 vs RUN 1.0.19).

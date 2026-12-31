@@ -75,7 +75,7 @@ Conventions:
     - **Validates: Requirements 2.2, 2.3, 2.5**
     - File: `tests/mlee/property/registry.test.ts`
 
-- [ ] 3. Checkpoint – P0 foundation
+- [x] 3. Checkpoint – P0 foundation
   - Run `npm run test`, `npm run build`, `npm run check:size`. The game must play exactly as before. Start `docs/mlee/ARCHITECTURE.md` (layers, contracts, run config, parity). Update `PROJECT_CONTEXT_MLEE.md`. Ask the user to play-check a normal, daily and duel run for regressions.
   - _Requirements: 24.1, 24.2, 24.3_
 
