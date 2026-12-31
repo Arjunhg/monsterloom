@@ -6,7 +6,7 @@ Winter-only handoff. Read this and the [task plan](.kiro/specs/winter-jam-snowma
 
 - Worktree 'current dir path', branch feat/snow-p00-baseline. Clean start from merged master 2759a3fc094f7e4ac90e34ddffc4611fdcdd88b1 (PR #25). No locally visible unmerged MLEE branch required. Confirm current checkout and status each session.
 - Output is a headless test and winter documentation only. No new game mode, runtime edits, controls, visual captures, shared-file edits, golden updates, submission, commit or push. Owner handles Git and publication. Gate A still needs Phase 1 and 2.
-- Reserve Vite 5192 (strict port) and debugger 9482 or higher. MLEE uses 5191/9481. Never stop another agent's server. No server needed in Phase 0.
+- The game-snow directory selects Vite 5192 (strict) and RUN multiplayer helper 9003 in vite.config.ts. Reserve debugger 9482 or higher. MLEE uses Vite 5191, helper 9001 and debugger 9481. Never stop another agent's server. No server needed in Phase 0.
 - Keep PROJECT_CONTEXT.md for Classic and PROJECT_CONTEXT_MLEE.md for MLEE. Future combined work can use PROJECT_CONTEXT_SNOW_MLEE.md after separate approval. Do not touch MLEE schemas, generated files, tests or profile data. Discuss changes to shared entry points, package configuration and scene layout before editing. Preserve existing title controls and allow room for later journal/reset actions. Future MLEE damage families may change shared signatures and golden set. Recheck adapters against the merged version and run its active fixtures without regenerating them.
 
 ### Inventory · 1.1
