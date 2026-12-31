@@ -90,7 +90,8 @@ These parts of the ML lab only need the artifact schemas and the registry from P
     - CLI entry point `mlee` with `export` and `promote` now; `ingest`, `eval` and `bench` are added with their tasks in P4.
     - _Requirements: 8.1_
 
-  - [ ] 4.2 Experiment tracking and reproducibility
+  - [x] 4.2 Experiment tracking and reproducibility
+    - Done as: `mlee.config` (strict YAML loader: unknown or duplicate keys, bad seeds and non-plain values are errors; content hash; dotted params), `mlee.seeding` (`seed_everything`, `derive_seed` sub-seeds), `mlee.tracking` (`tracked_run` context manager). MLflow 3 refuses the folder-based file store by default, so tracking uses MLflow's SQLite backend in `ml/mlruns/mlflow.db` (no server) with artifacts in `ml/mlruns/artifacts/`. TensorBoard logs per run in `ml/mlruns/tensorboard/`, copied into the run artifacts at the end. `configs/smoke.yaml` + test show the same seed gives the same metrics.
     - YAML config loader, global seeding (`random`, `numpy`, `torch`), MLflow file-store helper logging parameters, dataset manifest hash, commit, metrics and artifacts. TensorBoard logging for RL.
     - _Requirements: 8.4, 8.5_
 

@@ -12,7 +12,7 @@ Version names: v4 = the thrill pack (Frenzy, Blood Moon, Achievements; Req 30–
 
 ## Progress
 
-- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Task 4.1 (lab setup) done; next 4.2 (tracking), 4.3 (export). Task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
+- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Tasks 4.1 (lab setup) and 4.2 (tracking) done; next 4.3 (export). Task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
 
 ## Working alongside Snowmageddon (winter jam)
 
@@ -113,3 +113,25 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
 - **`.gitignore` (shared, user-approved):** added `ml/.venv/`, `ml/data/`, `ml/artifacts/`, `ml/mlruns/`, `__pycache__/`, `.pytest_cache/`, `.hypothesis/`. Note the existing global `*.txt` rule also ignores any `requirements.txt`; the lab uses `uv.lock` instead.
 - **Vite excludes `ml/` (shared `vite.config.ts`, approved by the user and the winter agent):** a dev server started before the venv existed reached 47k handles and 550 MB once `ml/.venv` (42k files, 4.7k folders, 32 `.html` files) appeared. Added `server.watch.ignored: ['**/ml/**']` and `optimizeDeps.entries: ['index.html']` (the only HTML entry in the repo). The winter worktree detection (Vite 5192 strict, helper 9003) and the default 9001 helper are unchanged; resolving the config from a folder named `game-snow` still gives port 5192 strict. Fresh dev server on 5191/9001: 789 handles, 138 MB, ready in 1.5 s, a normal run starts with no console errors.
 - **Tests:** `ml/tests/test_setup.py` (11): repo root and override, CLI help and required command, placeholder commands, doctor pass and fail paths, `python -m mlee`. TS side unchanged: 465 passed + 8 skipped, build and size check pass.
+
+### 4.2 Experiment tracking
+
+- **Configs (`ml/src/mlee/config.py`):** one YAML per run in `ml/configs/`.
+  - Keys: `experiment`, `seed`, and optionally `run_name`, `dataset` (manifest path, relative to `ml/`), `params` and `tags`.
+  - Strict: unknown or duplicate keys, `seed: true` or a seed outside 0..2^32-1, dates, NaN, dotted param keys and reserved tag prefixes (`mlee.`, `mlflow.`) are `ConfigError`s. Only safe YAML is accepted.
+  - `content_hash()` is the SHA-256 of sorted compact JSON, so key order and comments don't change it.
+  - Params are flattened to dotted names for MLflow, with a 6000-character limit per value.
+- **Seeding (`seeding.py`):** `seed_everything(seed)` seeds `random`, NumPy's global generator and PyTorch (CPU and CUDA). It also sets `CUBLAS_WORKSPACE_CONFIG`, deterministic algorithms (warn only) and cuDNN deterministic. These settings are process-wide and stay on after the run. `derive_seed(seed, name)` is the first 4 bytes of SHA-256(`"{seed}:{name}"`), little-endian; golden values are in the tests. Prefer `run.sub_seed("model")` and `run.rng("split")` over global state.
+- **Tracking (`tracking.py`):** `with tracked_run(cfg) as run:` seeds, starts an MLflow run and records:
+  - the params, plus tags `mlee.seed`, `mlee.config.sha256`, `mlee.config.file`, `mlee.git.commit`, `mlee.git.dirty`, `mlee.deterministic`, `mlee.python` and `mlee.pkg.*`;
+  - `mlee.dataset.path` and `mlee.dataset.sha256` (of the manifest file bytes) when a dataset is set;
+  - the artifacts `config/<file>.yaml`, `config/config.resolved.json` and `dataset/manifest.json`.
+
+  A missing manifest fails before any run is created, and an exception marks the run `FAILED`. The run offers `log_metrics`, `log_artifact` and `log_json` (sorted, indented). `run.tensorboard_dir()` and `tensorboard_writer()` log under `ml/mlruns/tensorboard/<experiment>/<run_id>/`, and the event files are copied into the run artifacts at the end. MLflow is imported lazily, so `mlee --help` stays fast.
+- **Storage decision:** MLflow 3.19 raises an error on the folder-based file store (`./mlruns`) unless `MLFLOW_ALLOW_FILE_STORE=true`, and its default is now `sqlite:///mlflow.db`. So the lab uses SQLite at `ml/mlruns/mlflow.db`, with experiment artifact locations `ml/mlruns/artifacts/<experiment>`, and needs no server.
+  - UI: `cd ml; uv run mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db`. Checked once: the smoke run showed up through the UI's REST API, then the store was deleted.
+  - Creating a new store takes about 10 s (schema migrations).
+- **Tests:**
+  - `ml/tests/test_config.py` (37): every committed config loads, 21 invalid-config cases, flattening, hash invariance, `derive_seed` golden values and a Hypothesis property, reproducible global draws for random/NumPy/torch.
+  - `test_tracking.py` (6): the smoke K-Means run done twice with the same seed gives equal metrics, plus all tags and artifacts, the dataset hash, a missing dataset, `FAILED` status, TensorBoard events kept, and git outside a repo.
+  - Lab total: 54 passed in about 70 s, mostly MLflow store creation and imports.

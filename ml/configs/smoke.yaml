@@ -1,0 +1,15 @@
+# Tiny training config used by ml/tests/test_tracking.py to check that a run
+# is reproducible: K-Means on synthetic blobs, same seed -> same metrics.
+experiment: smoke
+run_name: kmeans-blobs
+seed: 20270101
+params:
+  data:
+    n_samples: 300
+    n_features: 4
+    centers: 3
+  model:
+    n_clusters: 3
+    n_init: 4
+tags:
+  purpose: reproducibility-check
