@@ -4,7 +4,7 @@
  * One instance lives in the game Session (and one per headless worker). It
  * owns everything that outlives a single run: the current RunConfig, the hooks
  * the Sim calls and, in later tasks, the model registry (2.2), the
- * Player_Profile (14.3) and the World_State (18.2). `Sim.restart()` never
+ * Player_Profile (16.3) and the World_State (20.2). `Sim.restart()` never
  * touches it.
  */
 import { DISABLED_RUN_CONFIG, type RunConfig } from './contracts';
