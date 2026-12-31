@@ -55,7 +55,8 @@ Conventions:
     - `schemas/artifact.v1.json` from the manifest and payload descriptors (`src/ai/registry/artifactSchema.ts`): manifest plus one payload format per model kind (gmm, kmeans, trees, calibration, mlp, linear-ts). One-off check: Python `jsonschema` 4.26 agreed with the TS validator on 24 valid and invalid cases.
     - _Requirements: 2.2_
 
-  - [ ] 2.2 Implement ModelRegistry
+  - [x] 2.2 Implement ModelRegistry
+    - Done as: pure registry in `src/ai/registry/ModelRegistry.ts` (no fetch/fs/clock; sources and clock are injected), `BrowserArtifactSource` in `src/game/mlee/`, `FsArtifactSource` in `headless/`, `MemoryArtifactSource` for tests, index format added to `schemas/artifact.v1.json`. Not wired into `Session.ts` yet (shared file); wiring happens when the first model ships (P5) or at the task 3 checkpoint if the user prefers.
     - `ArtifactSource` with a browser implementation (`fetch` of `public/models/` through `PlatformService.fetchCdnAsset` when available) and a Node implementation (fs).
     - `load(modelSet)` validation order: manifest schema → `minGameVersion` → feature descriptor name/version/fields → checksum → cost estimate ≤ budget → evaluator construction. Each failure logs one line and leaves the model unset.
     - Browser-only watchdog: average evaluation time per run; a model over budget is skipped from the next run, never mid-run.
