@@ -1,26 +1,26 @@
 {
- "modelId": "fx-trees",
- "version": "1.0.0",
- "kind": "trees",
- "featureSchema": {
-  "name": "fx-trees",
-  "version": 1,
-  "fields": [
-   "f0",
-   "f1",
-   "f2",
-   "f3"
-  ]
- },
- "outputs": [
-  "p"
- ],
- "minGameVersion": "1.0.0",
- "sha256": "d4a69369f7a2b03d76098477a8d2a1cd09087a9eed9ca75c8f6392681b361967",
- "costOps": 8,
- "trainedOn": {
-  "dataset": "hand-built-fixture",
-  "commit": "fixture"
- },
- "metrics": {}
+  "costOps": 8,
+  "featureSchema": {
+    "fields": [
+      "f0",
+      "f1",
+      "f2",
+      "f3"
+    ],
+    "name": "fx-trees",
+    "version": 1
+  },
+  "kind": "trees",
+  "metrics": {},
+  "minGameVersion": "1.0.0",
+  "modelId": "fx-trees",
+  "outputs": [
+    "p"
+  ],
+  "sha256": "3243a397e7dca0597460a06c5cbaab178b8209e55addaba2d307404240b79a3c",
+  "trainedOn": {
+    "commit": "fixture",
+    "dataset": "hand-built-fixture"
+  },
+  "version": "1.0.0"
 }

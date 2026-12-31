@@ -1,0 +1,31 @@
+{
+  "costOps": 464,
+  "featureSchema": {
+    "fields": [
+      "x0",
+      "x1",
+      "x2",
+      "x3",
+      "x4"
+    ],
+    "name": "ex-mlp",
+    "version": 1
+  },
+  "kind": "mlp",
+  "metrics": {
+    "train_mse": 0.02667246013879776
+  },
+  "minGameVersion": "1.0.0",
+  "modelId": "ex-mlp",
+  "outputs": [
+    "a0",
+    "a1",
+    "a2"
+  ],
+  "sha256": "8ad8be2ee8fc8a0fdce400778764760b1a740dc9be24006bec240ef46225d39f",
+  "trainedOn": {
+    "commit": "example",
+    "dataset": "synthetic"
+  },
+  "version": "1.0.0"
+}

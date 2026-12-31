@@ -20,19 +20,29 @@ independently of the TypeScript evaluators:
 
 Inputs go through float32 first, as the game passes Float32Array inputs.
 
-Usage (numpy and torch): python tests/fixtures/mlee/models/make_fixtures.py
+Since task 4.3 the payload and manifest files come from the lab's exporter
+(`mlee.export.build_artifact`), the same code path as real models: canonical
+JSON payloads, computed `costOps`, schema validation. The hand-written cost
+formulas below and the independent reference outputs are checked against the
+exporter's before anything is written.
+
+Run from ml/ with the lab environment (needs the `rl` extra for torch):
+
+    uv run python ../tests/fixtures/mlee/models/make_fixtures.py
+
 Re-running rewrites every file; the output is deterministic.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 from pathlib import Path
 
 import numpy as np
 import torch
+
+from mlee.export.artifact import FeatureSchema, ModelCard, build_artifact, manifest_bytes
 
 ROOT = Path(__file__).resolve().parent
 RNG = np.random.default_rng(20251031)
@@ -54,20 +64,39 @@ def write(path: Path, data) -> bytes:
     return raw
 
 
-def manifest(model_id: str, kind: str, fields: list[str], outputs: list[str], payload_bytes: bytes, cost_ops: int) -> dict:
-    return {
-        "modelId": model_id,
-        "version": "1.0.0",
-        "kind": kind,
+CARD = ModelCard(
+    purpose="Hand-built evaluator fixture.",
+    intended_use="TS evaluator tests only (tests/mlee/unit/evaluators.test.ts).",
+    data="Hand-picked parameters; no training data.",
+    limits=["Not a trained model."],
+)
+
+
+def export(model_id: str, payload: dict, flds: list[str], outputs: list[str], inputs: list, hand_cost: int, ref) -> bytes:
+    """Builds the artifact with the lab's exporter and writes payload.json and manifest.json."""
+    artifact = build_artifact(
+        payload,
+        model_id=model_id,
+        version="1.0.0",
         # One feature descriptor per fixture (named like the model), since the game matches descriptors by name.
-        "featureSchema": {"name": model_id, "version": 1, "fields": fields},
-        "outputs": outputs,
-        "minGameVersion": "1.0.0",
-        "sha256": hashlib.sha256(payload_bytes).hexdigest(),
-        "costOps": cost_ops,
-        "trainedOn": {"dataset": "hand-built-fixture", "commit": "fixture"},
-        "metrics": {},
-    }
+        feature_schema=FeatureSchema(name=model_id, version=1, fields=flds),
+        outputs=outputs,
+        golden_inputs=inputs,
+        # The independent reference must agree with the exporter's reference evaluator.
+        library_outputs=[ref(x) for x in inputs],
+        library_tolerance=1e-9,
+        card=CARD,
+        dataset="hand-built-fixture",
+        commit="fixture",
+        min_game_version="1.0.0",
+    )
+    if artifact.manifest["costOps"] != hand_cost:
+        raise SystemExit(f"{model_id}: exporter cost {artifact.manifest['costOps']} != hand formula {hand_cost}")
+    kind = payload["kind"]
+    (ROOT / kind).mkdir(parents=True, exist_ok=True)
+    (ROOT / kind / "payload.json").write_bytes(artifact.payload_bytes)
+    (ROOT / kind / "manifest.json").write_bytes(manifest_bytes(artifact.manifest))
+    return artifact.payload_bytes
 
 
 def fields(d: int) -> list[str]:
@@ -317,8 +346,7 @@ def main():
         built = build()
         payload, ref, inputs, cost, flds, outputs = built[:6]
         model_id = f"fx-{kind}"
-        raw = write(ROOT / kind / "payload.json", payload)
-        write(ROOT / kind / "manifest.json", manifest(model_id, kind, flds, outputs, raw, cost))
+        export(model_id, payload, flds, outputs, inputs, cost, ref)
         index_models.append({"modelId": model_id, "manifest": f"{kind}/manifest.json", "payload": f"{kind}/payload.json"})
         entry = {"modelId": model_id, "costOps": cost, "cases": [{"input": x, "output": ref(x)} for x in inputs]}
         if len(built) > 6:

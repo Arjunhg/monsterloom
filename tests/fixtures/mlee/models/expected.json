@@ -1,5 +1,5 @@
 {
- "note": "Reference outputs from make_fixtures.py (numpy 2.5.0, torch 2.12.1). Regenerate with that script.",
+ "note": "Reference outputs from make_fixtures.py (numpy 2.5.5, torch 2.14.1). Regenerate with that script.",
  "models": {
   "gmm": {
    "modelId": "fx-gmm",

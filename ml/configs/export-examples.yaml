@@ -1,0 +1,7 @@
+# Trains the end-to-end export examples (mlee.export.examples) on synthetic data.
+# Used by tests/fixtures/mlee/exported/make_exported.py and ml/tests/test_export.py.
+experiment: export-examples
+run_name: all-kinds
+seed: 4300
+tags:
+  purpose: export-check

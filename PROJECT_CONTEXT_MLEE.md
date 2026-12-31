@@ -12,7 +12,7 @@ Version names: v4 = the thrill pack (Frenzy, Blood Moon, Achievements; Req 30–
 
 ## Progress
 
-- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Tasks 4.1 (lab setup) and 4.2 (tracking) done; next 4.3 (export). Task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
+- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Tasks 4.1 (lab setup), 4.2 (tracking) and 4.3 (export) done; next: task 5 checkpoint (ML lab foundations). Task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
 
 ## Working alongside Snowmageddon (winter jam)
 
@@ -135,3 +135,46 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
   - `ml/tests/test_config.py` (37): every committed config loads, 21 invalid-config cases, flattening, hash invariance, `derive_seed` golden values and a Hypothesis property, reproducible global draws for random/NumPy/torch.
   - `test_tracking.py` (6): the smoke K-Means run done twice with the same seed gives equal metrics, plus all tags and artifacts, the dataset hash, a missing dataset, `FAILED` status, TensorBoard events kept, and git outside a repo.
   - Lab total: 54 passed in about 70 s, mostly MLflow store creation and imports.
+
+### 4.3 Artifact export
+
+- **Package `ml/src/mlee/export/`:**
+  - `canonical.py`: RFC 8785. Keys are sorted by UTF-16 code units, and numbers use the ECMAScript `Number::toString` form built from Python's shortest `repr`. Strings are escaped like `JSON.stringify`, including lone surrogates as `\udxxx`. NaN and infinities are rejected, and so are integers with no exact float64 value. numpy scalars are handled (`np.float64` subclasses float, but its repr is `np.float64(...)`; that was a real bug, caught by a test).
+  - `payloads.py`: `gmm_payload` (all four covariance types: spherical stored as diag, tied as full), `kmeans_payload(model, temperature)`, `xgboost_payload` (JSON model: leaf values in `split_conditions`, `base_score` like `"[5E-1]"` turned into a logit for logistic objectives, numeric splits and one output only), `isotonic_payload` (requires `out_of_bounds="clip"`), `mlp_payload` (`nn.Sequential` of Linear plus Tanh/ReLU/Identity, Dropout skipped), `linear_ts_payload` (symmetrises the covariances exactly). Optional `StandardScaler`.
+  - `reference.py`: numpy float64 evaluators that mirror the TS ones, including the same shape checks.
+  - `cost.py`: the TS cost formulas and a copy of the budgets; a test parses `src/data/mlee.ts` to keep them equal.
+  - `artifact.py`: `build_artifact`, `Artifact.write` / `log_to(run)`, `verify_artifact_dir`, `render_model_card`.
+  - `promote.py`, `runs.py`, `examples.py`. Also `mlee/schemas.py` (jsonschema 2020-12 validation of `schemas/*.json#/$defs/<def>`).
+- **Artifact folder:**
+  - `payload.json` is canonical bytes with no trailing newline; the SHA-256 covers exactly these bytes.
+  - `manifest.json` is sorted, indented JSON (not hashed).
+  - `golden.json` (canonical) holds float32 inputs and the reference outputs, with NaN stored as null, plus `payloadSha256` and a tolerance of 1e-6.
+  - `MODEL_CARD.md` covers purpose, intended use, data, metrics (also by subgroup), limits, the training run and params, and a verification note.
+- **`build_artifact` checks:** payload schema, then shape rules, input/output sizes and linear-ts outputs equal to the arms. Then cost ≤ budget, payload ≤ 512 KB, the library predictions reproduced within `library_tolerance`, and the manifest schema. Defaults: `commit` from git (with `-dirty` when the tree has changes), `minGameVersion` from `package.json` (1.0.0; still the open game-version question), `dataset` from the run's manifest folder name.
+- **CLI:**
+  - `mlee export <run-id>` downloads the run's `artifact/` folder, verifies it and writes it to `ml/artifacts/<id>/<version>/`. The same content is accepted again; different content needs `--force`.
+  - `mlee verify <folders>`.
+  - `mlee promote <folder> --set <id> [--dry-run]`:
+    - verifies the artifact, then writes `public/models/<id>/<version>/{manifest,payload}.json`;
+    - replaces the set's entry for that model, writes `index.json` (sorted, indented) and copies the card to `ml/model_cards/<id>.md`;
+    - published versions are immutable (different bytes for the same version are refused);
+    - `public/models/` total must stay ≤ 300 KB;
+    - files no set references are listed, never deleted.
+- **Fixtures:**
+  - `tests/fixtures/mlee/models/make_fixtures.py` now writes through `build_artifact`. It checks the hand cost formulas and the independent numpy/torch references against the exporter. Payload values and `expected.json` are unchanged; the files are now canonical payloads and indented manifests.
+  - `tests/fixtures/mlee/exported/make_exported.py` trains the examples (configs/export-examples.yaml, seed 4300) and promotes them into that folder (set `examples`, 7 models, 42 KB of manifests and payloads, plus a `golden.json` per model).
+  - `tests/fixtures/mlee/canonical/make_cases.py` writes `cases.json` (740 numbers as float64 bit patterns plus text; 7 documents with SHA-256).
+  - All are run from `ml/` with `uv run python ../tests/fixtures/...`.
+- **Windows gotcha:** MLflow keeps the SQLite file open until the process exits, so `TemporaryDirectory()` cleanup fails. `make_exported.py` uses `ignore_cleanup_errors=True`.
+- **Tests:**
+  - TS: `canonicalJson.test.ts` (10) and `exportedModels.test.ts` (2). Worst golden error is 1.1e-7, from rounding the outputs to float32; the cost the game computes equals the manifest's for every model.
+  - Python: `ml/tests/test_export.py` (76), covering:
+    - canonical JSON (JS-form cases, rejections, two Hypothesis properties, the shared cases);
+    - budgets equal to `mlee.ts`;
+    - each payload builder against the library's predictions, plus the unsupported cases;
+    - every `build_artifact` rejection, the cost and size limits, write/verify and 9 kinds of tampering;
+    - promote (files, index, card, idempotence, immutability, unreferenced files, dry run, budget, set id), the CLI;
+    - `mlee export` via a tracked run;
+    - the examples are byte-identical across two runs and equal to the committed fixtures.
+  - Lab total 128 passed (about 30 s); TS 487 passed + 8 skipped; type-check, build and size check (0.65 MB) pass.
+- **Fixture hash test:** comparing fresh examples with the committed fixture hashes depends on the exact library versions and possibly the CPU (BLAS, PyTorch kernels). If it fails after a lock update or on another machine, regenerate with `make_exported.py` and check the TS test still passes.

@@ -4,7 +4,7 @@ MLEE (Monsterloom Living Ecosystem Engine) is the machine-learning layer of Mons
 
 This document describes the parts that exist. It grows with each phase of the spec in `.kiro/specs/living-ecosystem-engine/`.
 
-**Status: P0 (foundation) done.** The contracts, run configuration, hook systems, engine boundary, artifact schemas, model registry and evaluators are in place. Nothing changes gameplay yet: normal runs default to `disabled`, no model set ships, and the parity tests show the Sim reproduces the pre-MLEE game exactly.
+**Status: P0 (foundation) done; the Python lab's setup, tracking and export (task 4) are in place.** The contracts, run configuration, hook systems, engine boundary, artifact schemas, model registry and evaluators are in place. Nothing changes gameplay yet: normal runs default to `disabled`, no model set ships, and the parity tests show the Sim reproduces the pre-MLEE game exactly.
 
 ## Layers
 
@@ -145,6 +145,19 @@ A failure logs one line and leaves that model out. The rest of the set still loa
 
 `tests/fixtures/mlee/models/` holds one fixture artifact per kind, written by `make_fixtures.py`, with reference outputs computed independently in numpy and torch. `tests/mlee/unit/evaluators.test.ts` checks the TS evaluators against them.
 
+### From Python to the game
+
+The Python lab (`ml/`, see `ml/README.md`) turns a trained model into an artifact with `mlee.export`:
+
+1. A payload builder reads the fitted library object, for example `gmm_payload(GaussianMixture)`, `xgboost_payload(Booster)` or `mlp_payload(nn.Sequential)`.
+2. `build_artifact` validates the payload and manifest against `schemas/artifact.v1.json`. It applies the same shape rules, cost formulas and 512 KB limit as the registry. It evaluates the payload with float64 Python versions of the TS evaluators (`mlee.export.reference`) and requires them to match the library's own predictions. It also records golden input/output vectors.
+3. The payload is written as canonical JSON (RFC 8785), which equals JavaScript's sorted-key `JSON.stringify`. So its SHA-256 depends only on the values, and the game parses back the exact same float64 numbers.
+4. `mlee export <run-id>` takes the artifact a tracked run logged. `mlee promote` copies it to `public/models/<modelId>/<version>/` and updates `index.json`. Versions are immutable, and the folder has a 300 KB budget.
+
+Two TS tests hold the two sides together:
+- `tests/mlee/unit/canonicalJson.test.ts`: JavaScript writes 740 Python-generated numbers identically, and canonicalises and hashes 7 documents identically.
+- `tests/mlee/unit/exportedModels.test.ts`: seven models trained in Python (scikit-learn GMM, K-Means and isotonic regression, XGBoost, a PyTorch MLP, linear-ts priors) load through `ModelRegistry` and reproduce Python's golden outputs within 1e-6.
+
 ## Open items
 
 - **Registry not wired into the game yet.** `Session.mlee` is a `MleeRuntime` without a registry, so the debug panel shows `none loaded (rule fallbacks)`. Wiring needs a `ModelRegistry` with `BrowserArtifactSource`, `PlatformService.log` and `performance.now` as the clock. `Session.ts` is shared with the winter work, so this waits for the first shipped model (P5).
@@ -161,5 +174,8 @@ A failure logs one line and leaves that model out. The rest of the set still loa
 | `tests/mlee/unit/schemas.test.ts`, `sha256.test.ts` | Schema generator and validator, SHA-256 |
 | `tests/mlee/unit/registry.test.ts`, `registryHosts.test.ts` | Every rejection reason, check order, watchdog, artifact sources |
 | `tests/mlee/unit/evaluators.test.ts` | All six evaluators against numpy/torch references, shape checks, budgets |
+| `tests/mlee/unit/canonicalJson.test.ts` | Canonical JSON and SHA-256 agree with the Python lab |
+| `tests/mlee/unit/exportedModels.test.ts` | Models trained and exported in Python load and match their golden outputs |
+| `ml/tests/` (`uv run pytest`) | Lab setup, configs, seeding, tracking, payload builders, export, verify, promote, reproducibility |
 
 Run them with `npm run test`. Recorders (`npm run goldens:record`, `npm run schema:gen`) are vitest files under `tests/mlee/record/` that only run when their script sets the environment flag.

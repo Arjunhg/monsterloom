@@ -1,0 +1,26 @@
+{
+  "costOps": 82,
+  "featureSchema": {
+    "fields": [
+      "x0",
+      "x1",
+      "x2",
+      "x3"
+    ],
+    "name": "ex-trees",
+    "version": 1
+  },
+  "kind": "trees",
+  "metrics": {},
+  "minGameVersion": "1.0.0",
+  "modelId": "ex-trees",
+  "outputs": [
+    "p"
+  ],
+  "sha256": "ebff0b7016fb74dcad6da7d2f89455a1bc4948d7d4a7f2efbc1332215482374a",
+  "trainedOn": {
+    "commit": "example",
+    "dataset": "synthetic"
+  },
+  "version": "1.0.0"
+}

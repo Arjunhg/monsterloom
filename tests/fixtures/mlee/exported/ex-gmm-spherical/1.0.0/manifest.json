@@ -1,0 +1,29 @@
+{
+  "costOps": 36,
+  "featureSchema": {
+    "fields": [
+      "x0",
+      "x1",
+      "x2"
+    ],
+    "name": "ex-gmm-spherical",
+    "version": 1
+  },
+  "kind": "gmm",
+  "metrics": {
+    "bic": 6788.798040647361
+  },
+  "minGameVersion": "1.0.0",
+  "modelId": "ex-gmm-spherical",
+  "outputs": [
+    "c0",
+    "c1",
+    "c2"
+  ],
+  "sha256": "cc7cfcb4784e0114f0d297e8b9611b3db1bd3fc971e1a8ba5c95be53adc1d62e",
+  "trainedOn": {
+    "commit": "example",
+    "dataset": "synthetic"
+  },
+  "version": "1.0.0"
+}

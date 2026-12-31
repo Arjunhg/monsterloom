@@ -95,7 +95,17 @@ These parts of the ML lab only need the artifact schemas and the registry from P
     - YAML config loader, global seeding (`random`, `numpy`, `torch`), MLflow file-store helper logging parameters, dataset manifest hash, commit, metrics and artifacts. TensorBoard logging for RL.
     - _Requirements: 8.4, 8.5_
 
-  - [ ] 4.3 Artifact export
+  - [x] 4.3 Artifact export
+    - Done as: `ml/src/mlee/export/`.
+      - `canonical.py`: RFC 8785, identical to JavaScript's sorted-key `JSON.stringify`.
+      - `payloads.py`: one builder per library model.
+      - `reference.py`: float64 Python evaluators that mirror the TS ones.
+      - `cost.py`: same formulas as TS.
+      - `artifact.py`: `build_artifact`, `verify_artifact_dir`, model card.
+      - `promote.py`, `runs.py` (`mlee export <run-id>`), `examples.py`.
+    - CLI: `export`, `verify`, `promote`.
+    - TS cross-checks: `tests/mlee/unit/canonicalJson.test.ts` (740 numbers, 7 documents with SHA-256) and `tests/mlee/unit/exportedModels.test.ts` (7 models trained in Python, promoted to `tests/fixtures/mlee/exported/`, loaded by `ModelRegistry`, golden outputs within 1e-6; measured ≤ 1.1e-7, the float32 output rounding).
+    - `make_fixtures.py` now writes through the exporter; payload values and `expected.json` are unchanged.
     - Canonical JSON writer, SHA-256, cost estimate per kind, manifest, `MODEL_CARD.md` template, golden input/output vectors. `mlee promote` copies an approved artifact to `public/models/` and updates `index.json`.
     - One exporter per model kind, from the fitted library object (scikit-learn `GaussianMixture`, `KMeans`, `IsotonicRegression`; XGBoost booster; `torch.nn.Sequential` of `Linear` layers; linear-ts priors) to the `schemas/artifact.v1.json` payload. Validate every export against the schema.
     - Cross-check SHA-256 and canonical JSON against the TS implementation using shared fixtures.

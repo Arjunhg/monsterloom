@@ -1,0 +1,44 @@
+{
+  "formatVersion": 1,
+  "sets": {
+    "examples": {
+      "models": [
+        {
+          "manifest": "ex-calibration/1.0.0/manifest.json",
+          "modelId": "ex-calibration",
+          "payload": "ex-calibration/1.0.0/payload.json"
+        },
+        {
+          "manifest": "ex-gmm-full/1.0.0/manifest.json",
+          "modelId": "ex-gmm-full",
+          "payload": "ex-gmm-full/1.0.0/payload.json"
+        },
+        {
+          "manifest": "ex-gmm-spherical/1.0.0/manifest.json",
+          "modelId": "ex-gmm-spherical",
+          "payload": "ex-gmm-spherical/1.0.0/payload.json"
+        },
+        {
+          "manifest": "ex-kmeans/1.0.0/manifest.json",
+          "modelId": "ex-kmeans",
+          "payload": "ex-kmeans/1.0.0/payload.json"
+        },
+        {
+          "manifest": "ex-linear-ts/1.0.0/manifest.json",
+          "modelId": "ex-linear-ts",
+          "payload": "ex-linear-ts/1.0.0/payload.json"
+        },
+        {
+          "manifest": "ex-mlp/1.0.0/manifest.json",
+          "modelId": "ex-mlp",
+          "payload": "ex-mlp/1.0.0/payload.json"
+        },
+        {
+          "manifest": "ex-trees/1.0.0/manifest.json",
+          "modelId": "ex-trees",
+          "payload": "ex-trees/1.0.0/payload.json"
+        }
+      ]
+    }
+  }
+}

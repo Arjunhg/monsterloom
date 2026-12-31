@@ -1,23 +1,23 @@
 {
- "modelId": "fx-calibration",
- "version": "1.0.0",
- "kind": "calibration",
- "featureSchema": {
-  "name": "fx-calibration",
-  "version": 1,
-  "fields": [
-   "raw_score"
-  ]
- },
- "outputs": [
-  "p"
- ],
- "minGameVersion": "1.0.0",
- "sha256": "9ce2febc28655fe5ca730879e2a0f3e06db3ff3213dee8e3b8c3481dc1462f99",
- "costOps": 7,
- "trainedOn": {
-  "dataset": "hand-built-fixture",
-  "commit": "fixture"
- },
- "metrics": {}
+  "costOps": 7,
+  "featureSchema": {
+    "fields": [
+      "raw_score"
+    ],
+    "name": "fx-calibration",
+    "version": 1
+  },
+  "kind": "calibration",
+  "metrics": {},
+  "minGameVersion": "1.0.0",
+  "modelId": "fx-calibration",
+  "outputs": [
+    "p"
+  ],
+  "sha256": "e9568b2eee3fc613b1ab156410d8524f2a7deaad64d05eac37546ccf9df87f47",
+  "trainedOn": {
+    "commit": "fixture",
+    "dataset": "hand-built-fixture"
+  },
+  "version": "1.0.0"
 }
