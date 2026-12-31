@@ -2,7 +2,7 @@
 /**
  * Replays the recorded scripted runs and requires the Sim to reproduce them
  * exactly. With MLEE off, any difference here means gameplay changed.
- * Intentional gameplay changes re-record a new golden set (see task 4.6).
+ * Intentional gameplay changes re-record a new golden set (see task 6.6).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

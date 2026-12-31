@@ -5,8 +5,8 @@
  * Persistent state (Player_Profile, World_State) is deliberately NOT here: it
  * lives in MleeRuntime, outside RunState, so a restart can't reach it.
  *
- * Later tasks add their per-run fields here (pressure accumulator in 4.2,
- * profiler window in 14.1, genome tables in 17.2); each must be allocated in
+ * Later tasks add their per-run fields here (pressure accumulator in 6.2,
+ * profiler window in 16.1, genome tables in 19.2); each must be allocated in
  * createRunAiState and reset in place in resetRunAiState.
  */
 import { DISABLED_RUN_CONFIG, type RunConfig } from './contracts';

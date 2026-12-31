@@ -20,7 +20,7 @@ export const GOLDEN_FORMAT = 1;
 
 /**
  * Golden set the parity test compares against, under tests/fixtures/mlee/golden/.
- * 'p0' = recorded from the pre-MLEE game. Task 4.6 re-records into 'p1' after the
+ * 'p0' = recorded from the pre-MLEE game. Task 6.6 re-records into 'p1' after the
  * damage-family content lands and switches this constant.
  */
 export const ACTIVE_GOLDEN_SET = 'p0';

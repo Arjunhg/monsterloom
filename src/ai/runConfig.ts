@@ -33,7 +33,7 @@ function configFor(mode: AiMode, competitive: boolean, modelSet: string | null):
     encounterDirector: adaptive,
     learnedTactics: adaptive,
     // The threat model starts in shadow mode and only goes live after its
-    // shadow report is reviewed (Req 10.5, task 21.4).
+    // shadow report is reviewed (Req 10.5, task 23.4).
     threatModel: 'shadow',
     modelSet,
   });

@@ -1,6 +1,6 @@
 /**
  * Node ArtifactSource (living-ecosystem-engine task 2.2): reads model files
- * from a folder, for the headless runner (task 8) and tests. Only paths inside
+ * from a folder, for the headless runner (task 10) and tests. Only paths inside
  * the root are read.
  */
 import { readFile } from 'node:fs/promises';

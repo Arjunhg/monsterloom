@@ -7,23 +7,23 @@ Handoff notes for the Monsterloom Living Ecosystem Engine. Read [PROJECT_CONTEXT
 Version names: v4 = the thrill pack (Frenzy, Blood Moon, Achievements; Req 30–32, tasks 26–33, shipped) and v5 = Duel Night (Req 33, tasks 34–38) in the original spec. The ML upgrade is v6 and has its own spec.
 
 - **Goal:** in-depth ML learning plus a portfolio project. The jam is over, so theme and content can change, but the game must stay playable.
-- **Spec:** `.kiro/specs/living-ecosystem-engine/`. `requirements.md` and `design.md` approved (24 requirements, phases P0–P10). `tasks.md` written: 33 top-level tasks, one checkpoint per phase, optional `*` test tasks. The P1 re-record of goldens (task 4.6) should be its own commit.
+- **Spec:** `.kiro/specs/living-ecosystem-engine/`. `requirements.md` and `design.md` approved (24 requirements, phases P0–P10). `tasks.md` written: 35 top-level tasks, one checkpoint per phase, optional `*` test tasks. The P1 re-record of goldens (task 6.6) should be its own commit. Tasks were renumbered when the ML lab setup, tracking and export moved forward to task 4 (P0b): old tasks 4–33 are now 6–35, and old 12.2/12.5–12.8 are now 14.1–14.5.
 - **Background:** the user's AI conversations are in `upgrade_to_ml/conversation_with_gpt/` (the source of the MLEE idea) and `upgrade_to_ml/conversation_with_gemini/`.
 
 ## Progress
 
-- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Next: 2.4 (optional registry property tests) or the task 3 checkpoint.
+- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Next: 2.4 (optional registry property tests) or the task 3 checkpoint, then task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
 
 ## Working alongside Snowmageddon (winter jam)
 
 A separate agent builds the winter jam mode in its own git worktree (`game-snow/`, branches `feat/snow-*`, context file `PROJECT_CONTEXT_SNOW.md`, spec `.kiro/specs/winter-jam-snowmageddon/`). MLEE work must not modify `src/winter/`, `tests/winter/`, winter assets, the winter spec or `PROJECT_CONTEXT_SNOW.md`, and must keep any winter integrations when editing shared files (TitleScene, Session, Sim, data, package.json, .gitignore, …).
 
 - **Winter coordination points** (flag to the user before the task starts):
-  - `.gitignore` has a `*.md` rule with exceptions for the `PROJECT_CONTEXT*.md` files and `**/specs/**/*.md`, so those can be committed (a worktree only contains committed files). Future `docs/mlee/*.md`, `ml/README.md`, model cards and `ml/reports/*.md` are still ignored and need exceptions, starting with task 3 (`docs/mlee/ARCHITECTURE.md`).
-  - P1 (task 4) changes shared Sim code: `DamageQueue.push` gains a family argument (9 call sites), `damagePlayer` gains a source argument, `EnemyStore` gains `resist`/`variant`, `BodyPartDef`/mutations gain a family, `enemyHit` events carry family/source, two new parts and two mutations are added, and the goldens are re-recorded as set `p1`. Winter code that reuses these through adapters must adapt after P1 merges.
+  - `.gitignore` has a `*.md` rule with exceptions for the `PROJECT_CONTEXT*.md` files and `**/specs/**/*.md`, so those can be committed (a worktree only contains committed files). The user has added `!docs/**/*.md` and `!ml/**/*.md`, so `docs/mlee/*.md`, `ml/README.md`, model cards and `ml/reports/*.md` can be committed too.
+  - P1 (task 6) changes shared Sim code: `DamageQueue.push` gains a family argument (9 call sites), `damagePlayer` gains a source argument, `EnemyStore` gains `resist`/`variant`, `BodyPartDef`/mutations gain a family, `enemyHit` events carry family/source, two new parts and two mutations are added, and the goldens are re-recorded as set `p1`. Winter code that reuses these through adapters must adapt after P1 merges.
   - Classic `Sim`/`RunState`/`SimContext` import `src/ai` (inert disabled config and no-op hooks since 1.2/1.3). Winter reusing them pulls `src/ai` in transitively.
-  - Title screen: MLEE adds a research-data toggle (6.3), "Reset world" (18.2) and a Species Journal entry (25.2); winter adds its route there. Agree on layout.
-  - Other shared scene edits: GameScene event fan-out (6.3), UpgradeScene menu logging (6.3), ResultsScene export/evolution summary (6.3, 25.2), HudScene AI overlay (1.3, done).
+  - Title screen: MLEE adds a research-data toggle (8.3), "Reset world" (20.2) and a Species Journal entry (27.2); winter adds its route there. Agree on layout.
+  - Other shared scene edits: GameScene event fan-out (8.3), UpgradeScene menu logging (8.3), ResultsScene export/evolution summary (8.3, 27.2), HudScene AI overlay (1.3, done).
   - Dev ports: MLEE uses Vite 5191 and CDP 9481 for probes. Winter should pick others (e.g. 5192, 9482+).
   - Deploys: both share the RUN game id. Whatever is deployed replaces the private release, so deploy only from merged `master` and say which features it contains.
 
