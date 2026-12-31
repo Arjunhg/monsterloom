@@ -2,7 +2,7 @@
 
 ## Overview
 
-Phase 0 audit complete. Gameplay implementation has not started. Read [requirements.md](requirements.md) and [design.md](design.md) first. Preserve the current worktree, including concurrent MLEE work. Resolve actual paths at implementation time. Proposed winter modules may be grouped differently if the dependency boundaries remain intact.
+Phases 0 and 1 complete. Development preview only. The simulation begins in Phase 2. Read [requirements.md](requirements.md) and [design.md](design.md) first. Preserve the current worktree, including concurrent MLEE work. Resolve actual paths at implementation time. Proposed winter modules may be grouped differently if the dependency boundaries remain intact.
 
 - Each checked item requires implementation and its listed verification. At the first winter implementation task create `PROJECT_CONTEXT_SNOW.md` at the winter worktree root if absent. Read it at the start of every later session and update it after every phase and playable checkpoint. Record branch, base commit, task IDs, enabled scope, controls, test commands and outcomes, failing seeds, build and visual evidence, shared files touched, outstanding risks and next steps. Reserve `PROJECT_CONTEXT.md` for Classic, `PROJECT_CONTEXT_MLEE.md` for MLEE and `PROJECT_CONTEXT_SNOW_MLEE.md` for a future joint integration. Use Vite 5192 and debugger 9482 or higher. Coordinate shared changes and release only from reviewed merged master.
 - Use a dedicated winter Git worktree when MLEE work is concurrent. Confirm working directory, branch and status before editing. Leave the MLEE checkout and its pending changes alone. Suggested phase branches are `feat/snow-p00-baseline`, `feat/snow-p01-isolation`, etc. Use `feat(snow): …` for PR titles. Base each phase on the latest merged master, or explicitly record the parent branch for stacked PRs. The owner handles commits, pushes and PRs.
@@ -36,12 +36,12 @@ Phase 0 audit complete. Gameplay implementation has not started. Read [requireme
 
 ### Phase 1 — Mode isolation
 
-- [ ] 4. [P0] Title routing and session ownership. Depends on 1. R03 R21 R27 · D01.
-  - [ ] 4.1 Add feature-gated title route, separate loading and run lifecycle. Preserve existing links, Classic prepareMleeRun, daily claim flow and room return. Add retry and load-error recovery.
-  - [ ] 4.2 Test entering and leaving every existing route before and after Winter, with delayed save callbacks and feature disabled. Assert no writes to Classic or MLEE stores.
-- [ ] 5. [P0] Winter catalog and validation. Depends on 3 4. R03 R09 R10 R12 R26 · D01 D02.
-  - [ ] 5.1 Validate unique enabled IDs, references, levels, recipes, finite values, startup choices, assets and caps outside Classic validation. Hash rules and manifest together. Reject a missing tutorial partner or unsupported submode before start.
-  - [ ] 5.2 Exercise minimal and complete manifests, disabled optional rows, malformed values and missing critical assets. Assert no mutation of shared defaults.
+- [x] 4. [P0] Title routing and session ownership. Depends on 1. R03 R21 R27 · D01.
+  - [x] 4.1 Add feature-gated title route, separate loading and run lifecycle. Preserve existing links, Classic prepareMleeRun, daily claim flow and room return. Add retry and load-error recovery.
+  - [x] 4.2 Test entering and leaving every existing route before and after Winter, with delayed save callbacks and feature disabled. Assert no writes to Classic or MLEE stores.
+- [x] 5. [P0] Winter catalog and validation. Depends on 3 4. R03 R09 R10 R12 R26 · D01 D02.
+  - [x] 5.1 Validate unique enabled IDs, references, levels, recipes, finite values, startup choices, assets and caps outside Classic validation. Hash rules and manifest together. Reject a missing tutorial partner or unsupported submode before start.
+  - [x] 5.2 Exercise minimal and complete manifests, disabled optional rows, malformed values and missing critical assets. Assert no mutation of shared defaults.
 
 ### Phase 2 — Deterministic core
 
