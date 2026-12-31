@@ -84,7 +84,8 @@ Conventions:
 These parts of the ML lab only need the artifact schemas and the registry from P0, so they start here. The data pipeline, bridge, environments and evaluation harness stay in P4 (task 14).
 
 - [ ] 4. Start the ML lab
-  - [ ] 4.1 Project setup
+  - [x] 4.1 Project setup
+    - Done as: `ml/` uv project (`mlee` package, src layout, `uv_build`), Python `==3.12.*`, `uv.lock` (170 packages). PyTorch pinned `>=2.14,<2.15` from the cu126 index: the last prebuilt builds with Pascal (sm_61) kernels; verified on the GTX 1050 with `mlee doctor --require-cuda`. `numba>=0.61` added to `evo` so the resolver doesn't fall back to numba 0.53 (no Python 3.12 build). pytest and Hypothesis are in the `dev` dependency group. CLI: `doctor` (setup check), `export`/`promote` placeholders until 4.3.
     - `ml/` with `uv`, `.python-version` 3.12, `pyproject.toml`, `uv.lock`, base dependencies and extras `rl`, `evo`, `lore` as in the design. Install PyTorch from a CUDA wheel index that supports the GTX 1050 and record the verified command in `ml/README.md`. Add `ml/data/`, `ml/artifacts/`, `ml/mlruns/` to `.gitignore` (shared file: flag to the user before editing).
     - CLI entry point `mlee` with `export` and `promote` now; `ingest`, `eval` and `bench` are added with their tasks in P4.
     - _Requirements: 8.1_

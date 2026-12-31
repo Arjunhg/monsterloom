@@ -12,6 +12,10 @@ export default defineConfig({
   server: {
     ...(snowWorktree ? { port: 5192, strictPort: true } : {}),
     allowedHosts: true,
+    // The Python ML lab (ml/, with a ~42k-file .venv) is not part of the game; don't watch it.
+    watch: {
+      ignored: ["**/ml/**"],
+    },
   },
   // Vite uses esbuild both for transforms and (in dev) dependency prebundling.
   // RUN.game SDK includes top-level await, so we must target an environment that supports it.
@@ -19,6 +23,8 @@ export default defineConfig({
     target: "es2022",
   },
   optimizeDeps: {
+    // Only the game page is a dependency-scan entry; ml/.venv contains unrelated .html files.
+    entries: ["index.html"],
     esbuildOptions: {
       target: "es2022",
     },

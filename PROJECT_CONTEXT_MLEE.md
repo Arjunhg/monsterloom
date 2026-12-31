@@ -12,7 +12,7 @@ Version names: v4 = the thrill pack (Frenzy, Blood Moon, Achievements; Req 30–
 
 ## Progress
 
-- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Next: task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
+- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Task 4.1 (lab setup) done; next 4.2 (tracking), 4.3 (export). Task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
 
 ## Working alongside Snowmageddon (winter jam)
 
@@ -102,3 +102,14 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
 - **TitleScene encoding (found here, fixed by winter):** `src/scenes/TitleScene.ts` had a UTF-8 BOM and 18 double-encoded characters since commit `60ad4e7` (feat(duel): PartyServer WebSocket transport), visible as text like `Waiting for a rivalâ€¦`. The winter agent fixes it in its own branch (PR #30). MLEE leaves TitleScene encoding to that PR.
 - **Play-check:** the user played normal, daily and duel runs; everything worked as before.
 - **Still open:** registry wiring in `Session.ts` (deferred to P5); which game version `minGameVersion` compares against (`package.json` 1.0.0 vs RUN 1.0.19).
+
+### 4.1 ML lab setup
+
+- **Project:** `ml/` is a uv project: `pyproject.toml`, `uv.lock`, `.python-version` (3.12), `README.md`, package `ml/src/mlee/` (`cli.py`, `doctor.py`, `paths.py`), tests in `ml/tests/`. `requires-python = "==3.12.*"`; uv uses the installed `D:\Python\Installation\Python10\python.exe` (3.12.2). Setup: `cd ml; uv sync --all-extras; uv run mlee doctor --require-cuda; uv run pytest`.
+- **Dependencies:** base = numpy, pandas, pyarrow, scikit-learn, xgboost, jsonschema, pyyaml, mlflow, matplotlib; extras `rl`, `evo`, `lore` as in the design; `dev` group = pytest, Hypothesis. Locked (2027-01-01): numpy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, xgboost 3.5.0, mlflow 3.19.0, torch 2.14.1+cu126, gymnasium 1.4.0, SB3 2.9.2, ribs 0.12.2, transformers 5.27.1, peft 0.22.0. All extras installed take 4.8 GB in `ml/.venv` (42k files).
+- **PyTorch on the GTX 1050:** only the CUDA 12.6 builds have Pascal (sm_61) kernels, and PyTorch 2.14 is the last release that publishes them (2.15+ is CUDA 13 only). So torch is pinned `>=2.14,<2.15` from `https://download.pytorch.org/whl/cu126` via `[tool.uv.sources]` (Windows and Linux; macOS takes PyPI). Verified: arch list includes `sm_61`, 4096² matmul 276 ms on the GPU vs 727 ms on the CPU, max relative error 2.8e-6. Never raise the bound without a new plan for the GPU (build from source, or CPU-only).
+- **Resolver gotcha:** `ribs` needs numba; old numba releases declare no numpy upper bound, so the resolver picked numba 0.53 (sdist, Python < 3.10) to keep numpy 2.6. Fixed with `numba>=0.61` in `evo` (numpy resolves to 2.5.5).
+- **CLI:** `mlee doctor [--require-cuda]` reports Python, base packages, each extra, the repository paths (root found by walking up to `package.json` + `schemas/artifact.v1.json`, override `MLEE_REPO_ROOT`) and a GPU-vs-CPU matmul, which catches "no kernel image" errors that `torch.cuda.is_available()` misses. `mlee export` and `mlee promote` exit 2 with "arrives in task 4.3". `python -m mlee` also works.
+- **`.gitignore` (shared, user-approved):** added `ml/.venv/`, `ml/data/`, `ml/artifacts/`, `ml/mlruns/`, `__pycache__/`, `.pytest_cache/`, `.hypothesis/`. Note the existing global `*.txt` rule also ignores any `requirements.txt`; the lab uses `uv.lock` instead.
+- **Vite excludes `ml/` (shared `vite.config.ts`, approved by the user and the winter agent):** a dev server started before the venv existed reached 47k handles and 550 MB once `ml/.venv` (42k files, 4.7k folders, 32 `.html` files) appeared. Added `server.watch.ignored: ['**/ml/**']` and `optimizeDeps.entries: ['index.html']` (the only HTML entry in the repo). The winter worktree detection (Vite 5192 strict, helper 9003) and the default 9001 helper are unchanged; resolving the config from a folder named `game-snow` still gives port 5192 strict. Fresh dev server on 5191/9001: 789 handles, 138 MB, ready in 1.5 s, a normal run starts with no console errors.
+- **Tests:** `ml/tests/test_setup.py` (11): repo root and override, CLI help and required command, placeholder commands, doctor pass and fail paths, `python -m mlee`. TS side unchanged: 465 passed + 8 skipped, build and size check pass.
