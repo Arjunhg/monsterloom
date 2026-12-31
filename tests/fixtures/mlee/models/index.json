@@ -1,0 +1,39 @@
+{
+ "formatVersion": 1,
+ "sets": {
+  "fixtures": {
+   "models": [
+    {
+     "modelId": "fx-gmm",
+     "manifest": "gmm/manifest.json",
+     "payload": "gmm/payload.json"
+    },
+    {
+     "modelId": "fx-kmeans",
+     "manifest": "kmeans/manifest.json",
+     "payload": "kmeans/payload.json"
+    },
+    {
+     "modelId": "fx-trees",
+     "manifest": "trees/manifest.json",
+     "payload": "trees/payload.json"
+    },
+    {
+     "modelId": "fx-calibration",
+     "manifest": "calibration/manifest.json",
+     "payload": "calibration/payload.json"
+    },
+    {
+     "modelId": "fx-mlp",
+     "manifest": "mlp/manifest.json",
+     "payload": "mlp/payload.json"
+    },
+    {
+     "modelId": "fx-linear-ts",
+     "manifest": "linear-ts/manifest.json",
+     "payload": "linear-ts/payload.json"
+    }
+   ]
+  }
+ }
+}

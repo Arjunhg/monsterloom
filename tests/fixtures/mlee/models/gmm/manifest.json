@@ -1,0 +1,27 @@
+{
+ "modelId": "fx-gmm",
+ "version": "1.0.0",
+ "kind": "gmm",
+ "featureSchema": {
+  "name": "fx-gmm",
+  "version": 1,
+  "fields": [
+   "f0",
+   "f1",
+   "f2"
+  ]
+ },
+ "outputs": [
+  "c0",
+  "c1",
+  "c2"
+ ],
+ "minGameVersion": "1.0.0",
+ "sha256": "b778ba99fd5c1e4a591046872ca17b02f31a90920f3a49d633d390ea9f4e17e8",
+ "costOps": 60,
+ "trainedOn": {
+  "dataset": "hand-built-fixture",
+  "commit": "fixture"
+ },
+ "metrics": {}
+}

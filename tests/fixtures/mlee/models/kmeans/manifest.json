@@ -1,0 +1,28 @@
+{
+ "modelId": "fx-kmeans",
+ "version": "1.0.0",
+ "kind": "kmeans",
+ "featureSchema": {
+  "name": "fx-kmeans",
+  "version": 1,
+  "fields": [
+   "f0",
+   "f1",
+   "f2"
+  ]
+ },
+ "outputs": [
+  "k0",
+  "k1",
+  "k2",
+  "k3"
+ ],
+ "minGameVersion": "1.0.0",
+ "sha256": "a98ea5db74ad9f480f1b167671c1ce3a37f12995ba0df7d637dc5bbba29b8507",
+ "costOps": 42,
+ "trainedOn": {
+  "dataset": "hand-built-fixture",
+  "commit": "fixture"
+ },
+ "metrics": {}
+}
