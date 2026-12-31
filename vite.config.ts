@@ -3,10 +3,14 @@ import { rundotGameLibrariesPlugin, rundotMultiplayerPlugin } from "@series-inc/
 
 // CDN assets in cdn/ folder are automatically served in dev mode
 
+// The RUN multiplayer helper binds independently of Vite's HTTP port.
+const snowWorktree = /[\\/]game-snow$/i.test(process.cwd());
+
 export default defineConfig({
-  plugins: [rundotGameLibrariesPlugin(), rundotMultiplayerPlugin()],
+  plugins: [rundotGameLibrariesPlugin(), rundotMultiplayerPlugin({ devPort: snowWorktree ? 9003 : 9001 })],
   base: "./",
   server: {
+    ...(snowWorktree ? { port: 5192, strictPort: true } : {}),
     allowedHosts: true,
   },
   // Vite uses esbuild both for transforms and (in dev) dependency prebundling.
