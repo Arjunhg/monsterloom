@@ -12,7 +12,7 @@ Version names: v4 = the thrill pack (Frenzy, Blood Moon, Achievements; Req 30–
 
 ## Progress
 
-- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Tasks 4.1 (lab setup), 4.2 (tracking) and 4.3 (export) done; next: task 5 checkpoint (ML lab foundations). Task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
+- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Task 4 (lab setup, tracking, export) and the task 5 checkpoint done: P0b complete. Next: P1, task 6 (damage families). It changes shared Sim code and re-records the goldens as `p1`, so flag it to the user and the winter agent first. Task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
 
 ## Working alongside Snowmageddon (winter jam)
 
@@ -194,4 +194,19 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
 
   Feature schema changes need no bump, because the registry already requires the exact descriptor.
 - **Python gets the same value:** `schemas/artifact.v1.json` publishes it as the `default` of `manifest.modelApi`. `schemaGen` gained a `default` annotation on string schemas; the TS validator ignores it. `mlee.export.artifact.model_api_version()` reads it, and `build_artifact` writes it. `build_artifact` and `verify_artifact_dir` refuse incompatible values, so `mlee promote` can't ship a model the game would reject. A pytest checks the schema default equals the constant in `contracts.ts`, and `schemas.test.ts` checks the committed schema is current.
-- **Changed:** contracts, `artifactSchema.ts`, `schemaGen.ts`, `ModelRegistry.ts`, `types.ts`, the regenerated schema and every fixture manifest (the field rename only; payloads and hashes are unchanged). Also the TS and Python tests, the specs (requirements 2.2, design, tasks) and the docs. TS 492 passed + 8 skipped; lab 135 passed; build and size check pass.
+- **Changed (PR #35):** contracts, `artifactSchema.ts`, `schemaGen.ts`, `ModelRegistry.ts`, `types.ts`, the regenerated schema and every fixture manifest (the field rename only; payloads and hashes are unchanged). Also the TS and Python tests, the specs (requirements 2.2, design, tasks) and the docs. TS 492 passed + 8 skipped; lab 135 passed; build and size check pass.
+
+### 5 Checkpoint – ML lab foundations
+
+- **Gates (master at `c261da2`, with winter's work merged):**
+  - `uv lock --check` is clean and `uv sync --all-extras --locked` installs;
+  - `uv run pytest` 136 passed;
+  - `npx tsc --noEmit` and the `src` + `headless` + `tests/mlee` type-check are clean;
+  - `npm run test` 492 passed + 8 skipped;
+  - `npm run build` OK; `npm run check:size` 0.65 MB.
+- **Docs:** `docs/mlee/TRAINING.md`: the workflow picture, setup (Python 3.12, lock, extras, GPU pin), experiments (config, `tracked_run`, what is logged, seeds, git state, storage, reproducibility limits), export (artifact files, payload builders, checks, tolerances, model API), shipping, a worked example, the Python/TS cross-checks with regeneration commands, what comes next, and troubleshooting. `ml/README.md` points to it.
+- **Worked example:** `ml/examples/train_gmm.py` with `ml/configs/example-gmm.yaml`: a GMM on 600 synthetic players (3 made-up styles, 4 features), a seeded split, held-out BIC and log-likelihood, and an export that must reproduce `predict_proba` (tolerance 1e-9).
+  - `ml/tests/test_training_example.py` runs train → `mlee export` → `mlee verify` → promote dry run with a temporary store and models folder.
+  - Also run by hand with the literal doc commands against the default store: all worked and `public/models/index.json` was unchanged. The store and artifacts were deleted afterwards.
+- **Timings (Windows, GTX 1050 machine):** the first import of scikit-learn after install took 25 s, which is a cold-cache or virus-scan effect; warm it takes 2.9 s. Warm timings: training run 16.5 s (mostly PyTorch import via `seed_everything` and MLflow), `mlee export` 5.5 s, `mlee verify` 0.7 s, `mlee doctor` 7.3 s. The full lab suite takes 30–150 s depending on cache state.
+- **Known limit:** `mlee.git.dirty` ignores untracked files (otherwise `.config.kiro` would mark every run dirty). Commit a new training script before the run you want to keep; TRAINING.md says so.

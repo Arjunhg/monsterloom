@@ -1,6 +1,6 @@
 # MLEE Python lab
 
-The Python side of MLEE (Monsterloom Living Ecosystem Engine), the machine-learning layer of Monster Mash Survivor. The lab trains, evaluates and exports models. The game runs the exported models itself in TypeScript (`src/ai/registry/evaluators/`), so the browser build never depends on Python. See `docs/mlee/ARCHITECTURE.md` for how the pieces fit.
+The Python side of MLEE (Monsterloom Living Ecosystem Engine), the machine-learning layer of Monster Mash Survivor. The lab trains, evaluates and exports models. The game runs the exported models itself in TypeScript (`src/ai/registry/evaluators/`), so the browser build never depends on Python. This file is the quick reference. `docs/mlee/TRAINING.md` explains the workflow, with a worked example (`examples/train_gmm.py`). `docs/mlee/ARCHITECTURE.md` covers how the pieces fit.
 
 Plan and status: `.kiro/specs/living-ecosystem-engine/tasks.md`. Task 4 sets up the lab, tracking and export. The data pipeline, simulation bridge and evaluation harness follow in task 14, after the headless runner exists.
 
@@ -195,6 +195,7 @@ ml/
   pyproject.toml  uv.lock  .python-version   project, pinned dependencies, Python 3.12
   src/mlee/                                  the package (cli, doctor, paths, config, seeding, tracking, schemas, export/)
   configs/                                   one YAML per experiment
+  examples/                                  worked example (train_gmm.py), run by the tests
   tests/                                     pytest + Hypothesis
   data/        (git-ignored)                 datasets
   artifacts/   (git-ignored)                 training outputs before promotion

@@ -114,7 +114,11 @@ These parts of the ML lab only need the artifact schemas and the registry from P
     - pytest: manifest content, schema validity of each exporter's output, and reproducibility of a tiny training config (same seed, same artifact hash).
     - _Requirements: 2.2, 8.7, 8.8_
 
-- [ ] 5. Checkpoint – ML lab foundations
+- [x] 5. Checkpoint – ML lab foundations
+  - Done as:
+    - All gates passed.
+    - `docs/mlee/TRAINING.md` written: setup, experiments, export, shipping, a worked example, the cross-checks and troubleshooting.
+    - Worked example `ml/examples/train_gmm.py` + `ml/configs/example-gmm.yaml`, run end to end by `ml/tests/test_training_example.py` (train → export → verify → promote dry run).
   - Run `uv run pytest`, `npm run test`, `npm run build`, `npm run check:size`. Start `docs/mlee/TRAINING.md` (setup, tracking, export). Update `PROJECT_CONTEXT_MLEE.md`.
   - _Requirements: 24.1, 24.2, 24.3_
 

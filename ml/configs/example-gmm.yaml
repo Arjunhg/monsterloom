@@ -1,0 +1,16 @@
+# Worked example from docs/mlee/TRAINING.md: a Gaussian mixture on synthetic
+# "play-style" features, tracked, exported and checked end to end.
+# Not a game model: don't promote it into a model set the game uses.
+experiment: example-gmm
+run_name: gmm-k3
+seed: 7
+params:
+  data:
+    n_players: 600
+    test_fraction: 0.25
+  model:
+    n_components: 3
+    covariance_type: full
+    n_init: 3
+tags:
+  purpose: docs-example
