@@ -160,7 +160,12 @@ These parts of the ML lab only need the artifact schemas and the registry from P
     - Ability modules in `src/sim/abilities/`, registered in the ability registry.
     - _Requirements: 3.2, 3.3_
 
-  - [ ] 6.4 Add the frost content
+  - [x] 6.4 Add the frost content
+    - Done as:
+      - **Rime Gland** (`src/sim/abilities/rimeGland.ts`, aoe): a nova around the player that damages and chills through `slowAmt`/`slowTimer` (stronger slow and longer time win; shared `chill` helper).
+      - **Glacier Ribs** (`src/sim/abilities/glacierRibs.ts`): every 0.8 s a shard at each Ribcage bone; shards last 2.4 s and pulse every 0.5 s for frost damage and a chill; at most 32; consumes Ribcage's sprite.
+      - **Validator:** every family must be reachable (v2 check).
+      - **Art:** placeholder until 6.5.
     - Body part **Rime Gland**: frost nova around the player, applies chill through the existing `slowAmt/slowTimer`. Five levels.
     - Mutation **Glacier Ribs** (Rime Gland 3 + Ribcage 2): orbiting bones leave frost shards.
     - _Requirements: 3.2, 3.3_

@@ -259,4 +259,25 @@ export const BODY_PARTS: BodyPartDef[] = [
     ],
     rareBonus: { range: 15 },
   },
+  {
+    id: 'rime_gland',
+    name: 'Rime Gland',
+    description: 'Releases a frost nova around you that damages and chills everything nearby.',
+    icon: 'icon_rime_gland',
+    sprite: 'part_rime_gland',
+    anchors: [{ x: 11, y: 4, rotation: 0.2, depth: 1 }],
+    ability: 'aoe',
+    family: 'frost',
+    maxLevel: 5,
+    rarities: ALL_RARITIES,
+    // slow + duration = the chill (the existing movement slow).
+    levels: [
+      { damage: 6, cooldown: 3.2, radius: 110, slow: 0.3, duration: 1.5 },
+      { damage: 7, cooldown: 3.2, radius: 125, slow: 0.35, duration: 1.5 },
+      { damage: 8, cooldown: 3.0, radius: 140, slow: 0.4, duration: 1.8 },
+      { damage: 9, cooldown: 3.0, radius: 155, slow: 0.45, duration: 1.8 },
+      { damage: 10, cooldown: 2.8, radius: 175, slow: 0.5, duration: 2.2 },
+    ],
+    rareBonus: { radius: 15 },
+  },
 ];

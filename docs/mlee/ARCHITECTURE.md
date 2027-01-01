@@ -114,7 +114,7 @@ Every ability deals exactly one damage family, and enemies can resist families. 
 | 0 | `physical` | white `0xffffff` | Fangs, Tentacle, Bat Wings, Ribcage; Werewolf Frenzy, Bone Storm |
 | 1 | `venom` | green `0x7dd66b` | Blob Spit, Swamp Gut; Bog Kraken |
 | 2 | `flame` | orange `0xff8a3d` | Ember Lung; Hellmaw |
-| 3 | `frost` | cyan `0x7fe3ff` | Rime Gland, Glacier Ribs (task 6.4) |
+| 3 | `frost` | cyan `0x7fe3ff` | Rime Gland; Glacier Ribs |
 | 4 | `shock` | yellow `0xffe14d` | Extra Eye; Beholder Gaze |
 
 The numeric code is the index in `DAMAGE_FAMILIES` (`FAMILY.venom === 1`). Code carries it wherever a number is needed: the damage queue, `enemyHit` events, the per-enemy `resist` array and telemetry. Anything that leaves the game (telemetry, datasets, docs) should also carry the id string.
@@ -165,9 +165,16 @@ Where attribution is carried:
 
 Sources of burns: Ember Lung's cone (the part's source) and Hellmaw's darts (the mutation's source).
 
+### Chill (frost slow)
+
+Frost abilities chill through the existing movement slow (`EnemyStore.slowAmt`, `slowTimer`), with the same rule as Swamp Gut's slow: the stronger slow and the longer time win. `EnemyAISystem` counts it down. The helper is `chill()` in `src/sim/abilities/rimeGland.ts`.
+- Rime Gland's nova damages and chills every enemy within its radius.
+- Glacier Ribs drops frost shards at the Ribcage bones. Each shard pulses damage and a chill for 2.4 s, with at most 32 shards at once.
+
 ### Validation
 
 `validateConfig` rejects:
+- with `v2`, a config where some family can't be dealt by any part or reachable mutation (Req 3.3);
 - a part or mutation without a family, or with an unknown one;
 - a mutation id equal to a body part id (they share the table);
 - more than 255 abilities;

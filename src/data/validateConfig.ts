@@ -177,6 +177,15 @@ export function validateConfig(cfg: GameConfig, opts: ValidateOptions = {}): str
       errors.push(`v2 needs >= ${MIN_V2_RECIPES} mutation recipes (got ${mutations.length})`);
     }
 
+    // Every damage family can be dealt in a normal run (Req 3.3): by a part the
+    // player starts with or can be offered, or a mutation whose parts exist.
+    const reachable = new Set<string>();
+    for (const p of bodyParts) if (p.starter || p.rarities.length > 0) reachable.add(p.family);
+    for (const m of mutations) if (m.requires.every((r) => partIds.has(r.partId))) reachable.add(m.family);
+    for (const f of DAMAGE_FAMILIES) {
+      if (!reachable.has(f)) errors.push(`no body part or mutation deals damage family '${f}'`);
+    }
+
     // Every stage must land before the boss arrives (Req 22.2, 24.1).
     const bossAt = balance.run.durationSec - balance.run.bossLeadSec;
     for (const s of stages) {

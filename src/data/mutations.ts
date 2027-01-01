@@ -82,4 +82,17 @@ export const MUTATIONS: MutationRecipe[] = [
     family: 'flame',
     spriteKey: 'mutation_hellmaw',
   },
+  {
+    id: 'glacier_ribs',
+    name: 'Glacier Ribs',
+    description: 'Rime Gland freezes your ribcage: the orbiting bones leave frost shards that chill and cut.',
+    requires: [
+      { partId: 'rime_gland', minLevel: 3 },
+      { partId: 'ribcage', minLevel: 2 },
+    ],
+    consumes: ['ribcage'],
+    abilityId: 'glacier_ribs',
+    family: 'frost',
+    spriteKey: 'mutation_glacier_ribs',
+  },
 ];
