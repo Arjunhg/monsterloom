@@ -4,7 +4,7 @@ MLEE (Monsterloom Living Ecosystem Engine) is the machine-learning layer of Mons
 
 This document describes the parts that exist. It grows with each phase of the spec in `.kiro/specs/living-ecosystem-engine/`.
 
-**Status: P0 (foundation) done; the Python lab's setup, tracking and export (task 4) are in place.** The contracts, run configuration, hook systems, engine boundary, artifact schemas, model registry and evaluators are in place. Nothing changes gameplay yet: normal runs default to `disabled`, no model set ships, and the parity tests show the Sim reproduces the pre-MLEE game exactly.
+**Status: P0 (foundation) and P0b (the Python lab's setup, tracking and export) done.** `TRAINING.md` covers the lab workflow. The contracts, run configuration, hook systems, engine boundary, artifact schemas, model registry and evaluators are in place. Nothing changes gameplay yet: normal runs default to `disabled`, no model set ships, and the parity tests show the Sim reproduces the pre-MLEE game exactly.
 
 ## Layers
 
