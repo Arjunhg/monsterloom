@@ -8,6 +8,7 @@
  *
  * Data slots: 0 nova visual time left, 1 nova radius.
  */
+import { EventType } from '../EventBus';
 import type { SimContext } from '../SimContext';
 import type { AbilityRuntime } from './types';
 import { ABILITY_DATA_SLOTS, getAbilityState } from './types';
@@ -87,6 +88,7 @@ export const rimeGland: AbilityRuntime = {
     }
     s.data[base + S_VIS_LEFT] = RIME_NOVA_VISUAL_SEC;
     s.data[base + S_RADIUS] = radius;
+    ctx.state.events.push(EventType.abilityFired, partIndex, family);
 
     const interval = Math.max(0.05, params.cooldown ?? 1);
     s.cooldown[partIndex] += interval;

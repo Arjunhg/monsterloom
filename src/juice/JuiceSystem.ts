@@ -12,6 +12,7 @@
 import Phaser from 'phaser';
 import { getSession } from '../game/Session';
 import { DEPTH, PALETTE, SFX, TEX } from '../game/keys';
+import { FAMILY } from '../data/damageFamilies';
 import { EventType } from '../sim/EventBus';
 import { getAudio } from './AudioManager';
 import { ParticlePool } from './ParticlePool';
@@ -49,6 +50,7 @@ export class JuiceSystem {
   private readonly particles: ParticlePool;
   private readonly killLimiter = new RateLimiter(30);
   private readonly sparkLimiter = new RateLimiter(16);
+  private readonly abilityLimiter = new RateLimiter(120);
   private readonly vignette: Phaser.GameObjects.Image | null;
   private nowMs = 0;
   private destroyed = false;
@@ -76,6 +78,13 @@ export class JuiceSystem {
     const cam = this.scene.cameras.main;
     const audio = getAudio();
     switch (type) {
+      case EventType.abilityFired:
+        // MLEE P1: flame and frost area abilities get their own sound (a = source, b = family).
+        if (this.abilityLimiter.tryAcquire(this.nowMs)) {
+          if (b === FAMILY.flame) audio.play(SFX.flame, { pitch: 0.92 + Math.random() * 0.16, volume: 0.8 });
+          else if (b === FAMILY.frost) audio.play(SFX.frost, { pitch: 0.95 + Math.random() * 0.1, volume: 0.7 });
+        }
+        break;
       case EventType.enemyKilled:
         this.particles.burst('deathBurst', b, c, this.safeEnemyColor(d), 10);
         if (this.killLimiter.tryAcquire(this.nowMs)) audio.play(SFX.kill, { pitch: 0.9 + Math.random() * 0.25 });

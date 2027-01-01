@@ -197,6 +197,17 @@ export class AudioManager {
         case SFX.click:
           this.tone(ctx, bus, 'square', 1100 * pitch, 900 * pitch, t, 0.04, 0.18 * vol);
           break;
+        case SFX.flame:
+          // Low breathy whoosh with a rumbling undertone.
+          this.noiseBurst(ctx, bus, t, 0.28, 0.32 * vol, 900 * pitch);
+          this.tone(ctx, bus, 'sawtooth', 150 * pitch, 70 * pitch, t, 0.22, 0.12 * vol);
+          break;
+        case SFX.frost:
+          // Bright glassy shimmer: two quick rising notes over a thin hiss.
+          this.tone(ctx, bus, 'triangle', 1400 * pitch, 2100 * pitch, t, 0.16, 0.2 * vol);
+          this.tone(ctx, bus, 'triangle', 2100 * pitch, 2800 * pitch, t + 0.06, 0.18, 0.14 * vol);
+          this.noiseBurst(ctx, bus, t, 0.12, 0.08 * vol, 6000);
+          break;
       }
     } catch {
       // Never throw from audio.

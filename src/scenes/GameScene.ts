@@ -25,7 +25,7 @@ import { PlayerRenderer } from '../render/PlayerRenderer';
 import { SkyRenderer } from '../render/SkyRenderer';
 import { TelegraphRenderer } from '../render/TelegraphRenderer';
 import { spawnEnemy } from '../sim/entities';
-import { applyDevLoadout, readDevLoadout, type DevLoadout } from '../game/devLoadout';
+import { applyDevLoadout, applyDevResist, readDevLoadout, type DevLoadout } from '../game/devLoadout';
 import { EventType, type EventCode } from '../sim/EventBus';
 import type { PlatformSubscription } from '../platform/PlatformService';
 
@@ -162,6 +162,7 @@ export default class GameScene extends Phaser.Scene {
     // 2. Dev stress mode (?stress=N): keep N enemies alive, player invincible.
     if (session.flags.stress > 0 && state.outcome === null && state.paused === false) this.applyStress();
     if (this.devLoadout?.god) state.player.hp = state.player.maxHp;
+    if (this.devLoadout?.resist) applyDevResist(state, this.devLoadout.resist);
 
     // 3. Simulate.
     const alpha = sim.advance(delta / 1000);

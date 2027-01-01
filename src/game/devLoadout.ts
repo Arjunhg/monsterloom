@@ -7,9 +7,12 @@
  *   ?parts=fangs:5,ribcage:3           extra parts at given levels (level defaults to 1)
  *   ?god=1                             player health stays full
  *   ?t=300                             start the night at 300 s (later stages / more enemies)
+ *   ?resist=venom:0.4,frost:0.2        every enemy resists those damage families (capped at MAX_RESIST);
+ *                                      shows the resistance rune rings before evolution (P6) exists
  *
  * Parts granted here may exceed balance.maxParts. That's intended for testing only.
  */
+import { DAMAGE_FAMILIES, FAMILY, FAMILY_COUNT, isDamageFamily, MAX_RESIST } from '../data/damageFamilies';
 import type { RunState } from '../sim/RunState';
 import { applyMutation } from '../sim/upgrades/MutationSystem';
 
@@ -18,6 +21,37 @@ export interface DevLoadout {
   parts: Array<[string, number]>;
   god: boolean;
   startAt: number;
+  /** Resistance per family code applied to every enemy each frame (dev only), or null. */
+  resist: Float32Array | null;
+}
+
+/** Parses `venom:0.4,frost:0.2` into per-family resistances, or null when empty. */
+export function parseDevResist(raw: string): Float32Array | null {
+  const out = new Float32Array(FAMILY_COUNT);
+  let any = false;
+  for (const entry of raw.split(',')) {
+    const [name, value] = entry.split(':').map((s) => s.trim());
+    if (!name) continue;
+    if (!isDamageFamily(name)) {
+      console.warn(`[devLoadout] unknown damage family '${name}'. Known: ${DAMAGE_FAMILIES.join(', ')}`);
+      continue;
+    }
+    const v = Math.max(0, Math.min(MAX_RESIST, Number(value) || 0));
+    if (v > 0) {
+      out[FAMILY[name]] = v;
+      any = true;
+    }
+  }
+  return any ? out : null;
+}
+
+/** Writes the dev resistances onto every alive enemy. Call once per frame. */
+export function applyDevResist(state: RunState, resist: Float32Array): void {
+  const e = state.enemies;
+  for (let k = 0; k < e.count; k++) {
+    const base = e.pool.activeIds[k] * FAMILY_COUNT;
+    for (let f = 0; f < FAMILY_COUNT; f++) e.resist[base + f] = resist[f];
+  }
 }
 
 export function readDevLoadout(): DevLoadout | null {
@@ -31,8 +65,9 @@ export function readDevLoadout(): DevLoadout | null {
   }
   const god = q.get('god') === '1';
   const startAt = Math.max(0, Number(q.get('t')) || 0);
-  if (mutations.length === 0 && parts.length === 0 && !god && startAt === 0) return null;
-  return { mutations, parts, god, startAt };
+  const resist = parseDevResist(q.get('resist') ?? '');
+  if (mutations.length === 0 && parts.length === 0 && !god && startAt === 0 && !resist) return null;
+  return { mutations, parts, god, startAt, resist };
 }
 
 function grantPart(state: RunState, partId: string, level: number): void {

@@ -12,7 +12,7 @@ Version names: v4 = the thrill pack (Frenzy, Blood Moon, Achievements; Req 30–
 
 ## Progress
 
-- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Task 4 (lab setup, tracking, export) and the task 5 checkpoint done: P0b complete. P1 in progress: 6.1 (families and ability table), 6.2 (family and source through damage, resistance, pressure), 6.3 (Ember Lung, burn, Hellmaw) and 6.4 (Rime Gland, chill, Glacier Ribs) done; next 6.5 (family visuals, art and dev URLs; the user tests the P1 content after it).
+- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Task 4 (lab setup, tracking, export) and the task 5 checkpoint done: P0b complete. P1 in progress: 6.1 (families and ability table), 6.2 (family and source through damage, resistance, pressure), 6.3 (Ember Lung, burn, Hellmaw), 6.4 (Rime Gland, chill, Glacier Ribs) and 6.5 (family visuals, art, sound, card tags, dev URLs) done; the user can now test the P1 content with the dev URLs in "6.5 Family visuals". Next 6.6 (re-record the parity goldens as `p1`, own commit).
 
 ## Working alongside Snowmageddon (winter jam)
 
@@ -287,3 +287,44 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
 - **Parity:** `P1_CONTENT` already listed the frost ids, so the `p0` goldens still replay unchanged with the P1 content removed.
 - **Browser check** (headless Edge, dev build, observe, Rime Gland 5 + Ribcage 3 + Glacier Ribs plus the flame set, enemies moved next to the player over CDP, 45 s): no console errors; damage by family physical 308, venom 330, flame 302, frost 72; up to 5 enemies chilled at once.
 - **Tests:** `tests/mlee/unit/frostContent.test.ts` (9): data and distinct levels; what the nova hits, for how much and with which family and source; the chill rule and it wearing off; Glacier Ribs eligibility; shard drops per bone, expiry and the cap; shard hits and chill; nothing without Ribcage. `damageFamilies.test.ts` covers the new families and the reachability check. The attribution test now sees all 15 abilities. Full suite 538 passed + 8 skipped; type-checks, build and size check (0.66 MB) pass.
+
+### 6.5 Family visuals
+
+- **Art (`src/render/textures.ts`):**
+  - `ember_lung`: an 8×8 ember in yellow, orange and dark red.
+  - `rime_gland`: an 8×8 ice crystal in white, cyan and deep blue.
+  - `mutation_hellmaw`: a 12×12 burning maw with fangs.
+  - `mutation_glacier_ribs`: a 12×12 frosted ribcage with crystals.
+
+  Icons are baked from the same grids. No existing texture key changed, and no `winter`-prefixed keys were used.
+- **Enemies (`src/render/EntityRenderer.ts`):**
+  - The hit flash uses `FAMILY_COLOURS` by `EnemyStore.hitFamily`, which DamageSystem sets for presentation only.
+  - Burning: tint `0xffa070` plus an additive flickering flame (new `statusGlow` pool).
+  - Chilled (`slowTimer > 0` and last hit frost): tint `0xa8ecff`.
+  - Rune ring (a `runes` Graphics object): the dominant family with resistance ≥ 0.05, thickness and alpha scaled by resist / 0.6, 6 spinning ticks.
+  - Player projectiles with a burn (Hellmaw) are tinted `0xff9a3d`.
+- **Effects (`src/render/AbilityVisuals.ts`):**
+  - Ember cone: 3 additive wedge layers (orange, amber, yellow) that grow over the first 30% of the 0.3 s visual and wobble, plus drifting embers.
+  - Rime nova: a cyan fill, an expanding double ring and 10 crystal spikes.
+  - Glacier shards: cyan and blue diamonds with a white outline that fade in and out.
+- **Sound:**
+  - New `EventType.abilityFired = 20` (a = source, b = family), emitted by Ember Lung and Rime Gland when they fire.
+  - `JuiceSystem` plays `SFX.flame` (a low filtered-noise whoosh plus a falling sawtooth) or `SFX.frost` (two rising triangle notes plus a thin hiss), limited to one per 120 ms.
+- **Upgrade cards (`src/scenes/UpgradeScene.ts`):** a `· FLAME`-style tag after the level line in the family colour, for parts and mutations.
+  - `describe.ts`: `duration` reads "s burn" for flame and "s chill" for frost; `familyLabel()`.
+  - Cards list at most 3 changes, so the burn line shows only when it is among the first 3.
+- **Not done:** damage numbers. The game has none (the design assumed it did). Adding them for hundreds of hits per second would be a new feature; ask the user if wanted.
+- **Dev URLs** (dev builds only; `src/game/devLoadout.ts`, applied in GameScene):
+
+  | URL | What to look for |
+  |---|---|
+  | `?parts=ember_lung:5` | Fire icon; every ~1.8 s an orange fire cone toward the nearest enemy; hit enemies flash orange, stay orange-tinted with a flame for ~3 s and keep losing hp; whoosh sound |
+  | `?parts=rime_gland:5` | Ice-crystal icon; every ~2.8 s an expanding cyan ring with spikes; enemies inside flash cyan, turn icy blue and move slower for ~2 s; glassy sound |
+  | `?mutation=hellmaw` | Grants Ember Lung 3 + Fangs 2 (Fangs' sprite hidden, maw sprite shown); fang darts look orange and set what they hit burning |
+  | `?mutation=glacier_ribs` | Grants Rime Gland 3 + Ribcage 2; a trail of small ice diamonds behind the orbiting bones that chills and hurts enemies stepping on them |
+  | `?resist=venom:0.4,frost:0.2` | Every enemy gets a spinning rune ring in the dominant resisted family's colour (green here); venom and frost hits do less damage |
+  | `?parts=ember_lung:5,rime_gland:5&mutation=hellmaw,glacier_ribs&god=1&t=200` | Everything at once in a busier part of the night, player invulnerable |
+
+  Level-up cards show the family tag (e.g. `NEW · SHOCK`, `Lv 2 → 3 · PHYSICAL`).
+- **Browser check** (headless Edge, the combined URL with `&resist=venom:0.4&t=120`): no console errors. Screenshots showed the fire cone, the frost nova ring with spikes, burning (orange) and chilled (icy) enemies, green venom rune rings, the new HUD icons (fire ember, ice crystal, maw, frosted ribs), and the level-up cards with `· SHOCK` / `· PHYSICAL` tags.
+- **Tests:** `tests/mlee/unit/familyPresentation.test.ts` (6): card wording (burn, chill, unchanged for others), `familyLabel`, `hitFamily` set and cleared, `abilityFired` from both parts with the right family, `?resist=` parsing, capping and application. Rendering itself is checked by the screenshots (Phaser isn't loaded in unit tests). Full suite 544 passed + 8 skipped; type-checks, build and size check (0.67 MB) pass.

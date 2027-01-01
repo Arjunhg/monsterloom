@@ -170,7 +170,16 @@ These parts of the ML lab only need the artifact schemas and the registry from P
     - Mutation **Glacier Ribs** (Rime Gland 3 + Ribcage 2): orbiting bones leave frost shards.
     - _Requirements: 3.2, 3.3_
 
-  - [ ] 6.5 Add family visuals
+  - [x] 6.5 Add family visuals
+    - Done as:
+      - Hit flashes in the family colour: `EnemyStore.hitFamily`, presentation only.
+      - Burning enemies: orange tint plus an additive flame. Chilled enemies: slowed and last hit by frost, so a cyan tint.
+      - Rune rings for resistances (≥ 0.05, dominant family).
+      - Fire cone, frost nova and ice shards in `AbilityVisuals`; Hellmaw darts tinted orange.
+      - Pixel art for the 2 parts and 2 mutations; `sfx_flame`/`sfx_frost` via a new `abilityFired` event.
+      - A family tag on upgrade cards; "s burn" / "s chill" card text.
+      - Dev URLs: the existing `?parts=`/`?mutation=` plus a new `?resist=`.
+      - The game has no damage numbers, so none were added.
     - Hit flashes and damage numbers in the family colour. Rune ring on enemies with resistance, read from `resist`.
     - Procedural sprites and icons for the two parts and two mutations in `textures.ts`; synthesised SFX; `describe.ts` text showing the family on upgrade cards.
     - Dev test URLs for the new content (`?parts=ember_lung:5`, `?mutation=hellmaw`, …) added to `PROJECT_CONTEXT_MLEE.md` with what to look for.

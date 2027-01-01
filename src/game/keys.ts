@@ -56,6 +56,10 @@ export const SFX = {
   mutation: 'sfx_mutation',
   kill: 'sfx_kill',
   click: 'sfx_click',
+  /** MLEE P1: Ember Lung's breath (flame whoosh). */
+  flame: 'sfx_flame',
+  /** MLEE P1: Rime Gland's nova (icy shimmer). */
+  frost: 'sfx_frost',
 } as const;
 export type SfxKey = (typeof SFX)[keyof typeof SFX];
 

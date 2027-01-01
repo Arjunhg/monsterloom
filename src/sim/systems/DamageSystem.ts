@@ -45,6 +45,7 @@ export const damageSystem: System = (ctx, dt) => {
     enemies.hp[id] -= amount;
     state.stats.damageDealt += amount;
     enemies.hitFlash[id] = HIT_FLASH_SEC;
+    enemies.hitFamily[id] = family;
     state.events.push(EventType.enemyHit, id, amount, family, q.source[i]);
     pressure.recordDamageTaken(enemies.typeId[id], enemies.variant[id], family, amount);
     if (enemies.hp[id] <= 0) {
