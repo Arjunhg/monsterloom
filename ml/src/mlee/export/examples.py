@@ -51,7 +51,6 @@ def _common(run: TrackedRun, model_id: str, d: int) -> dict:
         "run": run,
         "dataset": "synthetic",
         "commit": "example",
-        "min_game_version": "1.0.0",
     }
 
 

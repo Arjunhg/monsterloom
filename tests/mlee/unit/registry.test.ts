@@ -1,17 +1,18 @@
 // Feature: living-ecosystem-engine, task 2.2: model registry and safe fallback (Req 2.1–2.5)
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { MODEL_API_VERSION } from '../../../src/ai/contracts';
 import { MemoryArtifactSource } from '../../../src/ai/registry/MemoryArtifactSource';
-import { ModelRegistry, compareVersions, MAX_ARTIFACT_BYTES } from '../../../src/ai/registry/ModelRegistry';
+import { ModelRegistry, compareVersions, isModelApiCompatible, MAX_ARTIFACT_BYTES } from '../../../src/ai/registry/ModelRegistry';
 import { sha256Hex } from '../../../src/ai/registry/sha256';
 import { buildArtifact, calibrationPayload, factories, FEATURES, setFiles, type FakeOptions } from '../helpers/artifacts';
 
-function registry(files: Record<string, string>, fake: FakeOptions = {}, gameVersion = '1.0.19') {
+function registry(files: Record<string, string>, fake: FakeOptions = {}, modelApi?: string) {
   const source = new MemoryArtifactSource(files);
   const logs: string[] = [];
   const reg = new ModelRegistry({
     source,
-    gameVersion,
+    modelApi,
     features: [FEATURES],
     factories: factories(fake),
     log: (l) => logs.push(l),
@@ -88,11 +89,11 @@ describe('ModelRegistry: rejections (each model falls back on its own)', () => {
   /** Loads `bad` next to a good model and returns bad's report entry. */
   async function rejectWith(
     bad: { manifestText: string; payloadText: string; manifest: { modelId: string } },
-    opts: { fake?: FakeOptions; gameVersion?: string; edit?: (files: Record<string, string>) => void } = {},
+    opts: { fake?: FakeOptions; modelApi?: string; edit?: (files: Record<string, string>) => void } = {},
   ) {
     const files = setFiles('s1', [buildArtifact('good'), bad as never]);
     opts.edit?.(files);
-    const { reg, logs, source } = registry(files, opts.fake, opts.gameVersion);
+    const { reg, logs, source } = registry(files, opts.fake, opts.modelApi);
     const report = await reg.load('s1');
     const entry = report.entries.find((e) => e.modelId === bad.manifest.modelId)!;
     // Wherever the bad model fails, the good one in the same set still loads.
@@ -126,10 +127,29 @@ describe('ModelRegistry: rejections (each model falls back on its own)', () => {
     expect(entry.status).toBe('id-mismatch');
   });
 
-  it('game older than minGameVersion', async () => {
-    const r = await rejectWith(buildArtifact('m', { minGameVersion: '1.1.0' }), { gameVersion: '1.0.19' });
-    expect(r.entry.status).toBe('game-version');
-    expect(r.entry.detail).toBe('needs game 1.1.0, running 1.0.19');
+  it('model exported for an incompatible model API', async () => {
+    const newer = await rejectWith(buildArtifact('m', { modelApi: '1.3.0' }), { modelApi: '1.2.0' });
+    expect(newer.entry.status).toBe('model-api');
+    expect(newer.entry.detail).toBe('exported for model API 1.3.0, the game implements 1.2.0');
+    const otherMajor = await rejectWith(buildArtifact('m', { modelApi: '2.0.0' }), { modelApi: '1.2.0' });
+    expect(otherMajor.entry.status).toBe('model-api');
+  });
+
+  it('a major bump on the game side retires every older model', async () => {
+    const { reg } = registry(setFiles('s1', [buildArtifact('a', { modelApi: '1.9.0' }), buildArtifact('b', { modelApi: '1.0.0' })]), {}, '2.0.0');
+    expect((await reg.load('s1')).entries.map((e) => e.status)).toEqual(['model-api', 'model-api']);
+  });
+
+  it('models exported for an older minor or patch of the same major still load', async () => {
+    for (const modelApi of ['1.0.0', '1.1.0', '1.2.0']) {
+      const { reg } = registry(setFiles('s1', [buildArtifact('m', { modelApi })]), {}, '1.2.0');
+      expect((await reg.load('s1')).entries[0].status, modelApi).toBe('ok');
+    }
+  });
+
+  it('defaults to the MODEL_API_VERSION in contracts.ts', async () => {
+    const { reg } = registry(setFiles('s1', [buildArtifact('m', { modelApi: MODEL_API_VERSION })]));
+    expect((await reg.load('s1')).entries[0].status).toBe('ok');
   });
 
   it('feature schema with an unknown name, another version or another field order', async () => {
@@ -189,10 +209,10 @@ describe('ModelRegistry: rejections (each model falls back on its own)', () => {
   });
 
   it('checks in the documented order and stops reading at the first failure', async () => {
-    // Too new for this game and with a wrong hash: the version check wins, the payload is never read.
-    const a = buildArtifact('m', { minGameVersion: '9.0.0', sha256: 'f'.repeat(64) });
+    // Another model API and a wrong hash: the model API check wins, the payload is never read.
+    const a = buildArtifact('m', { modelApi: '9.0.0', sha256: 'f'.repeat(64) });
     const { entry, source } = await rejectWith(a);
-    expect(entry.status).toBe('game-version');
+    expect(entry.status).toBe('model-api');
     expect(source.reads).not.toContain('m/payload.json');
     // Feature mismatch is also found before the payload is read.
     const b = await rejectWith(buildArtifact('m', { featureSchema: { ...FEATURES, version: 9 } }));
@@ -223,7 +243,8 @@ describe('ModelRegistry: rejections (each model falls back on its own)', () => {
       ['kind', 'onnx'],
       ['costOps', -1],
       ['costOps', 1.5],
-      ['minGameVersion', 'latest'],
+      ['modelApi', 'latest'],
+      ['modelApi', '1.0'],
       ['outputs', []],
       ['featureSchema', { ...FEATURES, fields: [] }],
       ['metrics', { auc: 'good' }],
@@ -260,7 +281,7 @@ describe('ModelRegistry: concurrency', () => {
         return mem.readText(path);
       },
     };
-    const reg = new ModelRegistry({ source, gameVersion: '1.0.19', features: [FEATURES], factories: factories() });
+    const reg = new ModelRegistry({ source, features: [FEATURES], factories: factories() });
     const slow = reg.load('slow');
     await reg.load('fast');
     release();
@@ -278,6 +299,22 @@ describe('compareVersions', () => {
     expect(compareVersions('1.0', '1.0.0')).toBe(0);
     expect(compareVersions('0.9.9', '1.0.0')).toBeLessThan(0);
     expect(compareVersions('2.0.0', '10.0.0')).toBeLessThan(0);
+  });
+});
+
+describe('isModelApiCompatible', () => {
+  it('needs the same major and an artifact that is not newer', () => {
+    expect(isModelApiCompatible('1.0.0', '1.0.0')).toBe(true);
+    expect(isModelApiCompatible('1.4.2', '1.0.0')).toBe(true);
+    expect(isModelApiCompatible('1.4.2', '1.4.3')).toBe(false);
+    expect(isModelApiCompatible('1.4.2', '1.5.0')).toBe(false);
+    expect(isModelApiCompatible('2.0.0', '1.9.9')).toBe(false);
+    expect(isModelApiCompatible('1.9.9', '2.0.0')).toBe(false);
+    expect(isModelApiCompatible('10.0.0', '9.0.0')).toBe(false);
+  });
+
+  it('MODEL_API_VERSION is semver', () => {
+    expect(MODEL_API_VERSION).toMatch(/^[0-9]+\.[0-9]+\.[0-9]+$/);
   });
 });
 

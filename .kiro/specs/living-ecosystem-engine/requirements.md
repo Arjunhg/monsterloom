@@ -99,7 +99,7 @@ Each requirement is tagged with the phase that delivers it. Phases are ordered b
 #### Acceptance Criteria
 
 1. THE Model_Registry SHALL load Model_Artifacts asynchronously, outside the fixed-step loop.
-2. WHEN a Model_Artifact is loaded, THE Model_Registry SHALL verify its checksum, schema version, input field order and minimum supported game version.
+2. WHEN a Model_Artifact is loaded, THE Model_Registry SHALL verify its checksum, schema version, input field order and model API version (the game-model contract version, independent of release numbers).
 3. IF a Model_Artifact is missing, invalid or incompatible, THEN THE Model_Registry SHALL log the reason and serve the rule-based fallback for that feature.
 4. THE Model_Registry SHALL evaluate models synchronously within a per-call time budget defined in config, and SHALL never await inside a Sim step.
 5. THE Game SHALL stay fully playable when no Model_Artifact is available.

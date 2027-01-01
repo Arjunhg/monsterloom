@@ -11,7 +11,7 @@
   },
   "kind": "kmeans",
   "metrics": {},
-  "minGameVersion": "1.0.0",
+  "modelApi": "1.0.0",
   "modelId": "fx-kmeans",
   "outputs": [
     "k0",

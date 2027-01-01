@@ -5,7 +5,7 @@ An artifact folder holds:
 - `payload.json`: the numbers, as canonical JSON (RFC 8785). Its bytes are
   what the manifest's SHA-256 covers.
 - `manifest.json`: model id, version, kind, input field order, outputs,
-  minimum game version, payload SHA-256, cost estimate, dataset, commit, metrics.
+  model API version, payload SHA-256, cost estimate, dataset, commit, metrics.
 - `golden.json`: float32 inputs and the outputs the game must produce for
   them (computed by `mlee.export.reference`), used by parity tests.
 - `MODEL_CARD.md`: purpose, data, metrics, limits, intended use.
@@ -31,8 +31,7 @@ import numpy as np
 from mlee.export.canonical import canonical_bytes
 from mlee.export.cost import COST_BUDGETS, cost_ops
 from mlee.export.reference import PayloadShapeError, build, evaluate_batch, to_float32
-from mlee.paths import repo_paths
-from mlee.schemas import validate
+from mlee.schemas import load_bundle, validate
 
 if TYPE_CHECKING:
     from mlee.tracking import TrackedRun
@@ -136,9 +135,16 @@ def sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def game_version() -> str:
-    """The game's version from package.json, the default minGameVersion."""
-    return json.loads((repo_paths().root / "package.json").read_text(encoding="utf-8"))["version"]
+def model_api_version() -> str:
+    """The game's MODEL_API_VERSION (src/ai/contracts.ts), as published in the artifact schema's `modelApi` default."""
+    return load_bundle(SCHEMA_FILE)["$defs"]["manifest"]["properties"]["modelApi"]["default"]
+
+
+def is_model_api_compatible(game: str, artifact: str) -> bool:
+    """Same rule as the game's registry: same major version, and the artifact's is not newer."""
+    g = tuple(int(p) for p in game.split("."))
+    a = tuple(int(p) for p in artifact.split("."))
+    return g[0] == a[0] and g >= a
 
 
 def _json_number(v: float) -> float | None:
@@ -186,14 +192,16 @@ def build_artifact(
     run: TrackedRun | None = None,
     dataset: str | None = None,
     commit: str | None = None,
-    min_game_version: str | None = None,
+    model_api: str | None = None,
 ) -> Artifact:
     """Validates a payload and builds its manifest, golden vectors and model card.
 
     `library_outputs`: the source library's predictions for `golden_inputs`
     (e.g. `predict_proba`); the payload must reproduce them within
     `library_tolerance`. `run`: the tracked run that trained the model, which
-    supplies the dataset and commit unless they are given.
+    supplies the dataset and commit unless they are given. `model_api`
+    defaults to the game's current MODEL_API_VERSION; an incompatible value is
+    refused, since the game would not load it.
     """
     payload = dict(payload)
     outputs = list(outputs)
@@ -230,7 +238,7 @@ def build_artifact(
         "kind": kind,
         "featureSchema": feature_schema.to_dict(),
         "outputs": outputs,
-        "minGameVersion": min_game_version or game_version(),
+        "modelApi": model_api or model_api_version(),
         "sha256": sha256_hex(data),
         "costOps": cost,
         "trainedOn": {"dataset": dataset or "none", "commit": commit},
@@ -239,6 +247,8 @@ def build_artifact(
     errors = validate(SCHEMA_FILE, "manifest", manifest)
     if errors:
         raise ExportError("manifest doesn't match the schema: " + "; ".join(errors[:5]))
+    if not is_model_api_compatible(model_api_version(), manifest["modelApi"]):
+        raise ExportError(f"model API {manifest['modelApi']} is not compatible with the game's {model_api_version()}")
 
     golden = {
         "modelId": model_id,
@@ -268,7 +278,7 @@ def render_model_card(manifest: Mapping[str, Any], card: ModelCard, run: Mapping
         f"- **Outputs:** {', '.join(f'`{o}`' for o in manifest['outputs'])}",
         f"- **Payload SHA-256:** `{manifest['sha256']}`",
         f"- **Cost:** {manifest['costOps']} ops (budget {COST_BUDGETS[manifest['kind']]})",
-        f"- **Minimum game version:** {manifest['minGameVersion']}",
+        f"- **Model API:** {manifest['modelApi']} (loads on games with the same major version, not older)",
         "",
         "## Purpose",
         "",
@@ -344,6 +354,8 @@ def verify_artifact_dir(folder: str | Path, *, require_card: bool = True) -> dic
         problems.append("payload.json is not canonical JSON")
     if len(raw) > MAX_ARTIFACT_BYTES:
         problems.append(f"payload is {len(raw)} bytes (limit {MAX_ARTIFACT_BYTES})")
+    if not is_model_api_compatible(model_api_version(), manifest["modelApi"]):
+        problems.append(f"model API {manifest['modelApi']} is not compatible with the game's {model_api_version()}")
     if payload["kind"] != manifest["kind"]:
         problems.append(f"payload kind {payload['kind']} ≠ manifest kind {manifest['kind']}")
     else:

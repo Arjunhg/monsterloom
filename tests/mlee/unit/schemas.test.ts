@@ -15,7 +15,7 @@ const manifest: ArtifactManifest = {
   kind: 'trees',
   featureSchema: { name: 'threat', version: 1, fields: ['hp_ratio', 'density_r200'] },
   outputs: ['p_critical'],
-  minGameVersion: '1.0.0',
+  modelApi: '1.0.0',
   sha256: HASH,
   costOps: 1200,
   trainedOn: { dataset: 'ds-0007', commit: 'abc1234' },

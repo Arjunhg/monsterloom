@@ -44,7 +44,7 @@ export type ModelProblem =
   | 'bad-json'
   | 'bad-manifest'
   | 'id-mismatch'
-  | 'game-version'
+  | 'model-api'
   | 'feature-schema'
   | 'checksum'
   | 'cost'

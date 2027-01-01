@@ -73,16 +73,16 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
 ### 2.1 Schemas and SHA-256
 
 - **Schemas (2.1):** shared data formats are described once in TS with the builders in `src/ai/schemaGen.ts`. One descriptor gives a committed JSON Schema in `schemas/` (for Python) and a TS validator (`validate(bundle, defName, value)`). After changing a descriptor run `npm run schema:gen`; `tests/mlee/unit/schemas.test.ts` fails while a committed file is stale. Validate against `#/$defs/<name>` (for example `artifact.v1.json#/$defs/manifest`). Only the JSON Schema subset the TS validator implements can be expressed, so they agree; array-length rules are checked by the evaluators (2.3).
-- **Artifact format:** `schemas/artifact.v1.json` = `manifest` (model id, semver version, kind, exact input field order, outputs, min game version, payload SHA-256, cost estimate, dataset/commit, metrics) and a `payload` union with one format per model kind. Python `jsonschema` 4.26 is already installed globally and agreed with the TS validator on 24 cases (one-off check, files deleted).
+- **Artifact format:** `schemas/artifact.v1.json` = `manifest` (model id, semver version, kind, exact input field order, outputs, model API version, payload SHA-256, cost estimate, dataset/commit, metrics) and a `payload` union with one format per model kind. Python `jsonschema` 4.26 is already installed globally and agreed with the TS validator on 24 cases (one-off check, files deleted).
 - **SHA-256:** `src/ai/registry/sha256.ts`, synchronous pure TS (Web Crypto is async and not everywhere). Matches NIST vectors and Node `crypto`, including non-ASCII and lone surrogates.
 
 ### 2.2 Model registry
 
-- **Registry:** `src/ai/registry/ModelRegistry.ts`. `load(modelSet)` reads `index.json`, then checks each model in order: manifest schema → `minGameVersion` → feature schema (name, version, exact field order) → payload SHA-256 → manifest `costOps` ≤ budget → payload schema and kind → evaluator builds, sizes match, its own cost ≤ budget. A failure logs one line, leaves that model out and the rest of the set still loads. `load` never rejects; a newer `load` supersedes an older one in flight. `get(id)` returns the evaluator or `null` (caller uses its fallback); call it once at run start. Statuses and reasons: `report`, `summary()` (shown in the `?aiDebug=1` panel).
+- **Registry:** `src/ai/registry/ModelRegistry.ts`. `load(modelSet)` reads `index.json`, then checks each model in order: manifest schema → `modelApi` → feature schema (name, version, exact field order) → payload SHA-256 → manifest `costOps` ≤ budget → payload schema and kind → evaluator builds, sizes match, its own cost ≤ budget. A failure logs one line, leaves that model out and the rest of the set still loads. `load` never rejects; a newer `load` supersedes an older one in flight. `get(id)` returns the evaluator or `null` (caller uses its fallback); call it once at run start. Statuses and reasons: `report`, `summary()` (shown in the `?aiDebug=1` panel).
 - **Watchdog:** only when the host passes a `clock` (browser). `get()` then returns timed evaluators; `endRun()` (called by `MleeRuntime.prepareRun` from the second run on) disables any model averaging over its `MLEE.budgets[kind].micros` with ≥ 20 calls, from the next run on, for the rest of the session. A held reference keeps working, so a run never changes mid-way. Headless runs pass no clock and stay deterministic.
 - **Sources:** `src/game/mlee/BrowserArtifactSource.ts` (fetch of `models/` next to the build, 5 s timeout, `no-cache`), `headless/FsArtifactSource.ts` (folder, never reads outside the root), `src/ai/registry/MemoryArtifactSource.ts` (tests). All refuse paths other than `index.json` or safe lowercase relative `*.json` paths (`isSafeArtifactPath`).
 - **Index:** `public/models/index.json` (empty set list, copied to `dist/models/`). Format `schemas/artifact.v1.json#/$defs/index`: `{ formatVersion: 1, sets: { <setId>: { models: [{ modelId, manifest, payload }] } } }`.
-- **Not wired into the game yet** (deliberate: `Session.ts` is shared with the winter work). `Session.mlee` is still `new MleeRuntime()` with no registry, so the panel shows `none loaded (rule fallbacks)`. Wiring needs: a `ModelRegistry` with `BrowserArtifactSource`, `PlatformService.log`, `performance.now` as clock and the game version. `package.json` says `1.0.0` while RUN releases are at `1.0.19`, so decide which version `minGameVersion` compares against when wiring.
+- **Not wired into the game yet** (deliberate: `Session.ts` is shared with the winter work). `Session.mlee` is still `new MleeRuntime()` with no registry, so the panel shows `none loaded (rule fallbacks)`. Wiring needs: a `ModelRegistry` with `BrowserArtifactSource`, `PlatformService.log`, `performance.now` as clock. The model API version defaults to `MODEL_API_VERSION`, so no game version is needed.
 - Tests: `tests/mlee/unit/registry.test.ts` and `registryHosts.test.ts` (34), helpers in `tests/mlee/helpers/artifacts.ts`. Covered: every rejection reason with the rest of the set still loading, check order (version and feature failures never read the payload), superseded loads, Property 5 (any one-character payload change is caught; invalid manifest fields never load), watchdog, both sources, runtime wiring. Full suite 389 passed + 2 skipped; `src`, `headless` and `tests/mlee` type-check clean; build and size check pass (`dist/models/index.json` 39 B).
 
 ### 2.3 Evaluators
@@ -101,7 +101,7 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
 - **Docs:** `docs/mlee/ARCHITECTURE.md` started (layers and boundary, contracts, run config, hooks and frame flow, parity, schemas, registry, evaluators, open items, test map). Later phases extend it.
 - **TitleScene encoding (found here, fixed by winter):** `src/scenes/TitleScene.ts` had a UTF-8 BOM and 18 double-encoded characters since commit `60ad4e7` (feat(duel): PartyServer WebSocket transport), visible as text like `Waiting for a rivalâ€¦`. The winter agent fixes it in its own branch (PR #30). MLEE leaves TitleScene encoding to that PR.
 - **Play-check:** the user played normal, daily and duel runs; everything worked as before.
-- **Still open:** registry wiring in `Session.ts` (deferred to P5); which game version `minGameVersion` compares against (`package.json` 1.0.0 vs RUN 1.0.19).
+- **Still open:** registry wiring in `Session.ts` (deferred to P5). The game-version question was settled by the model API version (see "Model API version").
 
 ### 4.1 ML lab setup
 
@@ -150,7 +150,7 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
   - `manifest.json` is sorted, indented JSON (not hashed).
   - `golden.json` (canonical) holds float32 inputs and the reference outputs, with NaN stored as null, plus `payloadSha256` and a tolerance of 1e-6.
   - `MODEL_CARD.md` covers purpose, intended use, data, metrics (also by subgroup), limits, the training run and params, and a verification note.
-- **`build_artifact` checks:** payload schema, then shape rules, input/output sizes and linear-ts outputs equal to the arms. Then cost ≤ budget, payload ≤ 512 KB, the library predictions reproduced within `library_tolerance`, and the manifest schema. Defaults: `commit` from git (with `-dirty` when the tree has changes), `minGameVersion` from `package.json` (1.0.0; still the open game-version question), `dataset` from the run's manifest folder name.
+- **`build_artifact` checks:** payload schema, then shape rules, input/output sizes and linear-ts outputs equal to the arms. Then cost ≤ budget, payload ≤ 512 KB, the library predictions reproduced within `library_tolerance`, and the manifest schema. Defaults: `commit` from git (with `-dirty` when the tree has changes), `modelApi` from the schema default (the game's `MODEL_API_VERSION`), `dataset` from the run's manifest folder name.
 - **CLI:**
   - `mlee export <run-id>` downloads the run's `artifact/` folder, verifies it and writes it to `ml/artifacts/<id>/<version>/`. The same content is accepted again; different content needs `--force`.
   - `mlee verify <folders>`.
@@ -178,3 +178,20 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
     - the examples are byte-identical across two runs and equal to the committed fixtures.
   - Lab total 128 passed (about 30 s); TS 487 passed + 8 skipped; type-check, build and size check (0.65 MB) pass.
 - **Fixture hash test:** comparing fresh examples with the committed fixture hashes depends on the exact library versions and possibly the CPU (BLAS, PyTorch kernels). If it fails after a lock update or on another machine, regenerate with `make_exported.py` and check the TS test still passes.
+
+### Model API version (replaces minGameVersion)
+
+- **Why:** the manifest's `minGameVersion` had no usable number to compare against. `package.json` stays at 1.0.0. RUN release numbers are assigned by `rundot deploy` after the build, so the build and the headless runner can't know them.
+- **What:** `MODEL_API_VERSION` in `src/ai/contracts.ts` (now `'1.0.0'`) is the version of the contract between exported models and the game. It is independent of `package.json` and RUN releases.
+  - The manifest field is now `modelApi`: the value the artifact was exported for.
+  - The registry loads a model when the major versions are equal and the artifact's is not newer (`isModelApiCompatible`).
+  - The problem code `game-version` is now `model-api`.
+  - The `ModelRegistry` option `gameVersion` is gone; `modelApi` is optional and defaults to `MODEL_API_VERSION`, for tests.
+- **Bump rules** (by hand, in the same commit as the change):
+  - major: the game changes what existing models mean; every older model is rejected and must be re-exported;
+  - minor: the game adds something new models may use; older models still load;
+  - patch: no change in results.
+
+  Feature schema changes need no bump, because the registry already requires the exact descriptor.
+- **Python gets the same value:** `schemas/artifact.v1.json` publishes it as the `default` of `manifest.modelApi`. `schemaGen` gained a `default` annotation on string schemas; the TS validator ignores it. `mlee.export.artifact.model_api_version()` reads it, and `build_artifact` writes it. `build_artifact` and `verify_artifact_dir` refuse incompatible values, so `mlee promote` can't ship a model the game would reject. A pytest checks the schema default equals the constant in `contracts.ts`, and `schemas.test.ts` checks the committed schema is current.
+- **Changed:** contracts, `artifactSchema.ts`, `schemaGen.ts`, `ModelRegistry.ts`, `types.ts`, the regenerated schema and every fixture manifest (the field rename only; payloads and hashes are unchanged). Also the TS and Python tests, the specs (requirements 2.2, design, tasks) and the docs. TS 492 passed + 8 skipped; lab 135 passed; build and size check pass.

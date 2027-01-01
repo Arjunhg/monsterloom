@@ -47,7 +47,7 @@ describe('models exported by the Python lab', () => {
   });
 
   it('all load through the registry and reproduce Python’s golden outputs', async () => {
-    const reg = new ModelRegistry({ source: new FsArtifactSource(ROOT), gameVersion: '1.0.0', features, factories: DEFAULT_FACTORIES });
+    const reg = new ModelRegistry({ source: new FsArtifactSource(ROOT), features, factories: DEFAULT_FACTORIES });
     const report = await reg.load(SET);
     expect(report.setProblem).toBeNull();
     expect(report.entries.filter((e) => e.status !== 'ok')).toEqual([]);

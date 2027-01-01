@@ -15,7 +15,7 @@
  * express (matching array lengths, sorted calibration points) are checked when
  * an evaluator is built from the payload.
  */
-import { MODEL_KINDS } from '../contracts';
+import { MODEL_API_VERSION, MODEL_KINDS } from '../contracts';
 import { s, type SchemaBundle } from '../schemaGen';
 
 /** Payload format version, bumped only for incompatible payload changes. */
@@ -70,7 +70,12 @@ export const ARTIFACT_SCHEMA: SchemaBundle = {
         kind: s.enum(MODEL_KINDS),
         featureSchema: s.ref('featureSchemaRef'),
         outputs: s.array(s.string({ minLength: 1 }), { minItems: 1, description: 'Output names in order' }),
-        minGameVersion: s.string({ pattern: SEMVER, description: 'Oldest game version (semver) this artifact supports' }),
+        modelApi: s.string({
+          pattern: SEMVER,
+          default: MODEL_API_VERSION,
+          description:
+            'Model API version (semver) the artifact was exported for. The game loads it when the major version equals its MODEL_API_VERSION and it is not newer. The default is the current game value, which exporters should write.',
+        }),
         sha256: s.string({ pattern: '^[0-9a-f]{64}$', description: 'SHA-256 (lowercase hex) of the payload file bytes' }),
         costOps: s.int({ minimum: 0, description: 'Static evaluation cost estimate, checked against the budget for this kind' }),
         trainedOn: s.object({

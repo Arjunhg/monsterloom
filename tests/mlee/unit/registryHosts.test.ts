@@ -19,8 +19,7 @@ function timedRegistry(slowMs: number) {
   const files = setFiles('s1', [buildArtifact('slow'), buildArtifact('fast')]);
   const reg = new ModelRegistry({
     source: new MemoryArtifactSource(files),
-    gameVersion: '1.0.19',
-    features: [FEATURES],
+        features: [FEATURES],
     factories: { calibration: (p, m) => factories({ onEvaluate: () => (now += m.modelId === 'slow' ? slowMs : 0.001) }).calibration!(p, m) },
     log: (l) => logs.push(l),
     clock: () => now,
@@ -80,7 +79,7 @@ describe('ModelRegistry: browser watchdog', () => {
 
   it('without a clock (headless) returns the raw evaluator and never disables', async () => {
     const files = setFiles('s1', [buildArtifact('m')]);
-    const reg = new ModelRegistry({ source: new MemoryArtifactSource(files), gameVersion: '1.0.19', features: [FEATURES], factories: factories() });
+    const reg = new ModelRegistry({ source: new MemoryArtifactSource(files), features: [FEATURES], factories: factories() });
     await reg.load('s1');
     const a = reg.get('m');
     call(reg, 'm', 1000);
@@ -108,7 +107,7 @@ describe('FsArtifactSource', () => {
   writeFileSync(join(dirname(root), 'outside.json'), '{}', 'utf8');
 
   it('loads a set end to end from a folder', async () => {
-    const reg = new ModelRegistry({ source: new FsArtifactSource(root), gameVersion: '1.0.19', features: [FEATURES], factories: factories() });
+    const reg = new ModelRegistry({ source: new FsArtifactSource(root), features: [FEATURES], factories: factories() });
     expect((await reg.load('s1')).entries[0].status).toBe('ok');
     expect(reg.get('threat')).not.toBeNull();
   });
@@ -120,7 +119,7 @@ describe('FsArtifactSource', () => {
   });
 
   it('reads the shipped public/models folder', async () => {
-    const reg = new ModelRegistry({ source: new FsArtifactSource('public/models'), gameVersion: '1.0.19' });
+    const reg = new ModelRegistry({ source: new FsArtifactSource('public/models') });
     const report = await reg.load('any');
     expect(report.setProblem).toBe("set 'any' is not in index.json");
   });
