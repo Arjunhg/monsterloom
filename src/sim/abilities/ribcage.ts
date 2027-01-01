@@ -103,7 +103,7 @@ export const ribcage: AbilityRuntime = {
         const r = RIB_BONE_RADIUS + e.radius[id];
         if (dx * dx + dy * dy > r * r) continue;
         hits[hitBase + id] = now + interval;
-        ctx.damage.push(id, params.damage, partIndex);
+        ctx.damage.push(id, params.damage, partIndex, ctx.abilities.familyOf(partIndex));
       }
     }
   },

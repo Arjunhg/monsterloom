@@ -15,7 +15,6 @@ import type { SimContext } from '../SimContext';
 import { clampStats } from '../StatCaps';
 import type { MutationAbilityRuntime } from '../systems/MutationAbilitySystem';
 import { batWingsDashing } from './batWings';
-import { BEHOLDER_DAMAGE_SOURCE } from './beholderGaze';
 
 export const WEREWOLF_ABILITY_ID = 'werewolf_frenzy';
 export const WEREWOLF_DAMAGE = 40;
@@ -24,7 +23,10 @@ export const WEREWOLF_STUN_SEC = 0.3;
 export const WEREWOLF_KNOCKBACK_SPEED = 420;
 /** Duration of the expanding ring visual. */
 export const WEREWOLF_VISUAL_SEC = 0.35;
-export const WEREWOLF_DAMAGE_SOURCE = BEHOLDER_DAMAGE_SOURCE;
+/** Damage source of the shockwave: this mutation's ability-table index (MLEE P1). */
+export function werewolfSource(ctx: SimContext): number {
+  return ctx.abilities.sourceOf(WEREWOLF_ABILITY_ID);
+}
 const QUERY_MARGIN = 40;
 
 export interface WerewolfShockwaveView {
@@ -77,6 +79,8 @@ function shockwave(ctx: SimContext, amount: number): void {
   const p = s.player;
   const e = s.enemies;
   const out = ctx.scratch;
+  const src = werewolfSource(ctx);
+  const family = ctx.abilities.familyOf(src);
   const n = ctx.enemyHash.queryRadius(p.x, p.y, WEREWOLF_RADIUS + QUERY_MARGIN, out);
   for (let k = 0; k < n; k++) {
     const id = out[k];
@@ -86,7 +90,7 @@ function shockwave(ctx: SimContext, amount: number): void {
     const reach = WEREWOLF_RADIUS + e.radius[id];
     const d2 = dx * dx + dy * dy;
     if (d2 > reach * reach) continue;
-    ctx.damage.push(id, amount, WEREWOLF_DAMAGE_SOURCE);
+    ctx.damage.push(id, amount, src, family);
     if ((e.flags[id] & ENEMY_FLAG.BOSS) !== 0) continue;
     const d = Math.sqrt(d2);
     let ux = p.lastDirX;

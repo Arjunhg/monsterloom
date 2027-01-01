@@ -63,8 +63,9 @@ export function resetProjectileHits(ctx: SimContext): void {
 }
 
 /**
- * Allocates and initialises a projectile. `ability` is the owning part index
- * (255 for none). Returns the id, or −1 when the store is full.
+ * Allocates and initialises a projectile. `ability`: for player projectiles the
+ * ability-table source (part or mutation index, 255 for none); for enemy
+ * projectiles the shooter's enemy type index (MLEE P1, damage attribution). Returns the id, or −1 when the store is full.
  */
 export function spawnProjectile(
   ctx: SimContext,
@@ -133,7 +134,8 @@ export const projectileSystem: System = (ctx, dt) => {
       const dy = player.y - py;
       const r = player.radius + pRad;
       if (dx * dx + dy * dy <= r * r) {
-        damagePlayer(state, pr.damage[id]);
+        // Enemy projectiles carry the shooter's type and variant (MLEE pressure).
+        damagePlayer(state, pr.damage[id], pr.ability[id], pr.variant[id]);
         freeProjectile(ctx, m, id);
       }
       continue;
@@ -147,7 +149,8 @@ export const projectileSystem: System = (ctx, dt) => {
       const dy = enemies.y[eid] - py;
       const r = enemies.radius[eid] + pRad;
       if (dx * dx + dy * dy > r * r) continue;
-      ctx.damage.push(eid, pr.damage[id], pr.ability[id]);
+      const src = pr.ability[id];
+      ctx.damage.push(eid, pr.damage[id], src, ctx.abilities.familyOf(src));
       recordHit(m, id, eid);
       pr.pierce[id]--;
       if (pr.pierce[id] < 0) {

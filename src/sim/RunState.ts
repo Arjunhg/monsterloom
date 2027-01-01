@@ -5,7 +5,7 @@
  * createRunState(). resetRunState() returns every slot to its pool and resets
  * fields in place without reallocating (Req 15.3, 16.2).
  */
-import { GAME_CONFIG, type GameConfig } from '../data';
+import { FAMILY_COUNT, GAME_CONFIG, type GameConfig } from '../data';
 import { createRunStreams, newSeed, normalizeSeed, type RunRngStreams } from './rng/SeededRNG';
 import { IdPool } from './pool/IdPool';
 import { EventBus } from './EventBus';
@@ -68,6 +68,15 @@ export class EnemyStore {
   readonly slowTimer: Float32Array;
   /** Seconds the enemy is controlled by an ability (grabbed/hurled); AI skips steering while > 0. */
   readonly stun: Float32Array;
+  /**
+   * Resistance per damage family (MLEE P1): enemy `id`, family code `f` at
+   * `resist[id * FAMILY_COUNT + f]`, each in [0, MAX_RESIST]. 0 = full damage.
+   */
+  readonly resist: Float32Array;
+  /** Genome variant of the enemy's species (0 = base; set by evolution, P6). */
+  readonly variant: Uint8Array;
+  /** Sim time (s) the enemy spawned, for lifetime in the pressure record. */
+  readonly spawnedAt: Float32Array;
 
   constructor(readonly capacity: number) {
     this.pool = new IdPool(capacity);
@@ -100,6 +109,9 @@ export class EnemyStore {
     this.slowAmt = f32();
     this.slowTimer = f32();
     this.stun = f32();
+    this.resist = new Float32Array(capacity * FAMILY_COUNT);
+    this.variant = u8();
+    this.spawnedAt = f32();
   }
 
   get count(): number {
@@ -124,6 +136,9 @@ export class EnemyStore {
     this.mergePartner[id] = -1;
     this.mergeTimer[id] = 0;
     this.slowAmt[id] = this.slowTimer[id] = this.stun[id] = 0;
+    this.resist.fill(0, id * FAMILY_COUNT, (id + 1) * FAMILY_COUNT);
+    this.variant[id] = 0;
+    this.spawnedAt[id] = 0;
     return id;
   }
 
@@ -144,7 +159,13 @@ export class EnemyStore {
 export class ProjectileStore {
   readonly pool: IdPool;
   readonly side: Uint8Array;
+  /**
+   * Player side: the ability-table source (part or mutation index, 255 = none).
+   * Enemy side: the shooter's enemy type index (MLEE P1, damage attribution).
+   */
   readonly ability: Uint8Array;
+  /** Enemy side: the shooter's genome variant. */
+  readonly variant: Uint8Array;
   readonly x: Float32Array;
   readonly y: Float32Array;
   readonly prevX: Float32Array;
@@ -161,6 +182,7 @@ export class ProjectileStore {
     const f32 = () => new Float32Array(capacity);
     this.side = new Uint8Array(capacity);
     this.ability = new Uint8Array(capacity);
+    this.variant = new Uint8Array(capacity);
     this.x = f32();
     this.y = f32();
     this.prevX = f32();
@@ -182,6 +204,7 @@ export class ProjectileStore {
     if (id < 0) return -1;
     this.side[id] = 0;
     this.ability[id] = 0;
+    this.variant[id] = 0;
     this.x[id] = this.y[id] = this.prevX[id] = this.prevY[id] = 0;
     this.vx[id] = this.vy[id] = 0;
     this.radius[id] = this.damage[id] = this.lifetime[id] = 0;

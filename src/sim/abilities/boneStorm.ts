@@ -32,8 +32,6 @@ export interface BoneStormPulseView {
 }
 
 interface BoneStormRecord {
-  /** ribcage part index (255 when absent), resolved once. */
-  ribIdx: number;
   timer: number;
   flash: number;
   /** Bursts fired since the last reset (tests/debug). */
@@ -46,10 +44,7 @@ const RECORDS = new WeakMap<SimContext, BoneStormRecord>();
 function record(ctx: SimContext): BoneStormRecord {
   let r = RECORDS.get(ctx);
   if (r === undefined) {
-    const parts = ctx.state.config.bodyParts;
-    let ribIdx = 255;
-    for (let i = 0; i < parts.length && i < 255; i++) if (parts[i].id === 'ribcage') ribIdx = i;
-    r = { ribIdx, timer: 0, flash: 0, count: 0, view: { active: false, t01: 0 } };
+    r = { timer: 0, flash: 0, count: 0, view: { active: false, t01: 0 } };
     RECORDS.set(ctx, r);
   }
   return r;
@@ -87,7 +82,8 @@ export const boneStorm: MutationAbilityRuntime = {
     if (r.timer > 0) return;
     const s = ctx.state;
     const stats = clampStats(s.player.stats, s.config.balance.caps);
-    burst(ctx, r.ribIdx, BONE_STORM_DAMAGE * stats.damage);
+    // The shards are the mutation's own hits (MLEE P1: its own source, not the ribcage's).
+    burst(ctx, ctx.abilities.sourceOf(BONE_STORM_ABILITY_ID), BONE_STORM_DAMAGE * stats.damage);
     r.count++;
     r.flash = BONE_STORM_FLASH_SEC;
     r.timer += BONE_STORM_INTERVAL;

@@ -63,10 +63,10 @@ export const witchBehaviour: BehaviourFn = (ctx, id, dt) => {
   if (e.aiTimer[id] <= 0 && d <= range && d > 1e-6) {
     const ps = param(ctx, id, 'projectileSpeed', 260);
     const dmg = param(ctx, id, 'projectileDmg', 10);
-    spawnProjectile(
+    const shot = spawnProjectile(
       ctx,
       PROJECTILE_SIDE.ENEMY,
-      255,
+      e.typeId[id], // the shooter, for damage attribution (MLEE P1)
       e.x[id],
       e.y[id],
       (dx / d) * ps,
@@ -76,6 +76,7 @@ export const witchBehaviour: BehaviourFn = (ctx, id, dt) => {
       0,
       range / ps + 0.5,
     );
+    if (shot >= 0) ctx.state.projectiles.variant[shot] = e.variant[id];
     e.aiTimer[id] = cooldown;
   }
 };

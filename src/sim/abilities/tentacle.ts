@@ -113,7 +113,7 @@ function grab(ctx: SimContext, partIndex: number, params: AbilityParams): number
 
   for (let i = 0; i < g; i++) {
     const id = grabbed[i];
-    ctx.damage.push(id, params.damage, partIndex);
+    ctx.damage.push(id, params.damage, partIndex, ctx.abilities.familyOf(partIndex));
     if ((e.flags[id] & ENEMY_FLAG.BOSS) === 0) {
       let dx = e.x[id] - p.x;
       let dy = e.y[id] - p.y;
@@ -154,7 +154,7 @@ function grab(ctx: SimContext, partIndex: number, params: AbilityParams): number
     for (let j = 0; j < m; j++) {
       const id = scratch[j];
       if (id === grabbed[i] || !e.isAlive(id)) continue;
-      ctx.damage.push(id, splash, partIndex);
+      ctx.damage.push(id, splash, partIndex, ctx.abilities.familyOf(partIndex));
     }
   }
   return g;

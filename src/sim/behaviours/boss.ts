@@ -253,7 +253,7 @@ function resolveSlam(ctx: SimContext, id: number): void {
   const r = bossParam(state, id, 'slamRadius');
   const dx = p.x - e.aiDirX[id];
   const dy = p.y - e.aiDirY[id];
-  if (dx * dx + dy * dy <= r * r) damagePlayer(state, bossParam(state, id, 'slamDmg'));
+  if (dx * dx + dy * dy <= r * r) damagePlayer(state, bossParam(state, id, 'slamDmg'), e.typeId[id], e.variant[id]);
 }
 
 function resolveSummon(ctx: SimContext, id: number): void {

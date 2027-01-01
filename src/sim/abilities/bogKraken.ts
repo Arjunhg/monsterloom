@@ -18,7 +18,6 @@ import { ENEMY_FLAG } from '../RunState';
 import type { SimContext } from '../SimContext';
 import { clampStats } from '../StatCaps';
 import type { MutationAbilityRuntime } from '../systems/MutationAbilitySystem';
-import { BEHOLDER_DAMAGE_SOURCE } from './beholderGaze';
 import { swampGutPuddle, type SwampPuddleView } from './swampGut';
 
 export const BOG_KRAKEN_ABILITY_ID = 'bog_kraken';
@@ -31,7 +30,10 @@ export const BOG_KRAKEN_PULL_GAIN = 6;
 export const BOG_KRAKEN_PULL_MAX_SPEED = 900;
 /** Duration of the tentacle-line visual after a pulse. */
 export const BOG_KRAKEN_VISUAL_SEC = 0.3;
-export const BOG_KRAKEN_DAMAGE_SOURCE = BEHOLDER_DAMAGE_SOURCE;
+/** Damage source of the grabs: this mutation's ability-table index (MLEE P1). */
+export function bogKrakenSource(ctx: SimContext): number {
+  return ctx.abilities.sourceOf(BOG_KRAKEN_ABILITY_ID);
+}
 
 export interface BogKrakenView {
   active: boolean;
@@ -129,6 +131,8 @@ function pulse(ctx: SimContext, r: BogKrakenRecord): void {
 
   const stats = clampStats(p.stats, s.config.balance.caps);
   const amount = BOG_KRAKEN_DAMAGE * stats.damage;
+  const src = bogKrakenSource(ctx);
+  const family = ctx.abilities.familyOf(src);
   r.grabCount = 0;
   r.ax = cx;
   r.ay = cy;
@@ -147,7 +151,7 @@ function pulse(ctx: SimContext, r: BogKrakenRecord): void {
       e.vy[id] = 0;
     }
     e.stun[id] = Math.max(e.stun[id], BOG_KRAKEN_STUN_SEC);
-    ctx.damage.push(id, amount, BOG_KRAKEN_DAMAGE_SOURCE);
+    ctx.damage.push(id, amount, src, family);
     const slot = r.grabCount++;
     r.grabIds[slot] = id;
     r.grabPos[2 * slot] = e.x[id];

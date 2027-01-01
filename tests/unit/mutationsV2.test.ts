@@ -1,3 +1,4 @@
+import { FAMILY } from '../../src/data/damageFamilies';
 import { describe, expect, it } from 'vitest';
 import { MUTATIONS } from '../../src/data/mutations';
 import { createRunState, ENEMY_FLAG, PROJECTILE_SIDE, type RunState } from '../../src/sim/RunState';
@@ -10,7 +11,6 @@ import { damageSystem } from '../../src/sim/systems/DamageSystem';
 import { Sim } from '../../src/sim/Sim';
 import {
   WEREWOLF_DAMAGE,
-  WEREWOLF_DAMAGE_SOURCE,
   WEREWOLF_KNOCKBACK_SPEED,
   werewolfShockwave,
   werewolfShockwaveCount,
@@ -25,7 +25,6 @@ import {
 } from '../../src/sim/abilities/boneStorm';
 import {
   BOG_KRAKEN_DAMAGE,
-  BOG_KRAKEN_DAMAGE_SOURCE,
   bogKrakenGrabs,
   bogKrakenGrabTotal,
   bogKrakenView,
@@ -128,7 +127,8 @@ describe('Werewolf Frenzy', () => {
       mutationAbilitySystem(ctx, DT);
       if (werewolfShockwaveCount(ctx) > countBefore) {
         for (let q = before; q < ctx.damage.count; q++) {
-          expect(ctx.damage.source[q]).toBe(WEREWOLF_DAMAGE_SOURCE);
+          expect(ctx.damage.source[q]).toBe(ctx.abilities.sourceOf('werewolf_frenzy'));
+          expect(ctx.damage.family[q]).toBe(FAMILY.physical);
           const id = ctx.damage.enemy[q];
           waveDamage.set(id, (waveDamage.get(id) ?? 0) + ctx.damage.amount[q]);
         }
@@ -198,7 +198,9 @@ describe('Bone Storm', () => {
     for (let k = 0; k < pr.count; k++) {
       const id = pr.pool.activeIds[k];
       expect(pr.side[id]).toBe(PROJECTILE_SIDE.PLAYER);
-      expect(pr.ability[id]).toBe(ribIdx);
+      // The shards carry Bone Storm's own source (MLEE P1), not the ribcage's.
+      expect(pr.ability[id]).toBe(ctx.abilities.sourceOf('bone_storm'));
+      expect(pr.ability[id]).not.toBe(ribIdx);
       expect(pr.damage[id]).toBeCloseTo(BONE_STORM_DAMAGE, 3);
       expect(pr.pierce[id]).toBe(BONE_STORM_PIERCE);
       sumVx += pr.vx[id];
@@ -247,7 +249,8 @@ describe('Bog Kraken', () => {
     const e = state.enemies;
     const grabbed = new Map<number, number>();
     for (let q = 0; q < ctx.damage.count; q++) {
-      expect(ctx.damage.source[q]).toBe(BOG_KRAKEN_DAMAGE_SOURCE);
+      expect(ctx.damage.source[q]).toBe(ctx.abilities.sourceOf('bog_kraken'));
+      expect(ctx.damage.family[q]).toBe(FAMILY.venom);
       grabbed.set(ctx.damage.enemy[q], ctx.damage.amount[q]);
     }
     expect([...grabbed.keys()].sort()).toEqual([a, b].sort());

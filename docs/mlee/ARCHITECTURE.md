@@ -127,12 +127,31 @@ The numeric code is the index in `DAMAGE_FAMILIES` (`FAMILY.venom === 1`). Code 
 | `P … P+M−1` | mutation at index `source − P` in `config.mutations` (before P1 every mutation used 255) |
 | `255` (`NO_SOURCE`) | not an ability |
 
-Here P is the number of body parts and M the number of mutations. Sources fit in a byte, so the table holds at most 255 abilities, which `validateConfig` checks. An index is only meaningful for the config it came from: adding a body part shifts every mutation's index. So records that outlive a run also store the ability id (`table.entries[source].id`), which is stable. `table.familyOf(source)` gives the family code.
+Here P is the number of body parts and M the number of mutations.
+
+Where attribution is carried:
+- **Damage to enemies:** `DamageQueue.push(enemyId, amount, source, family)` holds the source and family per entry. Abilities pass `ctx.abilities.familyOf(source)`, where `ctx.abilities` is the table of the Sim's config. Player projectiles keep their source in `ProjectileStore.ability`. Mutations use their own source, and that includes projectiles a mutation fires: Bone Storm's shards carry Bone Storm's source, not Ribcage's.
+- **The `enemyHit` event** is `(enemy id, damage after resistance and view boost, family code, source)`.
+- **Damage to the player:** `damagePlayer(state, amount, sourceType = -1, sourceVariant = 0)` names the enemy type and genome variant that dealt it:
+  - contact damage names the hardest-hitting enemy touching the player;
+  - the boss slam names the boss;
+  - an enemy projectile names its shooter. On the enemy side, `ProjectileStore.ability` holds the shooter's type index and `ProjectileStore.variant` its variant. Sources fit in a byte, so the table holds at most 255 abilities, which `validateConfig` checks. An index is only meaningful for the config it came from: adding a body part shifts every mutation's index. So records that outlive a run also store the ability id (`table.entries[source].id`), which is stable. `table.familyOf(source)` gives the family code.
 
 ### Resistance
 
 - **In config:** `EnemyType.resist` is an optional `{ family: value }` map, each value in `[0, MAX_RESIST]` with `MAX_RESIST = 0.6`, so a hit always keeps at least 40% of its damage. No shipped enemy has one. With every resistance at 0, damage is exactly what it was before P1 (Req 3.8).
-- **At run time (task 6.2):** `EnemyStore.resist` is a `Float32Array` of `capacity × 5` entries; enemy `id`'s resistance to family `f` is `resist[id * 5 + f]`. The damage system multiplies each hit by `1 − min(resist, MAX_RESIST)` before the wide-view boost.
+- **At run time:** `EnemyStore.resist` is a `Float32Array` of `capacity × 5` entries; enemy `id`'s resistance to family `f` is `resist[id * 5 + f]`. `spawnEnemy` copies the type's base resistances, `alloc()` zeroes them, and genomes will add to them in P6. The damage system multiplies each hit by `1 − min(resist, MAX_RESIST)` and then by the wide-view boost. With no resistance the factor is exactly 1, so the arithmetic is bit-identical to the pre-P1 game. `EnemyStore.variant` is the genome variant (0 until P6), and `EnemyStore.spawnedAt` is the spawn time.
+
+### Selection pressure
+
+`state.ai.pressure` (`src/ai/evolution/pressure.ts`, `PressureAccumulator`) records, per enemy (type, variant), with 4 variants per type:
+- spawns;
+- deaths (kills by the player);
+- summed lifetime of the killed enemies;
+- damage taken per family, after resistance and the view boost;
+- damage dealt to the player, plus a separate total for damage with no enemy source.
+
+`spawnEnemy`, `DamageSystem` and `damagePlayer` feed it. It records only when the run's AI mode isn't `disabled`, and nothing in the Sim reads it. Evolution (P6) and telemetry (P2) will use it after the run.
 
 ### Validation
 
