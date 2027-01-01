@@ -3,6 +3,7 @@
  * systems in parallel tasks depend on them.
  */
 import { hpScaleAt } from '../data/balance';
+import { DAMAGE_FAMILIES, FAMILY_COUNT } from '../data/damageFamilies';
 import type { BehaviourId } from '../data/enemies';
 import { EventType } from './EventBus';
 import { ENEMY_FLAG, type RunState } from './RunState';
@@ -56,6 +57,13 @@ export function spawnEnemy(state: RunState, typeIndex: number, x: number, y: num
   if (!type.canMerge) e.flags[id] |= ENEMY_FLAG.NO_MERGE;
   if (type.noSeparation) e.flags[id] |= ENEMY_FLAG.NO_SEP;
   if (type.boss) e.flags[id] |= ENEMY_FLAG.BOSS | ENEMY_FLAG.NO_MERGE;
+  // MLEE P1: base resistances (none shipped), spawn time and pressure. Variant stays 0 until P6.
+  if (type.resist) {
+    const base = id * FAMILY_COUNT;
+    for (let f = 0; f < FAMILY_COUNT; f++) e.resist[base + f] = type.resist[DAMAGE_FAMILIES[f]] ?? 0;
+  }
+  e.spawnedAt[id] = state.clock.elapsed;
+  state.ai.pressure.recordSpawn(typeIndex, e.variant[id]);
   return id;
 }
 
@@ -64,12 +72,16 @@ export function spawnEnemy(state: RunState, typeIndex: number, x: number, y: num
  * after the run ended. Clamps hp to [0, maxHp], starts invulnerability
  * (balance.player.invulnSec), emits playerHurt, and sets outcome 'defeat'
  * (+ runEnded event) when hp reaches 0. Returns true if damage was applied.
+ *
+ * `sourceType`/`sourceVariant`: the enemy type index and genome variant that
+ * dealt the damage (−1 = none), recorded as selection pressure (MLEE P1).
  */
-export function damagePlayer(state: RunState, amount: number): boolean {
+export function damagePlayer(state: RunState, amount: number, sourceType = -1, sourceVariant = 0): boolean {
   const p = state.player;
   if (!(amount > 0) || p.invuln > 0 || state.outcome !== null) return false;
   // Wide-screen adaptation: tougher hide against the bigger crowd (1 on portrait).
   amount /= p.viewBoost || 1;
+  state.ai.pressure.recordDamageToPlayer(sourceType, sourceVariant, amount);
   p.hp = Math.min(p.maxHp, Math.max(0, p.hp - amount));
   p.invuln = state.config.balance.player.invulnSec;
   state.stats.noDamageSec = 0;

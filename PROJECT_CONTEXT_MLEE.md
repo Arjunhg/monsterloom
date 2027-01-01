@@ -12,7 +12,7 @@ Version names: v4 = the thrill pack (Frenzy, Blood Moon, Achievements; Req 30–
 
 ## Progress
 
-- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Task 4 (lab setup, tracking, export) and the task 5 checkpoint done: P0b complete. P1 in progress: 6.1 (families and ability table) done; next 6.2 (carry family and source through damage resolution). Task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
+- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Task 4 (lab setup, tracking, export) and the task 5 checkpoint done: P0b complete. P1 in progress: 6.1 (families and ability table) and 6.2 (family and source through damage, resistance, pressure) done; next 6.3 (flame content: Ember Lung, Hellmaw). Task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
 
 ## Working alongside Snowmageddon (winter jam)
 
@@ -222,3 +222,30 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
 - **No Sim change in 6.1:** the queue, `DamageSystem` and abilities still use the old `push(enemyId, amount, source)` (6.2 changes them). Nothing in `src` reads `damage.source` yet, so changing mutation sources in 6.2 is parity-safe.
 - **Docs:** `docs/mlee/ARCHITECTURE.md` "Damage families": ids and codes, colours, source conventions, resistance in config and at run time, validation.
 - **Tests:** `tests/mlee/unit/damageFamilies.test.ts` (14). Full suite 506 passed + 8 skipped, parity unchanged; type-check, build and size check (0.65 MB) pass.
+
+### 6.2 Family and source through damage resolution
+
+- **Damage queue:** `DamageQueue.family` (Uint8Array), `push(enemyId, amount, source = NO_SOURCE, family = physical)`.
+  - Parts push `partIndex` with `ctx.abilities.familyOf(partIndex)`: Bat Wings, Ribcage, Swamp Gut, Tentacle ×2.
+  - `ProjectileSystem` derives the family from the projectile's source.
+  - Mutations compute their source once per tick through `beholderSource`, `werewolfSource` and `bogKrakenSource` (`ctx.abilities.sourceOf(ABILITY_ID)`). These replace the removed `*_DAMAGE_SOURCE = 255` constants.
+  - Bone Storm shards now carry Bone Storm's source instead of Ribcage's part index; the dead `ribIdx` was removed.
+- **Context and stores:**
+  - `SimContext.abilities = abilityTable(state.config)`.
+  - `AbilityTable.sourceOf(id)`; `byId` also finds mutations by `abilityId`.
+  - `EnemyStore`: `resist` (cap × 5), `variant`, `spawnedAt`, all zeroed in `alloc()`. `spawnEnemy` copies `type.resist`, sets `spawnedAt` and records the spawn.
+  - `ProjectileStore`: `variant`. For enemy projectiles, `ability` now holds the shooter's type; the witch sets both.
+- **DamageSystem:** `amount = q.amount × (resist > 0 ? 1 − min(resist, 0.6) : 1) × viewBoost`. The `: 1` branch keeps the float arithmetic bit-identical, so parity holds. It emits `enemyHit(id, amount, family, source)` and records damage taken and deaths (lifetime = elapsed − spawnedAt). Nothing in `src` consumes `enemyHit`.
+- **`damagePlayer(state, amount, sourceType = -1, sourceVariant = 0)`:** records the amount after the view boost.
+  - `ContactSystem` passes the hardest-hitting touching enemy, the boss slam passes the boss, and enemy projectiles pass the shooter.
+  - Two-argument calls still compile, as the winter agent needed.
+- **Pressure (`src/ai/evolution/pressure.ts`):** `MAX_VARIANTS = 4`; per slot (type × 4 + variant): `spawns`, `deaths`, `lifetime`, `damageTaken[slot × 5 + family]`, `damageToPlayer`, plus `otherDamageToPlayer`. `reset(enabled)` runs in `resetRunAiState` with `enabled = mode !== 'disabled'`. Out-of-range slots are ignored and nothing allocates.
+- **Classic tests updated (MLEE-owned expectations only):**
+  - `tests/unit/mutations.test.ts` and `mutationsV2.test.ts`: per-mutation sources and families; Bone Storm's shard source.
+  - `tests/unit/combat.test.ts`: the `enemyHit` payload now includes family and source.
+- **Tests:** `tests/mlee/unit/damageAttribution.test.ts` (10):
+  - queue defaults; resistance per family, the cap, the order with the view boost; exact no-resistance arithmetic; the `enemyHit` payload;
+  - `spawnEnemy` resistances, slot reuse, spawn time; the `PressureAccumulator` rules; disabled vs observe;
+  - player-damage attribution (direct, witch projectile, none);
+  - a 40 s observe run with every part at level 5 and every mutation. All 11 abilities hit, every hit's family matches its source, deaths equal `stats.kills`, damage taken equals `stats.damageDealt`, and player damage equals the `playerHurt` total.
+  - Full suite 516 passed + 8 skipped; parity goldens unchanged (set `p0`); type-checks, build and size check (0.65 MB) pass.

@@ -1,3 +1,4 @@
+import { FAMILY } from '../../src/data/damageFamilies';
 import { describe, expect, it } from 'vitest';
 import { MUTATIONS } from '../../src/data/mutations';
 import { createRunState, type RunState } from '../../src/sim/RunState';
@@ -7,7 +8,7 @@ import { applyOffer, drawOffers } from '../../src/sim/upgrades/UpgradeSystem';
 import { applyMutation, eligibleMutations, isEligible } from '../../src/sim/upgrades/MutationSystem';
 import { mutationAbilitySystem } from '../../src/sim/systems/MutationAbilitySystem';
 import { damageSystem } from '../../src/sim/systems/DamageSystem';
-import { beholderBeam, BEAM_LENGTH, BEHOLDER_DAMAGE_SOURCE } from '../../src/sim/abilities/beholderGaze';
+import { beholderBeam, BEAM_LENGTH, beholderSource } from '../../src/sim/abilities/beholderGaze';
 
 const DT = 1 / 60;
 const beholder = MUTATIONS.find((m) => m.id === 'beholder_gaze')!;
@@ -105,7 +106,10 @@ describe('Beholder Gaze beam', () => {
       rebuildHash(ctx);
       mutationAbilitySystem(ctx, DT);
       for (let q = 0; q < ctx.damage.count; q++) {
-        expect(ctx.damage.source[q]).toBe(BEHOLDER_DAMAGE_SOURCE);
+        // Each mutation has its own ability-table source (MLEE P1), after the body parts.
+        expect(ctx.damage.source[q]).toBe(beholderSource(ctx));
+        expect(ctx.damage.source[q]).toBe(ctx.abilities.sourceOf('beholder_gaze'));
+        expect(ctx.damage.family[q]).toBe(FAMILY.shock);
       }
       damageSystem(ctx, DT);
       state.events.drain((t, a, b) => {

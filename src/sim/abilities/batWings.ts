@@ -69,7 +69,7 @@ function hitAlongPath(ctx: SimContext, partIndex: number, serial: number, damage
     const r = reach + e.radius[id];
     if (dx * dx + dy * dy > r * r) continue;
     stamps[id] = serial;
-    ctx.damage.push(id, damage, partIndex);
+    ctx.damage.push(id, damage, partIndex, ctx.abilities.familyOf(partIndex));
   }
 }
 

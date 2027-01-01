@@ -14,6 +14,7 @@
 import type { RunState } from './RunState';
 import { SpatialHash } from './spatial/SpatialHash';
 import { NULL_AI_HOOKS, type SimAiHooks } from '../ai/hooks';
+import { abilityTable, FAMILY, NO_SOURCE, type AbilityTable } from '../data';
 
 export const VIEW_WIDTH = 720;
 export const VIEW_HEIGHT = 1560;
@@ -24,8 +25,10 @@ export class DamageQueue {
   readonly capacity: number;
   readonly enemy: Int32Array;
   readonly amount: Float32Array;
-  /** Ability index (body part index in config.bodyParts, or 255 for none) that dealt the damage. */
+  /** Ability-table source that dealt the damage (see src/data/abilities.ts; 255 = none). */
   readonly source: Uint8Array;
+  /** Damage family code (index in DAMAGE_FAMILIES). */
+  readonly family: Uint8Array;
   count = 0;
   dropped = 0;
 
@@ -34,9 +37,15 @@ export class DamageQueue {
     this.enemy = new Int32Array(capacity);
     this.amount = new Float32Array(capacity);
     this.source = new Uint8Array(capacity);
+    this.family = new Uint8Array(capacity);
   }
 
-  push(enemyId: number, amount: number, source = 255): void {
+  /**
+   * Queues damage. Abilities pass their ability-table source and its family
+   * (`ctx.abilities.familyOf(source)`); the defaults are for tests and
+   * unattributed damage.
+   */
+  push(enemyId: number, amount: number, source: number = NO_SOURCE, family: number = FAMILY.physical): void {
     if (!(amount > 0)) return;
     if (this.count === this.capacity) {
       this.dropped++;
@@ -46,6 +55,7 @@ export class DamageQueue {
     this.enemy[i] = enemyId;
     this.amount[i] = amount;
     this.source[i] = source;
+    this.family[i] = family;
   }
 
   clear(): void {
@@ -62,6 +72,8 @@ export interface SimContext {
   scratch: number[];
   /** MLEE hooks for the current run (no-ops unless a runtime set real ones). */
   ai: SimAiHooks;
+  /** Ability table of state.config: damage source index and family per part and mutation. */
+  readonly abilities: AbilityTable;
 }
 
 /** A simulation system: runs once per fixed step, in the order wired by Sim.ts. */
@@ -78,5 +90,6 @@ export function createSimContext(state: RunState): SimContext {
     damage: new DamageQueue(),
     scratch: [],
     ai: NULL_AI_HOOKS,
+    abilities: abilityTable(state.config),
   };
 }

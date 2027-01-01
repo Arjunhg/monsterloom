@@ -40,8 +40,10 @@ export interface AbilityTable {
   partSource(partIndex: number): number;
   /** Source index of the mutation at `mutationIndex` in config.mutations. */
   mutationSource(mutationIndex: number): number;
-  /** Entry for a part or mutation id, or undefined. */
+  /** Entry for a part id, a mutation id or a mutation's abilityId, or undefined. */
   byId(id: string): AbilityEntry | undefined;
+  /** Source index for a part id, mutation id or mutation abilityId; NO_SOURCE when unknown. */
+  sourceOf(id: string): number;
   /** Numeric family code for a source index; physical for NO_SOURCE or unknown indices. */
   familyOf(source: number): number;
 }
@@ -58,6 +60,10 @@ export function buildAbilityTable(bodyParts: readonly BodyPartDef[], mutations: 
     throw new Error(`ability table has ${entries.length} entries; at most ${MAX_ABILITIES} fit a source byte`);
   }
   const ids = new Map(entries.map((e) => [e.id, e]));
+  // Mutation runtimes know their abilityId; it usually equals the recipe id.
+  mutations.forEach((m, i) => {
+    if (!ids.has(m.abilityId)) ids.set(m.abilityId, entries[bodyParts.length + i]);
+  });
   const families = Uint8Array.from(entries, (e) => e.familyCode);
   const partCount = bodyParts.length;
   return {
@@ -66,6 +72,7 @@ export function buildAbilityTable(bodyParts: readonly BodyPartDef[], mutations: 
     partSource: (i) => (i >= 0 && i < partCount ? i : NO_SOURCE),
     mutationSource: (i) => (i >= 0 && partCount + i < entries.length ? partCount + i : NO_SOURCE),
     byId: (id) => ids.get(id),
+    sourceOf: (id) => ids.get(id)?.index ?? NO_SOURCE,
     familyOf: (source) => (source < families.length ? families[source] : FAMILY.physical),
   };
 }

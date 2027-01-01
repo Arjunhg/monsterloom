@@ -101,7 +101,7 @@ function affectArea(
       e.slowAmt[id] = Math.max(e.slowAmt[id], slow);
       e.slowTimer[id] = Math.max(e.slowTimer[id], slowTime);
     }
-    ctx.damage.push(id, damage, partIndex);
+    ctx.damage.push(id, damage, partIndex, ctx.abilities.familyOf(partIndex));
   }
 }
 

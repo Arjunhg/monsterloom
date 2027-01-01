@@ -17,8 +17,10 @@ export const BEAM_WIDTH = 28;
 export const BEAM_ANGULAR_SPEED = 2.2;
 export const BEAM_DPS = 60;
 export const BEAM_TICK_SEC = 0.1;
-/** Damage source code for mutation damage (no body part index). */
-export const BEHOLDER_DAMAGE_SOURCE = 255;
+/** Damage source of the beam: this mutation's ability-table index (MLEE P1; was the shared 255). */
+export function beholderSource(ctx: SimContext): number {
+  return ctx.abilities.sourceOf(BEHOLDER_ABILITY_ID);
+}
 /** Extra query margin so enemies whose centre is just past the tip are found. */
 const QUERY_MARGIN = 40;
 const TWO_PI = Math.PI * 2;
@@ -65,6 +67,8 @@ function hitBeam(ctx: SimContext, angle: number, amount: number): void {
   const dy = Math.sin(angle);
   const half = BEAM_WIDTH / 2;
   const out = ctx.scratch;
+  const src = beholderSource(ctx);
+  const family = ctx.abilities.familyOf(src);
   const n = ctx.enemyHash.queryRadius(p.x, p.y, BEAM_LENGTH + QUERY_MARGIN, out);
   for (let k = 0; k < n; k++) {
     const id = out[k];
@@ -78,7 +82,7 @@ function hitBeam(ctx: SimContext, angle: number, amount: number): void {
     const cx = rx - dx * t;
     const cy = ry - dy * t;
     const reach = half + e.radius[id];
-    if (cx * cx + cy * cy <= reach * reach) ctx.damage.push(id, amount, BEHOLDER_DAMAGE_SOURCE);
+    if (cx * cx + cy * cy <= reach * reach) ctx.damage.push(id, amount, src, family);
   }
 }
 

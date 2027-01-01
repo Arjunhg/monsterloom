@@ -7,7 +7,7 @@
  * On overflow the oldest event is dropped and `overflowCount` increments.
  */
 export const EventType = {
-  /** a = enemy id, b = damage */
+  /** a = enemy id, b = damage, c = damage family code, d = ability-table source (255 = none) */
   enemyHit: 1,
   /** a = enemy id, b = x, c = y, d = enemy type index */
   enemyKilled: 2,

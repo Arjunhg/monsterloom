@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FAMILY } from '../../src/data/damageFamilies';
 import { createRunState, PROJECTILE_SIDE, type RunState } from '../../src/sim/RunState';
 import { createSimContext, spawnEnemy, type SimContext } from '../../src/sim/SimContext';
 import { EventType } from '../../src/sim/EventBus';
@@ -76,7 +77,8 @@ describe('Blob Spit + combat pipeline', () => {
     expect(state.orbs.y[oid]).toBeCloseTo(150);
 
     const ev = events(state);
-    expect(ev.filter((e) => e[0] === EventType.enemyHit)).toEqual([[EventType.enemyHit, near, 10, 0, 0]]);
+    // enemyHit carries (id, damage, family, source) since MLEE P1: Blob Spit is venom, source = its part index.
+    expect(ev.filter((e) => e[0] === EventType.enemyHit)).toEqual([[EventType.enemyHit, near, 10, FAMILY.venom, partIndex(state, 'blob_spit')]]);
     const killed = ev.filter((e) => e[0] === EventType.enemyKilled);
     expect(killed).toEqual([[EventType.enemyKilled, near, 0, 150, 1]]);
     expect(ctx.damage.count).toBe(0);

@@ -132,7 +132,15 @@ These parts of the ML lab only need the artifact schemas and the registry from P
     - `validateConfig`: unknown family, base enemy resistance over `MAX_RESIST`, missing family.
     - _Requirements: 3.1, 3.2, 3.7_
 
-  - [ ] 6.2 Carry family and source through damage resolution
+  - [x] 6.2 Carry family and source through damage resolution
+    - Done as:
+      - `DamageQueue.family` plus `push(enemyId, amount, source, family)` at every push site; mutations use their own sources (Bone Storm shards too).
+      - `SimContext.abilities`.
+      - `EnemyStore.resist`, `variant` and `spawnedAt`, with base resistances copied in `spawnEnemy`.
+      - `DamageSystem` applies resistance and emits `enemyHit(id, amount, family, source)`.
+      - `damagePlayer(state, amount, sourceType, sourceVariant)`; enemy projectiles carry the shooter's type in `ability` and a new `variant` field.
+      - `PressureAccumulator` in `state.ai.pressure`, recording only when the AI mode isn't `disabled`.
+    - Parity goldens unchanged.
     - `DamageQueue.push(enemyId, amount, source, family)` with a `family` array; update all 9 push sites.
     - `EnemyStore`: `resist` (capacity × 5) and `variant`, zeroed in `alloc()`.
     - `DamageSystem`: apply `1 − min(resist, MAX_RESIST)` before `viewBoost`; emit `enemyHit(id, amount, family, source)`.

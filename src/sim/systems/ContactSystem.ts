@@ -19,6 +19,7 @@ export const contactSystem: System = (ctx) => {
   const scratch = ctx.scratch;
   const n = ctx.enemyHash.queryRadius(p.x, p.y, p.radius + CONTACT_QUERY_PAD, scratch);
   let maxDmg = 0;
+  let maxId = -1;
   for (let j = 0; j < n; j++) {
     const id = scratch[j];
     if (!enemies.isAlive(id)) continue;
@@ -26,7 +27,11 @@ export const contactSystem: System = (ctx) => {
     const dy = enemies.y[id] - p.y;
     const r = enemies.radius[id] + p.radius;
     if (dx * dx + dy * dy > r * r) continue;
-    if (enemies.contactDmg[id] > maxDmg) maxDmg = enemies.contactDmg[id];
+    if (enemies.contactDmg[id] > maxDmg) {
+      maxDmg = enemies.contactDmg[id];
+      maxId = id;
+    }
   }
-  if (maxDmg > 0) damagePlayer(state, maxDmg);
+  // The hardest-hitting enemy in contact is the damage source (MLEE pressure).
+  if (maxDmg > 0) damagePlayer(state, maxDmg, enemies.typeId[maxId], enemies.variant[maxId]);
 };

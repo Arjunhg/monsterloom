@@ -5,11 +5,12 @@
  * Persistent state (Player_Profile, World_State) is deliberately NOT here: it
  * lives in MleeRuntime, outside RunState, so a restart can't reach it.
  *
- * Later tasks add their per-run fields here (pressure accumulator in 6.2,
- * profiler window in 16.1, genome tables in 19.2); each must be allocated in
+ * Later tasks add their per-run fields here (profiler window in 16.1, genome
+ * tables in 19.2; the pressure accumulator came in 6.2); each must be allocated in
  * createRunAiState and reset in place in resetRunAiState.
  */
 import { DISABLED_RUN_CONFIG, type RunConfig } from './contracts';
+import { PressureAccumulator } from './evolution/pressure';
 
 /** Length of the recent-intent ring used by the no-repeat rule (Req 14.4). */
 export const INTENT_HISTORY = 8;
@@ -37,6 +38,8 @@ export interface RunAiState {
   };
   /** Steps on which each MLEE system ran its hook this run (debug overlay, tests). */
   hookCalls: { observe: number; encounter: number; tactics: number };
+  /** Selection pressure per enemy (type, variant); records unless the AI mode is `disabled`. */
+  readonly pressure: PressureAccumulator;
 }
 
 export function createRunAiState(enemyTypeCount: number, config: RunConfig = DISABLED_RUN_CONFIG): RunAiState {
@@ -46,6 +49,7 @@ export function createRunAiState(enemyTypeCount: number, config: RunConfig = DIS
     intent: { id: -1, until: 0, history: new Int16Array(INTENT_HISTORY), historyLen: 0 },
     threat: { score: 0, shadow: Number.NaN, lastEval: Number.NEGATIVE_INFINITY },
     hookCalls: { observe: 0, encounter: 0, tactics: 0 },
+    pressure: new PressureAccumulator(enemyTypeCount),
   };
   resetRunAiState(ai, config);
   return ai;
@@ -65,4 +69,5 @@ export function resetRunAiState(ai: RunAiState, config: RunConfig): void {
   ai.hookCalls.observe = 0;
   ai.hookCalls.encounter = 0;
   ai.hookCalls.tactics = 0;
+  ai.pressure.reset(config.mode !== 'disabled');
 }
