@@ -1,0 +1,29 @@
+{
+  "costOps": 60,
+  "featureSchema": {
+    "fields": [
+      "x0",
+      "x1",
+      "x2"
+    ],
+    "name": "ex-gmm-full",
+    "version": 1
+  },
+  "kind": "gmm",
+  "metrics": {
+    "bic": 1741.2743166840771
+  },
+  "minGameVersion": "1.0.0",
+  "modelId": "ex-gmm-full",
+  "outputs": [
+    "c0",
+    "c1",
+    "c2"
+  ],
+  "sha256": "310c7b821574829c8fbdc39274de6ec0356fdee97f4747a8121f9a094f0382af",
+  "trainedOn": {
+    "commit": "example",
+    "dataset": "synthetic"
+  },
+  "version": "1.0.0"
+}

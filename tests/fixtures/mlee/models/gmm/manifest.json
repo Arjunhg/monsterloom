@@ -1,27 +1,27 @@
 {
- "modelId": "fx-gmm",
- "version": "1.0.0",
- "kind": "gmm",
- "featureSchema": {
-  "name": "fx-gmm",
-  "version": 1,
-  "fields": [
-   "f0",
-   "f1",
-   "f2"
-  ]
- },
- "outputs": [
-  "c0",
-  "c1",
-  "c2"
- ],
- "minGameVersion": "1.0.0",
- "sha256": "b778ba99fd5c1e4a591046872ca17b02f31a90920f3a49d633d390ea9f4e17e8",
- "costOps": 60,
- "trainedOn": {
-  "dataset": "hand-built-fixture",
-  "commit": "fixture"
- },
- "metrics": {}
+  "costOps": 60,
+  "featureSchema": {
+    "fields": [
+      "f0",
+      "f1",
+      "f2"
+    ],
+    "name": "fx-gmm",
+    "version": 1
+  },
+  "kind": "gmm",
+  "metrics": {},
+  "minGameVersion": "1.0.0",
+  "modelId": "fx-gmm",
+  "outputs": [
+    "c0",
+    "c1",
+    "c2"
+  ],
+  "sha256": "58d806a92ed25ef5270e6a867de6d4e5e9cebcd08ffc3094d747d04c8dc6a835",
+  "trainedOn": {
+    "commit": "fixture",
+    "dataset": "hand-built-fixture"
+  },
+  "version": "1.0.0"
 }

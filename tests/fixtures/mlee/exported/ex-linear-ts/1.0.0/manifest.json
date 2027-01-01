@@ -1,0 +1,28 @@
+{
+  "costOps": 172,
+  "featureSchema": {
+    "fields": [
+      "x0",
+      "x1",
+      "x2",
+      "x3"
+    ],
+    "name": "ex-linear-ts",
+    "version": 1
+  },
+  "kind": "linear-ts",
+  "metrics": {},
+  "minGameVersion": "1.0.0",
+  "modelId": "ex-linear-ts",
+  "outputs": [
+    "steady",
+    "swarm",
+    "breather"
+  ],
+  "sha256": "64dfc59a52d07405af3da037e61c7ef764467d4822be8e1c48f71359176e9007",
+  "trainedOn": {
+    "commit": "example",
+    "dataset": "synthetic"
+  },
+  "version": "1.0.0"
+}

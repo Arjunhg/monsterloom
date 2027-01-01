@@ -1,28 +1,28 @@
 {
- "modelId": "fx-kmeans",
- "version": "1.0.0",
- "kind": "kmeans",
- "featureSchema": {
-  "name": "fx-kmeans",
-  "version": 1,
-  "fields": [
-   "f0",
-   "f1",
-   "f2"
-  ]
- },
- "outputs": [
-  "k0",
-  "k1",
-  "k2",
-  "k3"
- ],
- "minGameVersion": "1.0.0",
- "sha256": "a98ea5db74ad9f480f1b167671c1ce3a37f12995ba0df7d637dc5bbba29b8507",
- "costOps": 42,
- "trainedOn": {
-  "dataset": "hand-built-fixture",
-  "commit": "fixture"
- },
- "metrics": {}
+  "costOps": 42,
+  "featureSchema": {
+    "fields": [
+      "f0",
+      "f1",
+      "f2"
+    ],
+    "name": "fx-kmeans",
+    "version": 1
+  },
+  "kind": "kmeans",
+  "metrics": {},
+  "minGameVersion": "1.0.0",
+  "modelId": "fx-kmeans",
+  "outputs": [
+    "k0",
+    "k1",
+    "k2",
+    "k3"
+  ],
+  "sha256": "0bb7d4d179c2c9db7a263f2ac314abae0564416d250889de8622100ca58b1855",
+  "trainedOn": {
+    "commit": "fixture",
+    "dataset": "hand-built-fixture"
+  },
+  "version": "1.0.0"
 }

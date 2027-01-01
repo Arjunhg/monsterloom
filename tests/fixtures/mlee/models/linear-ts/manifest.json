@@ -1,30 +1,30 @@
 {
- "modelId": "fx-linear-ts",
- "version": "1.0.0",
- "kind": "linear-ts",
- "featureSchema": {
-  "name": "fx-linear-ts",
-  "version": 1,
-  "fields": [
-   "f0",
-   "f1",
-   "f2",
-   "f3"
-  ]
- },
- "outputs": [
-  "breather",
-  "swarm",
-  "pincer",
-  "elite",
-  "siege"
- ],
- "minGameVersion": "1.0.0",
- "sha256": "baad711a8d91d3aec1bb9e3aee1fe8a12c58bef96168a307102861380233cf45",
- "costOps": 244,
- "trainedOn": {
-  "dataset": "hand-built-fixture",
-  "commit": "fixture"
- },
- "metrics": {}
+  "costOps": 244,
+  "featureSchema": {
+    "fields": [
+      "f0",
+      "f1",
+      "f2",
+      "f3"
+    ],
+    "name": "fx-linear-ts",
+    "version": 1
+  },
+  "kind": "linear-ts",
+  "metrics": {},
+  "minGameVersion": "1.0.0",
+  "modelId": "fx-linear-ts",
+  "outputs": [
+    "breather",
+    "swarm",
+    "pincer",
+    "elite",
+    "siege"
+  ],
+  "sha256": "6c1d77af45b9be27c4e2ddcc02587080160f6c4252f98957e1bd9b36afa55bc9",
+  "trainedOn": {
+    "commit": "fixture",
+    "dataset": "hand-built-fixture"
+  },
+  "version": "1.0.0"
 }

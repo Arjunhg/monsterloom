@@ -43,7 +43,7 @@ def test_help_lists_the_commands(capsys):
         cli.main(["--help"])
     assert exit_info.value.code == 0
     out = capsys.readouterr().out
-    for command in ("doctor", "export", "promote"):
+    for command in ("doctor", "export", "verify", "promote"):
         assert command in out
 
 
@@ -51,12 +51,6 @@ def test_a_command_is_required(capsys):
     with pytest.raises(SystemExit) as exit_info:
         cli.main([])
     assert exit_info.value.code == 2
-
-
-@pytest.mark.parametrize("command", ["export", "promote"])
-def test_planned_commands_say_when_they_arrive(command, capsys):
-    assert cli.main([command]) == 2
-    assert "task 4.3" in capsys.readouterr().err
 
 
 def test_doctor_passes_on_this_setup(capsys):

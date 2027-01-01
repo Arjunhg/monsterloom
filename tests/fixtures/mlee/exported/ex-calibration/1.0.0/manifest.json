@@ -1,0 +1,23 @@
+{
+  "costOps": 10,
+  "featureSchema": {
+    "fields": [
+      "x0"
+    ],
+    "name": "ex-calibration",
+    "version": 1
+  },
+  "kind": "calibration",
+  "metrics": {},
+  "minGameVersion": "1.0.0",
+  "modelId": "ex-calibration",
+  "outputs": [
+    "p"
+  ],
+  "sha256": "29bd4ca82ee42ee938bcb4dfd6cb1fd0277a0f24e083dcd2cac622e598dcc031",
+  "trainedOn": {
+    "commit": "example",
+    "dataset": "synthetic"
+  },
+  "version": "1.0.0"
+}

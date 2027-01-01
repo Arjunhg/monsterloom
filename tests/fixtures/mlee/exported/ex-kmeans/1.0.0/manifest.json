@@ -1,0 +1,31 @@
+{
+  "costOps": 52,
+  "featureSchema": {
+    "fields": [
+      "x0",
+      "x1",
+      "x2",
+      "x3"
+    ],
+    "name": "ex-kmeans",
+    "version": 1
+  },
+  "kind": "kmeans",
+  "metrics": {
+    "inertia": 72.20580699627119
+  },
+  "minGameVersion": "1.0.0",
+  "modelId": "ex-kmeans",
+  "outputs": [
+    "k0",
+    "k1",
+    "k2",
+    "k3"
+  ],
+  "sha256": "33bd190ea79063f7822950c53185a9cdf10c2103f98eba2f3511e7f952250bfa",
+  "trainedOn": {
+    "commit": "example",
+    "dataset": "synthetic"
+  },
+  "version": "1.0.0"
+}
