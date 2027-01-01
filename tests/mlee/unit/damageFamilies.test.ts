@@ -54,12 +54,24 @@ describe('damage families', () => {
       ribcage: 'physical',
       swamp_gut: 'venom',
       ember_lung: 'flame',
+      rime_gland: 'frost',
       beholder_gaze: 'shock',
       werewolf_frenzy: 'physical',
       bone_storm: 'physical',
       bog_kraken: 'venom',
       hellmaw: 'flame',
+      glacier_ribs: 'frost',
     });
+  });
+
+  it('every family is reachable in a normal run, and the validator says when one is not (Req 3.3)', () => {
+    expect(validateConfig(GAME_CONFIG, { v2: true })).toEqual([]);
+    const noFrost: GameConfig = {
+      ...GAME_CONFIG,
+      bodyParts: BODY_PARTS.filter((p) => p.family !== 'frost'),
+      mutations: MUTATIONS.filter((m) => m.family !== 'frost'),
+    };
+    expect(validateConfig(noFrost, { v2: true })).toContain("no body part or mutation deals damage family 'frost'");
   });
 });
 

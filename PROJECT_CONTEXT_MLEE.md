@@ -12,7 +12,7 @@ Version names: v4 = the thrill pack (Frenzy, Blood Moon, Achievements; Req 30–
 
 ## Progress
 
-- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Task 4 (lab setup, tracking, export) and the task 5 checkpoint done: P0b complete. P1 in progress: 6.1 (families and ability table), 6.2 (family and source through damage, resistance, pressure) and 6.3 (Ember Lung, burn, Hellmaw) done; next 6.4 (frost content: Rime Gland, Glacier Ribs). Task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
+- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Task 4 (lab setup, tracking, export) and the task 5 checkpoint done: P0b complete. P1 in progress: 6.1 (families and ability table), 6.2 (family and source through damage, resistance, pressure), 6.3 (Ember Lung, burn, Hellmaw) and 6.4 (Rime Gland, chill, Glacier Ribs) done; next 6.5 (family visuals, art and dev URLs; the user tests the P1 content after it).
 
 ## Working alongside Snowmageddon (winter jam)
 
@@ -270,3 +270,20 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
 - **Browser check** (headless Edge, dev build, observe, Ember Lung 5 + Fangs 2 + Hellmaw granted over CDP, 61 s): no console errors; damage by family physical 370, venom 420, flame 183; burning enemies seen.
 - **Balance note:** the cone is short range (150–215). With an idle player few enemies are in range, and early enemies die before burns finish. Revisit at the P1 play-check if it feels weak.
 - **Tests:** `tests/mlee/unit/flameContent.test.ts` (13): data and five distinct levels; `inCone` geometry; the breath (only the cone, flame, Ember Lung source, burn values, damage stat, cooldown); burn refresh rules, ticks, end and slot reuse; Hellmaw eligibility, dart marking (once), a hit burning with Hellmaw's source while the dart stays physical, no burn without Hellmaw. `damageFamilies.test.ts` gained the two new families. Full suite 529 passed + 8 skipped; type-checks, build and size check (0.66 MB) pass.
+- **User play-check (after 6.3):** the Ember Lung card shows the generic purple blob icon, and there's no visible cone or burn while enemies visibly lose hp. Both are as planned: the art and effects are task 6.5. The user chose to wait for 6.5 to test the visuals.
+
+### 6.4 Frost content: Rime Gland, chill, Glacier Ribs
+
+- **Rime Gland** (`rime_gland`, aoe, frost, not a starter, all rarities, anchor x 11 y 4, mirroring Ember Lung):
+  - Every `cooldown` s a nova around the player hits every enemy whose body is within `radius` for `damage` and chills it (`slow` for `duration` s).
+  - Levels (damage / cd / radius / slow / chill s): 6/3.2/110/0.30/1.5 → 7/3.2/125/0.35/1.5 → 8/3.0/140/0.40/1.8 → 9/3.0/155/0.45/1.8 → 10/2.8/175/0.50/2.2; rare bonus +15 radius.
+  - View for rendering: `rimeGlandNova(ctx, partIndex)`.
+- **Chill:** `chill(ctx, id, slow, sec)` in `rimeGland.ts` uses the existing `slowAmt`/`slowTimer` (stronger slow, longer time), so every behaviour already honours it. There is no separate frost marker yet; 6.5 may add one if the chill needs its own look apart from Swamp Gut's slow.
+- **Glacier Ribs** (`glacier_ribs`, frost; Rime Gland 3 + Ribcage 2; consumes Ribcage's sprite; `spriteKey: mutation_glacier_ribs`):
+  - Every 0.8 s it drops a shard at each Ribcage bone (`ribcageBonePositions`; Ribcage's code is unchanged).
+  - A shard lasts 2.4 s. Every 0.5 s each live shard hits enemies touching it (radius 20) for 4 × damage stat, as frost with Glacier Ribs' source, and chills them (0.35 for 0.6 s).
+  - It keeps a fixed ring of 32 shards, the oldest replaced first. `glacierShards(ctx, out)` is for rendering; `glacierDroppedCount`; `resetGlacierRibs` is registered.
+- **Validator (Req 3.3, v2):** every family must be dealt by a starter or offered part, or by a mutation whose parts exist. The shipped config passes; removing the frost content reports "no body part or mutation deals damage family 'frost'".
+- **Parity:** `P1_CONTENT` already listed the frost ids, so the `p0` goldens still replay unchanged with the P1 content removed.
+- **Browser check** (headless Edge, dev build, observe, Rime Gland 5 + Ribcage 3 + Glacier Ribs plus the flame set, enemies moved next to the player over CDP, 45 s): no console errors; damage by family physical 308, venom 330, flame 302, frost 72; up to 5 enemies chilled at once.
+- **Tests:** `tests/mlee/unit/frostContent.test.ts` (9): data and distinct levels; what the nova hits, for how much and with which family and source; the chill rule and it wearing off; Glacier Ribs eligibility; shard drops per bone, expiry and the cap; shard hits and chill; nothing without Ribcage. `damageFamilies.test.ts` covers the new families and the reachability check. The attribution test now sees all 15 abilities. Full suite 538 passed + 8 skipped; type-checks, build and size check (0.66 MB) pass.
