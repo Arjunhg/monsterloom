@@ -125,7 +125,8 @@ These parts of the ML lab only need the artifact schemas and the registry from P
 ### P1 – Damage families
 
 - [ ] 6. Add damage families, resistances and new content
-  - [ ] 6.1 Define families and the ability table
+  - [x] 6.1 Define families and the ability table
+    - Done as: `src/data/damageFamilies.ts` (ids, `FAMILY` codes = index, `MAX_RESIST`, colours), `src/data/abilities.ts` (`abilityTable(config)`: parts keep their config index, mutations follow, `NO_SOURCE = 255`), `family` on every part and mutation, optional `EnemyType.resist`, validator checks. No Sim change yet (6.2), so parity is unchanged. Contract documented in `docs/mlee/ARCHITECTURE.md` "Damage families" as the winter agent asked.
     - `src/data/damageFamilies.ts`: `physical`, `venom`, `flame`, `frost`, `shock`, `MAX_RESIST = 0.6`, family colours.
     - One ability table with a unique index per body part and mutation (replaces the shared source 255). Each part and mutation declares its family as in the design table.
     - `validateConfig`: unknown family, base enemy resistance over `MAX_RESIST`, missing family.

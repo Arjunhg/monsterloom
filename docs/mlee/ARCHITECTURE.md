@@ -99,6 +99,49 @@ The parity tests are the proof that MLEE work hasn't changed the game by acciden
 - **Tests.** `tests/mlee/unit/parity.test.ts` replays every golden with MLEE disabled. `tests/mlee/unit/hooks.test.ts` replays them with `observe` and `adaptive` plus no-op hooks, proving the hook systems themselves change nothing.
 - **Intentional changes.** P1 (damage families) changes gameplay on purpose. Task 6.6 re-records the goldens as set `p1` (`npm run goldens:record -- p1`), switches `ACTIVE_GOLDEN_SET`, and goes in its own commit so the diff shows exactly what changed.
 
+## Damage families (P1)
+
+Every ability deals exactly one damage family, and enemies can resist families. P1 adds them to the game; evolution (P6) later gives species resistances in response to how players fight them.
+
+### Identifiers and codes
+
+`src/data/damageFamilies.ts`. The identifiers and their order are a stable contract, shared with telemetry, datasets and the Snowmageddon mode. New families may only be appended; existing ones are never reordered or renamed. A test pins the order.
+
+| Code | Id | Colour | Shipped abilities |
+|---|---|---|---|
+| 0 | `physical` | white `0xffffff` | Fangs, Tentacle, Bat Wings, Ribcage; Werewolf Frenzy, Bone Storm |
+| 1 | `venom` | green `0x7dd66b` | Blob Spit, Swamp Gut; Bog Kraken |
+| 2 | `flame` | orange `0xff8a3d` | Ember Lung, Hellmaw (task 6.3) |
+| 3 | `frost` | cyan `0x7fe3ff` | Rime Gland, Glacier Ribs (task 6.4) |
+| 4 | `shock` | yellow `0xffe14d` | Extra Eye; Beholder Gaze |
+
+The numeric code is the index in `DAMAGE_FAMILIES` (`FAMILY.venom === 1`). Code carries it wherever a number is needed: the damage queue, `enemyHit` events, the per-enemy `resist` array and telemetry. Anything that leaves the game (telemetry, datasets, docs) should also carry the id string.
+
+### Source attribution
+
+`src/data/abilities.ts` builds one ability table per config (`abilityTable(config)`), and each entry's index is the `source` the damage queue carries:
+
+| Source | Meaning |
+|---|---|
+| `0 … P−1` | body part at that index in `config.bodyParts` (unchanged from before P1) |
+| `P … P+M−1` | mutation at index `source − P` in `config.mutations` (before P1 every mutation used 255) |
+| `255` (`NO_SOURCE`) | not an ability |
+
+Here P is the number of body parts and M the number of mutations. Sources fit in a byte, so the table holds at most 255 abilities, which `validateConfig` checks. An index is only meaningful for the config it came from: adding a body part shifts every mutation's index. So records that outlive a run also store the ability id (`table.entries[source].id`), which is stable. `table.familyOf(source)` gives the family code.
+
+### Resistance
+
+- **In config:** `EnemyType.resist` is an optional `{ family: value }` map, each value in `[0, MAX_RESIST]` with `MAX_RESIST = 0.6`, so a hit always keeps at least 40% of its damage. No shipped enemy has one. With every resistance at 0, damage is exactly what it was before P1 (Req 3.8).
+- **At run time (task 6.2):** `EnemyStore.resist` is a `Float32Array` of `capacity × 5` entries; enemy `id`'s resistance to family `f` is `resist[id * 5 + f]`. The damage system multiplies each hit by `1 − min(resist, MAX_RESIST)` before the wide-view boost.
+
+### Validation
+
+`validateConfig` rejects:
+- a part or mutation without a family, or with an unknown one;
+- a mutation id equal to a body part id (they share the table);
+- more than 255 abilities;
+- an enemy resistance for an unknown family, or outside `[0, MAX_RESIST]`.
+
 ## Models
 
 ### Shared schemas

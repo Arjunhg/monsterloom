@@ -1,4 +1,5 @@
 /** Body_Part definitions and per-level ability parameters (Req 11, design "Abilities and v1 content"). */
+import type { DamageFamily } from './damageFamilies';
 
 export type AbilityKind = 'projectile' | 'piercing' | 'grab' | 'dash' | 'orbital' | 'aoe';
 
@@ -73,6 +74,8 @@ export interface BodyPartDef {
   sprite: string;
   anchors: Anchor[];
   ability: AbilityKind;
+  /** Damage family of everything this part hits with (Req 3.2). */
+  family: DamageFamily;
   maxLevel: 5;
   /** Starter parts are equipped at run start and never offered in the upgrade pool (Req 4.4). */
   starter?: boolean;
@@ -94,6 +97,7 @@ export const BODY_PARTS: BodyPartDef[] = [
     sprite: 'part_blob_spit',
     anchors: [{ x: 0, y: -4, rotation: 0, depth: 1 }],
     ability: 'projectile',
+    family: 'venom',
     maxLevel: 5,
     starter: true,
     rarities: ALL_RARITIES,
@@ -118,6 +122,7 @@ export const BODY_PARTS: BodyPartDef[] = [
       { x: 0, y: -20, rotation: 0, depth: 2 },
     ],
     ability: 'projectile',
+    family: 'shock',
     maxLevel: 5,
     rarities: ALL_RARITIES,
     levels: [
@@ -137,6 +142,7 @@ export const BODY_PARTS: BodyPartDef[] = [
     sprite: 'part_fangs',
     anchors: [{ x: 0, y: 6, rotation: 0, depth: 2 }],
     ability: 'piercing',
+    family: 'physical',
     maxLevel: 5,
     rarities: ALL_RARITIES,
     levels: [
@@ -156,6 +162,7 @@ export const BODY_PARTS: BodyPartDef[] = [
     sprite: 'part_tentacle',
     anchors: [{ x: 14, y: 4, rotation: 0.4, depth: 0 }],
     ability: 'grab',
+    family: 'physical',
     maxLevel: 5,
     rarities: ALL_RARITIES,
     levels: [
@@ -178,6 +185,7 @@ export const BODY_PARTS: BodyPartDef[] = [
       { x: 16, y: -6, rotation: 0.3, depth: -1 },
     ],
     ability: 'dash',
+    family: 'physical',
     maxLevel: 5,
     rarities: ALL_RARITIES,
     levels: [
@@ -197,6 +205,7 @@ export const BODY_PARTS: BodyPartDef[] = [
     sprite: 'part_ribcage',
     anchors: [{ x: 0, y: 2, rotation: 0, depth: 1 }],
     ability: 'orbital',
+    family: 'physical',
     maxLevel: 5,
     rarities: ALL_RARITIES,
     levels: [
@@ -216,6 +225,7 @@ export const BODY_PARTS: BodyPartDef[] = [
     sprite: 'part_swamp_gut',
     anchors: [{ x: 0, y: 10, rotation: 0, depth: 1 }],
     ability: 'aoe',
+    family: 'venom',
     maxLevel: 5,
     rarities: ALL_RARITIES,
     levels: [

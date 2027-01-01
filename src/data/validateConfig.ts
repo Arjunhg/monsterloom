@@ -5,6 +5,8 @@ import type { Stage } from './stages';
 import { ABILITY_KINDS, NON_DAMAGE_FIELDS, type BodyPartDef } from './bodyParts';
 import type { MutationRecipe } from './mutations';
 import type { SwarmEventDef } from './swarmEvents';
+import { MAX_ABILITIES } from './abilities';
+import { DAMAGE_FAMILIES, isDamageFamily, MAX_RESIST } from './damageFamilies';
 
 export interface GameConfig {
   balance: Balance;
@@ -74,6 +76,10 @@ export function validateConfig(cfg: GameConfig, opts: ValidateOptions = {}): str
       errors.push(`part '${part.id}' has ${part.levels.length} levels, expected maxLevel ${part.maxLevel}`);
     }
     if (part.rarities.length === 0) errors.push(`part '${part.id}' supports no rarities`);
+    if (part.family === undefined) errors.push(`part '${part.id}' has no damage family`);
+    else if (!isDamageFamily(part.family)) {
+      errors.push(`part '${part.id}' has unknown damage family '${String(part.family)}' (known: ${DAMAGE_FAMILIES.join(', ')})`);
+    }
 
     // Each level must differ from the previous in at least one non-damage field (Req 11.3).
     for (let i = 1; i < part.levels.length; i++) {
@@ -101,6 +107,12 @@ export function validateConfig(cfg: GameConfig, opts: ValidateOptions = {}): str
   for (const m of mutations) {
     if (recipeIds.has(m.id)) errors.push(`duplicate mutation id '${m.id}'`);
     recipeIds.add(m.id);
+    // Parts and mutations share one ability table, looked up by id.
+    if (partIds.has(m.id)) errors.push(`mutation id '${m.id}' is also a body part id`);
+    if (m.family === undefined) errors.push(`mutation '${m.id}' has no damage family`);
+    else if (!isDamageFamily(m.family)) {
+      errors.push(`mutation '${m.id}' has unknown damage family '${String(m.family)}' (known: ${DAMAGE_FAMILIES.join(', ')})`);
+    }
     if (m.requires.length === 0) errors.push(`mutation '${m.id}' has no requirements`);
     for (const req of m.requires) {
       const max = partMaxLevel.get(req.partId);
@@ -117,12 +129,25 @@ export function validateConfig(cfg: GameConfig, opts: ValidateOptions = {}): str
     }
   }
 
+  // One source byte per ability, 255 reserved for "none" (task 6.1).
+  if (bodyParts.length + mutations.length > MAX_ABILITIES) {
+    errors.push(`${bodyParts.length + mutations.length} parts and mutations exceed the ${MAX_ABILITIES}-entry ability table`);
+  }
+
   // Enemies (Req 6.3).
   const enemyIds = new Set<string>();
   for (const e of enemies) {
     if (enemyIds.has(e.id)) errors.push(`duplicate enemy id '${e.id}'`);
     enemyIds.add(e.id);
     if (!(e.threatCost > 0)) errors.push(`enemy '${e.id}' threatCost must be > 0`);
+    // Base resistances: known families, each within [0, MAX_RESIST] (Req 3.5, 3.7).
+    for (const [family, value] of Object.entries(e.resist ?? {})) {
+      if (!isDamageFamily(family)) {
+        errors.push(`enemy '${e.id}' resists unknown damage family '${family}' (known: ${DAMAGE_FAMILIES.join(', ')})`);
+      } else if (!(typeof value === 'number' && value >= 0 && value <= MAX_RESIST)) {
+        errors.push(`enemy '${e.id}' ${family} resistance ${String(value)} must be within [0, ${MAX_RESIST}]`);
+      }
+    }
   }
   if (enemies.length < MIN_V1_ENEMIES) {
     errors.push(`need >= ${MIN_V1_ENEMIES} enemy types (got ${enemies.length})`);

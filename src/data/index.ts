@@ -12,6 +12,8 @@ export * from './stages';
 export * from './bodyParts';
 export * from './mutations';
 export * from './swarmEvents';
+export * from './damageFamilies';
+export * from './abilities';
 export * from './validateConfig';
 
 /** Default config bundle used by the game and tests. v2 content is enabled. */
