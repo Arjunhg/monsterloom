@@ -16,6 +16,7 @@ from hypothesis import strategies as st
 
 from mlee import cli
 from mlee.config import load_config, parse_config
+from mlee.export import artifact as artifact_mod
 from mlee.export import promote as promote_mod
 from mlee.export.artifact import (
     CARD_FILE,
@@ -27,6 +28,8 @@ from mlee.export.artifact import (
     FeatureSchema,
     ModelCard,
     build_artifact,
+    is_model_api_compatible,
+    model_api_version,
     verify_artifact_dir,
 )
 from mlee.export.canonical import CanonicalJsonError, canonical_bytes, canonical_json, format_number
@@ -68,7 +71,6 @@ def artifact(payload: dict | None = None, **kw):
         "card": CARD,
         "dataset": "synthetic",
         "commit": "abc",
-        "min_game_version": "1.0.0",
     }
     args.update(kw)
     return build_artifact(payload, **args)
@@ -312,10 +314,39 @@ def test_golden_inputs_are_float32_and_nan_becomes_null():
     assert a.golden["outputs"][1] == [None]
 
 
-def test_default_commit_and_game_version():
-    a = artifact(commit=None, min_game_version=None)
+def test_default_commit():
+    a = artifact(commit=None)
     assert re.fullmatch(r"([0-9a-f]{40}(-dirty)?|unknown)", a.manifest["trainedOn"]["commit"])
-    assert a.manifest["minGameVersion"] == json.loads((ROOT / "package.json").read_text("utf-8"))["version"]
+
+
+def test_model_api_defaults_to_the_game_value():
+    # The schema publishes MODEL_API_VERSION from src/ai/contracts.ts (checked by tests/mlee/unit/schemas.test.ts).
+    ts = (ROOT / "src" / "ai" / "contracts.ts").read_text("utf-8")
+    game = re.search(r"export const MODEL_API_VERSION = '([0-9.]+)';", ts).group(1)
+    assert model_api_version() == game
+    assert artifact().manifest["modelApi"] == game
+    assert "- **Model API:** " + game in artifact().card
+
+
+@pytest.mark.parametrize(
+    ("game", "artifact_api", "ok"),
+    [("1.0.0", "1.0.0", True), ("1.4.2", "1.0.0", True), ("1.4.2", "1.5.0", False), ("2.0.0", "1.9.9", False), ("10.0.0", "9.0.0", False)],
+)
+def test_model_api_rule_matches_the_registry(game, artifact_api, ok):
+    assert is_model_api_compatible(game, artifact_api) is ok
+
+
+def test_incompatible_model_api_is_refused(tmp_path, monkeypatch):
+    major, minor, patch = (int(p) for p in model_api_version().split("."))
+    with pytest.raises(ExportError, match="not compatible"):
+        artifact(model_api=f"{major}.{minor + 1}.{patch}")
+    with pytest.raises(ExportError, match="not compatible"):
+        artifact(model_api=f"{major + 1}.0.0")
+    # An artifact built for this game fails verification once the game moves to a new major.
+    folder = artifact().write(tmp_path / "a")
+    monkeypatch.setattr(artifact_mod, "model_api_version", lambda: f"{major + 1}.0.0")
+    with pytest.raises(ExportError, match="not compatible"):
+        verify_artifact_dir(folder)
 
 
 @pytest.mark.parametrize(

@@ -146,6 +146,27 @@ export interface GenomeApplication {
 // Model artifacts (Req 2)
 // ---------------------------------------------------------------------------
 
+/**
+ * Version of the contract between exported models and the game: evaluator
+ * behaviour, payload meaning, and how the game uses model inputs and outputs.
+ * Independent of package.json and of RUN release numbers, so deploys and
+ * content updates never touch it. Each manifest records the `modelApi` it was
+ * exported for, and the registry loads it only when it is compatible
+ * (`isModelApiCompatible`).
+ *
+ * Bump it by hand, in the same commit as the change:
+ * - major: the game changes what existing models mean (an evaluator computes
+ *   differently, an output is used differently). Every older model is
+ *   rejected and must be re-exported.
+ * - minor: the game adds something new models may rely on (a payload option,
+ *   a model kind). Older models still load; new ones need this game.
+ * - patch: fixes that don't change results.
+ *
+ * Feature schema changes don't need a bump: the registry already requires the
+ * exact feature descriptor (name, version, field order).
+ */
+export const MODEL_API_VERSION = '1.0.0';
+
 export type ModelKind = 'gmm' | 'kmeans' | 'trees' | 'mlp' | 'linear-ts' | 'calibration';
 export const MODEL_KINDS: readonly ModelKind[] = ['gmm', 'kmeans', 'trees', 'mlp', 'linear-ts', 'calibration'];
 
@@ -164,8 +185,8 @@ export interface ArtifactManifest {
   readonly kind: ModelKind;
   readonly featureSchema: FeatureSchemaRef;
   readonly outputs: readonly string[];
-  /** Oldest game version (semver) the artifact supports. */
-  readonly minGameVersion: string;
+  /** Model API version (semver) the artifact was exported for; see MODEL_API_VERSION. */
+  readonly modelApi: string;
   /** SHA-256 (hex) of the canonical payload file. */
   readonly sha256: string;
   /** Static evaluation cost estimate, checked against the budget for its kind. */

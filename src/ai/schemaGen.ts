@@ -21,6 +21,11 @@ export interface StringSchema {
   readonly pattern?: string;
   readonly minLength?: number;
   readonly maxLength?: number;
+  /**
+   * JSON Schema `default` annotation: the value a writer should use. Not a
+   * validation rule; e.g. the current model API version for the Python exporter.
+   */
+  readonly default?: string;
 }
 
 export interface NumberSchema {
@@ -150,6 +155,7 @@ function toJson(node: Schema): { [k: string]: Json } {
       if (node.pattern !== undefined) out.pattern = node.pattern;
       if (node.minLength !== undefined) out.minLength = node.minLength;
       if (node.maxLength !== undefined) out.maxLength = node.maxLength;
+      if (node.default !== undefined) out.default = node.default;
       return withDescription(out, node.description);
     }
     case 'number':

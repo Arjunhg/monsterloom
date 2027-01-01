@@ -13,7 +13,7 @@
   },
   "kind": "mlp",
   "metrics": {},
-  "minGameVersion": "1.0.0",
+  "modelApi": "1.0.0",
   "modelId": "fx-mlp",
   "outputs": [
     "chase",

@@ -15,7 +15,7 @@
   "metrics": {
     "train_mse": 0.02667246013879776
   },
-  "minGameVersion": "1.0.0",
+  "modelApi": "1.0.0",
   "modelId": "ex-mlp",
   "outputs": [
     "a0",

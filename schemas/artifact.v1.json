@@ -71,10 +71,11 @@
           },
           "minItems": 1
         },
-        "minGameVersion": {
-          "description": "Oldest game version (semver) this artifact supports",
+        "modelApi": {
+          "description": "Model API version (semver) the artifact was exported for. The game loads it when the major version equals its MODEL_API_VERSION and it is not newer. The default is the current game value, which exporters should write.",
           "type": "string",
-          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "default": "1.0.0"
         },
         "sha256": {
           "description": "SHA-256 (lowercase hex) of the payload file bytes",
@@ -120,7 +121,7 @@
         "kind",
         "featureSchema",
         "outputs",
-        "minGameVersion",
+        "modelApi",
         "sha256",
         "costOps",
         "trainedOn",

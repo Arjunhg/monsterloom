@@ -8,7 +8,7 @@
  *
  * Checks per model, in order (Req 2.2):
  *   1. manifest is JSON and matches `artifact.v1.json#/$defs/manifest`
- *   2. game version ≥ minGameVersion
+ *   2. manifest modelApi is compatible with the game's MODEL_API_VERSION
  *   3. feature schema (name, version, exact field order) equals the game's
  *   4. payload SHA-256 equals the manifest
  *   5. manifest costOps ≤ budget for its kind
@@ -23,7 +23,7 @@
  * deterministic. The headless runner passes no clock, so it never disables models.
  */
 import { MLEE, type MleeTuning } from '../../data/mlee';
-import type { ArtifactManifest, FeatureSchemaRef, ModelKind } from '../contracts';
+import { MODEL_API_VERSION, type ArtifactManifest, type FeatureSchemaRef, type ModelKind } from '../contracts';
 import { validate } from '../schemaGen';
 import { ARTIFACT_SCHEMA } from './artifactSchema';
 import { sha256Bytes, utf8Bytes } from './sha256';
@@ -45,8 +45,8 @@ export const WATCHDOG_MIN_CALLS = 20;
 
 export interface ModelRegistryOptions {
   source: ArtifactSource;
-  /** Running game version (semver), compared with each manifest's minGameVersion. */
-  gameVersion: string;
+  /** Model API the game implements. Default MODEL_API_VERSION; tests override it. */
+  modelApi?: string;
   /** Feature descriptors the game computes. A model must use one of them exactly. */
   features?: readonly FeatureSchemaRef[];
   /** Evaluator factory per model kind (task 2.3). A kind without one can't load. */
@@ -67,6 +67,15 @@ export function compareVersions(a: string, b: string): number {
     if (d !== 0) return d;
   }
   return 0;
+}
+
+/**
+ * True when an artifact exported for model API `artifact` runs on a game
+ * implementing `game`: same major version, and the artifact's is not newer.
+ */
+export function isModelApiCompatible(game: string, artifact: string): boolean {
+  const major = (v: string) => Number.parseInt(v.split('.')[0], 10) || 0;
+  return major(game) === major(artifact) && compareVersions(game, artifact) >= 0;
 }
 
 class Rejected extends Error {
@@ -114,7 +123,7 @@ export class ModelRegistry {
   constructor(options: ModelRegistryOptions) {
     this.opts = {
       source: options.source,
-      gameVersion: options.gameVersion,
+      modelApi: options.modelApi ?? MODEL_API_VERSION,
       features: options.features ?? [],
       factories: options.factories ?? {},
       budgets: options.budgets ?? MLEE.budgets,
@@ -278,9 +287,9 @@ export class ModelRegistry {
     if (manifest.modelId !== modelId) {
       throw new Rejected('id-mismatch', `index lists '${modelId}' but the manifest says '${manifest.modelId}'`);
     }
-    // 2. Game version.
-    if (compareVersions(o.gameVersion, manifest.minGameVersion) < 0) {
-      throw new Rejected('game-version', `needs game ${manifest.minGameVersion}, running ${o.gameVersion}`);
+    // 2. Model API.
+    if (!isModelApiCompatible(o.modelApi, manifest.modelApi)) {
+      throw new Rejected('model-api', `exported for model API ${manifest.modelApi}, the game implements ${o.modelApi}`);
     }
     // 3. Feature schema must equal what the game computes, field order included.
     const fs = manifest.featureSchema;

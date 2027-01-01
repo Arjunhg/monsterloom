@@ -13,7 +13,7 @@
   "metrics": {
     "bic": 6788.798040647361
   },
-  "minGameVersion": "1.0.0",
+  "modelApi": "1.0.0",
   "modelId": "ex-gmm-spherical",
   "outputs": [
     "c0",

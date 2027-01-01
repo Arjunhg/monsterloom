@@ -88,7 +88,6 @@ def export(model_id: str, payload: dict, flds: list[str], outputs: list[str], in
         card=CARD,
         dataset="hand-built-fixture",
         commit="fixture",
-        min_game_version="1.0.0",
     )
     if artifact.manifest["costOps"] != hand_cost:
         raise SystemExit(f"{model_id}: exporter cost {artifact.manifest['costOps']} != hand formula {hand_cost}")

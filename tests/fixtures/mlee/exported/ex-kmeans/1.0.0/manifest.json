@@ -14,7 +14,7 @@
   "metrics": {
     "inertia": 72.20580699627119
   },
-  "minGameVersion": "1.0.0",
+  "modelApi": "1.0.0",
   "modelId": "ex-kmeans",
   "outputs": [
     "k0",

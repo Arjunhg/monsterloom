@@ -32,7 +32,7 @@ export function buildArtifact(
     kind: 'calibration',
     featureSchema: FEATURES,
     outputs: ['p'],
-    minGameVersion: '1.0.0',
+    modelApi: '1.0.0',
     sha256: sha256Hex(payloadText),
     costOps: 10,
     trainedOn: { dataset: 'ds-test', commit: 'abc1234' },

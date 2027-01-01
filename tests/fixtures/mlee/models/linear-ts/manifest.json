@@ -12,7 +12,7 @@
   },
   "kind": "linear-ts",
   "metrics": {},
-  "minGameVersion": "1.0.0",
+  "modelApi": "1.0.0",
   "modelId": "fx-linear-ts",
   "outputs": [
     "breather",

@@ -57,7 +57,7 @@ function manifestFor(kind: ModelKind, inputs: number, outputs: string[]): Artifa
     kind,
     featureSchema: { name: 'inline', version: 1, fields: Array.from({ length: inputs }, (_, i) => `f${i}`) },
     outputs,
-    minGameVersion: '1.0.0',
+    modelApi: '1.0.0',
     sha256: '0'.repeat(64),
     costOps: 0,
     trainedOn: { dataset: 'inline', commit: 'inline' },
@@ -105,7 +105,7 @@ describe('registry loads every fixture end to end', () => {
   const features = MODEL_KINDS.map((k) => fixture(k).manifest.featureSchema);
 
   it('all six load and evaluate like the reference', async () => {
-    const reg = new ModelRegistry({ source: new FsArtifactSource(ROOT), gameVersion: '1.0.19', features, factories: DEFAULT_FACTORIES });
+    const reg = new ModelRegistry({ source: new FsArtifactSource(ROOT), features, factories: DEFAULT_FACTORIES });
     const report = await reg.load('fixtures');
     expect(report.setProblem).toBeNull();
     const byId = (a: string[], b: string[]) => a[0].localeCompare(b[0]);
@@ -121,7 +121,6 @@ describe('registry loads every fixture end to end', () => {
     let t = 0;
     const reg = new ModelRegistry({
       source: new FsArtifactSource(ROOT),
-      gameVersion: '1.0.19',
       features,
       factories: DEFAULT_FACTORIES,
       clock: () => (t += 0.001),

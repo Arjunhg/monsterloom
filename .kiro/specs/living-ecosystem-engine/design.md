@@ -249,7 +249,7 @@ export interface ArtifactManifest {
   kind: ModelKind;
   featureSchema: { name: string; version: number; fields: string[] };  // exact input order
   outputs: string[];
-  minGameVersion: string;
+  modelApi: string;        // MODEL_API_VERSION it was exported for (same major, not newer)
   sha256: string;                 // of the canonical payload file
   costOps: number;                // static estimate, checked against budget
   trainedOn: { dataset: string; commit: string };
@@ -257,14 +257,14 @@ export interface ArtifactManifest {
 }
 
 export class ModelRegistry {
-  constructor(source: ArtifactSource, gameVersion: string, budgets: CostBudgets);
+  constructor(source: ArtifactSource, budgets: CostBudgets, modelApi = MODEL_API_VERSION);
   load(modelSet: string): Promise<LoadReport>;          // async, before a run (Req 2.1)
   get<T extends Evaluator>(modelId: string): T | null;  // null → caller uses fallback (Req 2.3)
   readonly report: LoadReport;                          // per model: ok | missing | bad-checksum | …
 }
 ```
 
-- **Validation order:** manifest schema → `minGameVersion` → feature schema name, version and field list against the TS feature descriptor → SHA-256 of the payload → `costOps ≤ budget` → evaluator constructs without throwing. Any failure logs one line through `PlatformService.log` and leaves that model unset (Req 2.2–2.3).
+- **Validation order:** manifest schema → `modelApi` compatible with `MODEL_API_VERSION` → feature schema name, version and field list against the TS feature descriptor → SHA-256 of the payload → `costOps ≤ budget` → evaluator constructs without throwing. Any failure logs one line through `PlatformService.log` and leaves that model unset (Req 2.2–2.3).
 - **SHA-256** is a small pure-TS implementation (no Web Crypto, which is async and browser-only), tested against Python `hashlib` vectors.
 - **Evaluators** are pure functions over `Float32Array` inputs with preallocated scratch buffers. They never allocate per call and never await (Req 2.4).
 - **Time budget (Req 2.4, 19.7).** `costOps` is computed by the exporter (tree node visits, MLP multiply-adds, GMM terms) and re-estimated by the registry from the payload. A model whose cost exceeds `MLEE.budgets[kind]` is rejected at load. In the browser only, a watchdog measures the average evaluation time per run; if it exceeds the budget the model is marked slow and skipped from the *next* run, never mid-run, so a run stays deterministic.
@@ -749,7 +749,7 @@ For any sequence of runs, after `restart()` the run-scoped AI state equals a fre
 **Validates: Requirement 1.5**
 
 ### Property 5: Invalid artifacts never load
-For any valid artifact with any single change (a payload byte, the checksum, a feature field name or order, the schema version, a higher `minGameVersion`, `costOps` above budget), the registry returns null for that model, records the reason, and doesn't throw.
+For any valid artifact with any single change (a payload byte, the checksum, a feature field name or order, the schema version, an incompatible `modelApi`, `costOps` above budget), the registry returns null for that model, records the reason, and doesn't throw.
 **Validates: Requirements 2.2, 2.3, 2.5**
 
 ### Property 6: Evaluator parity

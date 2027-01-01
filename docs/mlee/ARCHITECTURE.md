@@ -109,17 +109,26 @@ Every data format shared with Python is described once in TypeScript with the bu
 
 An artifact is two files:
 
-- `<model>.manifest.json`: model id and semver version, kind, the exact input field order (`featureSchema`), output names, minimum game version, SHA-256 of the payload file, cost estimate, dataset and commit it was trained on, metrics.
+- `<model>.manifest.json`: model id and semver version, kind, the exact input field order (`featureSchema`), output names, model API version, SHA-256 of the payload file, cost estimate, dataset and commit it was trained on, metrics.
 - `<model>.json`: the numbers, in the payload format for its kind.
 
 `public/models/index.json` lists which artifacts make up each model set. A `RunConfig` names one set, or none.
+
+**Model API version.** `MODEL_API_VERSION` in `src/ai/contracts.ts` versions the contract between exported models and the game: how evaluators compute and how the game uses model inputs and outputs. It is independent of `package.json` and of RUN release numbers, which `rundot deploy` assigns after the build, so deploys and content updates never change it. Each manifest records the `modelApi` it was exported for. A model loads when the major versions match and its version is not newer than the game's.
+
+Bump it by hand, in the same commit as the change:
+- major: the meaning of existing models changes, so all of them must be re-exported;
+- minor: something new that models may rely on;
+- patch: no change in results.
+
+The Python exporter reads the current value from the `default` of `manifest.modelApi` in `schemas/artifact.v1.json`.
 
 ### Model registry
 
 `src/ai/registry/ModelRegistry.ts` loads a set and checks each model in this order:
 
 1. Manifest schema.
-2. `minGameVersion`.
+2. Model API: the manifest's `modelApi` must have the same major version as the game's `MODEL_API_VERSION` and must not be newer.
 3. Feature schema: name, version and exact field order must equal what the game computes.
 4. SHA-256 of the payload bytes (pure synchronous TS in `sha256.ts`).
 5. Manifest cost ≤ the budget for its kind (`MLEE.budgets`).
@@ -161,7 +170,6 @@ Two TS tests hold the two sides together:
 ## Open items
 
 - **Registry not wired into the game yet.** `Session.mlee` is a `MleeRuntime` without a registry, so the debug panel shows `none loaded (rule fallbacks)`. Wiring needs a `ModelRegistry` with `BrowserArtifactSource`, `PlatformService.log` and `performance.now` as the clock. `Session.ts` is shared with the winter work, so this waits for the first shipped model (P5).
-- **Game version for `minGameVersion`.** `package.json` says `1.0.0`, while RUN releases are at `1.0.19`. Decide which one the registry compares against when wiring it.
 
 ## Tests
 

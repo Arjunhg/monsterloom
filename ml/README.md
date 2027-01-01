@@ -124,7 +124,7 @@ The game can't run Python, so a trained model is exported as JSON files that its
 | File | Content |
 |---|---|
 | `payload.json` | The numbers, as canonical JSON (RFC 8785: sorted keys, no whitespace, JavaScript number format). The manifest's SHA-256 covers exactly these bytes. |
-| `manifest.json` | Model id, version, kind, input field order, outputs, minimum game version, payload SHA-256, cost estimate, dataset, commit, metrics |
+| `manifest.json` | Model id, version, kind, input field order, outputs, model API version, payload SHA-256, cost estimate, dataset, commit, metrics |
 | `golden.json` | float32 inputs and the outputs the game must produce for them (NaN stored as `null`) |
 | `MODEL_CARD.md` | Purpose, intended use, data, metrics (also by subgroup), limits, training run |
 
@@ -175,6 +175,8 @@ Payload builders in `mlee.export.payloads`:
 - that the cost estimate is within its budget in `src/data/mlee.ts`;
 - the 512 KB file limit;
 - with `library_outputs`, that the payload reproduces the library's predictions.
+
+The manifest's `modelApi` is the game's `MODEL_API_VERSION` (from `src/ai/contracts.ts`, published as the `default` of `manifest.modelApi` in `schemas/artifact.v1.json`). The game loads a model only with the same major version and a version not newer than its own, so a major bump means re-exporting every model.
 
 `mlee promote` verifies the artifact again and refuses to overwrite a published version with different bytes, so bump the version instead. It keeps the whole `public/models/` folder within 300 KB and copies the card to `ml/model_cards/<modelId>.md`. Old versions no set uses are listed, never deleted automatically.
 
