@@ -1,4 +1,5 @@
 /** Mutation recipes (Req 20). */
+import type { DamageFamily } from './damageFamilies';
 
 export interface MutationRecipe {
   id: string;
@@ -8,6 +9,8 @@ export interface MutationRecipe {
   /** Parts whose sprites are hidden (abilities stay active) when the mutation is applied. */
   consumes: string[];
   abilityId: string;
+  /** Damage family of the mutation's own hits (Req 3.2). The consumed parts keep theirs. */
+  family: DamageFamily;
   spriteKey: string;
 }
 
@@ -22,6 +25,7 @@ export const MUTATIONS: MutationRecipe[] = [
     ],
     consumes: ['extra_eye', 'tentacle'],
     abilityId: 'beholder_gaze',
+    family: 'shock',
     spriteKey: 'mutation_beholder',
   },
   // ---- v2 ----------------------------------------------------------------
@@ -35,6 +39,7 @@ export const MUTATIONS: MutationRecipe[] = [
     ],
     consumes: ['fangs', 'bat_wings'],
     abilityId: 'werewolf_frenzy',
+    family: 'physical',
     spriteKey: 'mutation_werewolf',
   },
   {
@@ -47,6 +52,7 @@ export const MUTATIONS: MutationRecipe[] = [
     ],
     consumes: ['ribcage'],
     abilityId: 'bone_storm',
+    family: 'physical',
     spriteKey: 'mutation_bonestorm',
   },
   {
@@ -59,6 +65,7 @@ export const MUTATIONS: MutationRecipe[] = [
     ],
     consumes: ['swamp_gut'],
     abilityId: 'bog_kraken',
+    family: 'venom',
     spriteKey: 'mutation_bogkraken',
   },
 ];

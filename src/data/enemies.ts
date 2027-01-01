@@ -1,4 +1,5 @@
 /** Enemy type definitions (Req 6.3). */
+import type { DamageFamily } from './damageFamilies';
 
 /** 'ringInward' and 'stampede' are runtime-only swarm overrides (Req 23), not used by enemy types. */
 export type BehaviourId = 'chaser' | 'bat' | 'ghost' | 'slime' | 'witch' | 'boss' | 'ringInward' | 'stampede';
@@ -20,6 +21,11 @@ export interface EnemyType {
    * regular horde, so expensive v2 monsters don't thin out shamblers/imps/knights.
    */
   special?: boolean;
+  /**
+   * Base resistance per damage family, each in [0, MAX_RESIST] (Req 3.5).
+   * Absent = no resistance; no shipped enemy has one, evolution (P6) adds them per species.
+   */
+  resist?: Partial<Record<DamageFamily, number>>;
   /** Ignores the separation force (ghosts, Req 22.4). Sets ENEMY_FLAG.NO_SEP on spawn. */
   noSeparation?: boolean;
   /** The single dawn boss (Req 24). Never in the stage pool; sets ENEMY_FLAG.BOSS on spawn. */
