@@ -77,6 +77,14 @@ export class EnemyStore {
   readonly variant: Uint8Array;
   /** Sim time (s) the enemy spawned, for lifetime in the pressure record. */
   readonly spawnedAt: Float32Array;
+  /**
+   * Burn (flame damage over time, MLEE P1): seconds left, damage per second,
+   * seconds to the next tick, and the ability-table source. One burn per enemy.
+   */
+  readonly burnTimer: Float32Array;
+  readonly burnDps: Float32Array;
+  readonly burnTick: Float32Array;
+  readonly burnSource: Uint8Array;
 
   constructor(readonly capacity: number) {
     this.pool = new IdPool(capacity);
@@ -112,6 +120,10 @@ export class EnemyStore {
     this.resist = new Float32Array(capacity * FAMILY_COUNT);
     this.variant = u8();
     this.spawnedAt = f32();
+    this.burnTimer = f32();
+    this.burnDps = f32();
+    this.burnTick = f32();
+    this.burnSource = u8();
   }
 
   get count(): number {
@@ -139,6 +151,8 @@ export class EnemyStore {
     this.resist.fill(0, id * FAMILY_COUNT, (id + 1) * FAMILY_COUNT);
     this.variant[id] = 0;
     this.spawnedAt[id] = 0;
+    this.burnTimer[id] = this.burnDps[id] = this.burnTick[id] = 0;
+    this.burnSource[id] = 0;
     return id;
   }
 
@@ -166,6 +180,10 @@ export class ProjectileStore {
   readonly ability: Uint8Array;
   /** Enemy side: the shooter's genome variant. */
   readonly variant: Uint8Array;
+  /** Player side: a burn applied on hit (MLEE P1, Hellmaw): damage per second, seconds, source. 0 = none. */
+  readonly burnDps: Float32Array;
+  readonly burnSec: Float32Array;
+  readonly burnSource: Uint8Array;
   readonly x: Float32Array;
   readonly y: Float32Array;
   readonly prevX: Float32Array;
@@ -183,6 +201,9 @@ export class ProjectileStore {
     this.side = new Uint8Array(capacity);
     this.ability = new Uint8Array(capacity);
     this.variant = new Uint8Array(capacity);
+    this.burnDps = f32();
+    this.burnSec = f32();
+    this.burnSource = new Uint8Array(capacity);
     this.x = f32();
     this.y = f32();
     this.prevX = f32();
@@ -205,6 +226,8 @@ export class ProjectileStore {
     this.side[id] = 0;
     this.ability[id] = 0;
     this.variant[id] = 0;
+    this.burnDps[id] = this.burnSec[id] = 0;
+    this.burnSource[id] = 0;
     this.x[id] = this.y[id] = this.prevX[id] = this.prevY[id] = 0;
     this.vx[id] = this.vy[id] = 0;
     this.radius[id] = this.damage[id] = this.lifetime[id] = 0;

@@ -148,7 +148,13 @@ These parts of the ML lab only need the artifact schemas and the registry from P
     - `src/ai/evolution/pressure.ts`: `PressureAccumulator` (typed arrays per type and variant: spawns, deaths, lifetime, damage taken per family, damage to player), updated from DamageSystem, damagePlayer and kills.
     - _Requirements: 3.4, 3.5, 3.8, 12.1_
 
-  - [ ] 6.3 Add the flame content
+  - [x] 6.3 Add the flame content
+    - Done as:
+      - **Ember Lung** (`src/sim/abilities/emberLung.ts`, aoe): a cone along Auto_Aim; `range`, `spread`, `cooldown` and burn `duration` per level; burn dps = damage × 0.5.
+      - **Burn** (`src/sim/systems/BurnSystem.ts`): one per enemy, longer time and stronger dps kept, 0.5 s ticks as ordinary flame hits. New `EnemyStore` and `ProjectileStore` burn fields.
+      - **Hellmaw** (`src/sim/abilities/hellmaw.ts`): consumes Fangs' sprite; marks fang darts fired while owned with a burn that has Hellmaw's source; the dart hit stays Fangs' physical.
+      - **Art:** placeholder art until 6.5.
+      - **Parity:** the `p0` goldens replay with the P1 content removed from the config (`goldenConfig('p0')` in `tests/mlee/helpers/scripted.ts`) until 6.6 records `p1`.
     - Body part **Ember Lung**: fire cone on a cooldown, applies burn (damage over time; refreshes, doesn't stack past 1). Five levels, each changing a non-damage field.
     - Mutation **Hellmaw** (Ember Lung 3 + Fangs 2): the fang fan ignites targets.
     - Ability modules in `src/sim/abilities/`, registered in the ability registry.

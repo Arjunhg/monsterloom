@@ -13,6 +13,7 @@ import { applyOffer, drawOffers, type UpgradeOffer } from '../../../src/sim/upgr
 import { resolveLevelUp, resolveToken } from '../../../src/sim/systems/EnergySystem';
 import { EventType } from '../../../src/sim/EventBus';
 import type { RunConfig } from '../../../src/ai/contracts';
+import { GAME_CONFIG, type GameConfig } from '../../../src/data';
 import type { SimAiHooks } from '../../../src/ai/hooks';
 
 /** Bump only when the golden file layout changes (not when gameplay changes). */
@@ -187,16 +188,49 @@ export interface GoldenRun {
   };
 }
 
-/** Optional MLEE setup for a scripted run (parity under observe/adaptive, later phases). */
+/**
+ * Content MLEE P1 adds (damage families). The `p0` goldens were recorded
+ * before it existed, so they replay with it removed from the config: that
+ * still proves the old content plays exactly as before. Task 6.6 records `p1`
+ * with the full config.
+ */
+export const P1_CONTENT = {
+  bodyParts: ['ember_lung', 'rime_gland'],
+  mutations: ['hellmaw', 'glacier_ribs'],
+} as const;
+
+const configs = new Map<string, GameConfig>();
+
+/** The config a golden set was recorded with (one object per set, so caches keyed by config stay valid). */
+export function goldenConfig(set: string = ACTIVE_GOLDEN_SET): GameConfig {
+  let cfg = configs.get(set);
+  if (!cfg) {
+    cfg =
+      set === 'p0'
+        ? {
+            ...GAME_CONFIG,
+            bodyParts: GAME_CONFIG.bodyParts.filter((p) => !(P1_CONTENT.bodyParts as readonly string[]).includes(p.id)),
+            mutations: GAME_CONFIG.mutations.filter((m) => !(P1_CONTENT.mutations as readonly string[]).includes(m.id)),
+          }
+        : GAME_CONFIG;
+    configs.set(set, cfg);
+  }
+  return cfg;
+}
+
+/** Optional setup for a scripted run (parity under observe/adaptive, later phases). */
 export interface ScriptedOptions {
   runConfig?: RunConfig;
   aiHooks?: SimAiHooks;
+  /** Game config; default: the one the active golden set was recorded with. */
+  config?: GameConfig;
 }
 
 /** Plays one scripted run on a fresh Sim and returns its golden record. */
 export function runScripted(spec: GoldenSpec, scriptSeed = spec.seed, opts: ScriptedOptions = {}): GoldenRun {
   const { seed, seconds, god } = spec;
-  const sim = new Sim({ seed, assertFinite: true, runConfig: opts.runConfig, aiHooks: opts.aiHooks });
+  const config = opts.config ?? goldenConfig();
+  const sim = new Sim({ seed, assertFinite: true, runConfig: opts.runConfig, aiHooks: opts.aiHooks, config });
   const state = sim.state;
   const script = createInputScript(scriptSeed);
   const totalTicks = Math.round(seconds / SIM_STEP);

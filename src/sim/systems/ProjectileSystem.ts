@@ -15,6 +15,7 @@
  */
 import { damagePlayer } from '../entities';
 import { PROJECTILE_SIDE } from '../RunState';
+import { applyBurn } from './BurnSystem';
 import type { SimContext, System } from '../SimContext';
 
 export const HIT_MEMORY = 8;
@@ -151,6 +152,8 @@ export const projectileSystem: System = (ctx, dt) => {
       if (dx * dx + dy * dy > r * r) continue;
       const src = pr.ability[id];
       ctx.damage.push(eid, pr.damage[id], src, ctx.abilities.familyOf(src));
+      // A burn carried by the projectile (Hellmaw) is the burn's own source, not the dart's.
+      if (pr.burnDps[id] > 0) applyBurn(state, eid, pr.burnDps[id], pr.burnSec[id], pr.burnSource[id]);
       recordHit(m, id, eid);
       pr.pierce[id]--;
       if (pr.pierce[id] < 0) {
