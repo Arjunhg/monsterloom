@@ -85,6 +85,16 @@ const PART_GRIDS: Record<string, { grid: Grid; pal: Pal }> = {
     grid: ['..SSSS..', '.SSLSSS.', 'SSSSSBSS', 'SBSSSSSS', 'SSSSBSSS', 'SSBSSSSS', '.SSSSSS.', '..SSSS..'],
     pal: { S: 0x6f8f2a, L: 0xc9e86a, B: 0xa8d84a },
   },
+  // MLEE P1: a burning ember (flame family colours).
+  ember_lung: {
+    grid: ['..Y..Y..', '.YOY.OY.', '.OOOOOO.', 'ROOYYOOR', 'ROYWWYOR', 'RROYYORR', '.RROORR.', '..RRRR..'],
+    pal: { Y: 0xffe14d, O: 0xff8a3d, R: 0xb8321f, W: 0xfff4c2 },
+  },
+  // MLEE P1: an ice crystal (frost family colours).
+  rime_gland: {
+    grid: ['...WW...', '.W.CC.W.', '..WCCW..', 'WCCBBCCW', 'WCCBBCCW', '..WCCW..', '.W.CC.W.', '...WW...'],
+    pal: { W: 0xf4fdff, C: 0x7fe3ff, B: 0x2f7fd8 },
+  },
 };
 
 /** Fallback for part ids added to data without a hand-made grid. */
@@ -164,6 +174,42 @@ const MUTATION_GRIDS: Record<string, { grid: Grid; pal: Pal }> = {
       'GG..G.',
     ]),
     pal: { G: 0x5f9a3a, L: 0xa8d84a, D: 0x2f5a22, Y: 0xffe14a, K: 0x120a24, S: 0xd8f0a0 },
+  },
+  // MLEE P1: a burning maw, flames above, fangs around a glowing throat.
+  mutation_hellmaw: {
+    grid: mirror([
+      'Y....O',
+      'OY..OY',
+      'OOYOOO',
+      'ROOOOO',
+      'RROOOO',
+      'RRKKKK',
+      'RWKKKK',
+      'RWWKKK',
+      'RKKKKL',
+      'RKKKLL',
+      '.RWKKK',
+      '..RRRR',
+    ]),
+    pal: { Y: 0xffe14d, O: 0xff8a3d, R: 0xb8321f, K: 0x1a0a10, W: 0xfffbe8, L: 0xff5a1f },
+  },
+  // MLEE P1: a frozen ribcage with ice crystals.
+  mutation_glacier_ribs: {
+    grid: mirror([
+      '.....C',
+      '..C..B',
+      '...CBB',
+      'BBBBBB',
+      'B..CBB',
+      'BBBBBB',
+      'B...BB',
+      'BBBBBB',
+      '.B..BB',
+      '.C.BBC',
+      'C...B.',
+      '....C.',
+    ]),
+    pal: { B: 0xe8f6ff, C: 0x7fe3ff },
   },
 };
 

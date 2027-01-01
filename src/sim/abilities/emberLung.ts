@@ -10,6 +10,7 @@
  * Data slots: 0 cone visual time left, 1 cone angle (rad), 2 range, 3 spread (rad).
  */
 import type { AbilityParams } from '../../data/bodyParts';
+import { EventType } from '../EventBus';
 import type { MutVec2 } from '../math';
 import type { SimContext } from '../SimContext';
 import { applyBurn } from '../systems/BurnSystem';
@@ -100,6 +101,7 @@ function breathe(ctx: SimContext, partIndex: number, params: AbilityParams, base
     applyBurn(s, id, burnDps, burnSec, partIndex);
   }
 
+  s.events.push(EventType.abilityFired, partIndex, family);
   const data = getAbilityState(ctx).data;
   data[base + S_VIS_LEFT] = EMBER_CONE_VISUAL_SEC;
   data[base + S_ANGLE] = Math.atan2(aim.y, aim.x);

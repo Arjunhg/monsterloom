@@ -11,7 +11,8 @@
  * redraws only that card. Both are dimmed and non-interactive when unavailable.
  */
 import Phaser from 'phaser';
-import { describeLevelUp } from '../game/describe';
+import { FAMILY_COLOURS, type DamageFamily } from '../data/damageFamilies';
+import { describeLevelUp, familyLabel } from '../game/describe';
 import { FONT, GAME_WIDTH, PALETTE, RARITY_COLOR, SCENE, SFX, TEX } from '../game/keys';
 import { columnLayout, keepFitted } from '../game/layout';
 import { getSession } from '../game/Session';
@@ -77,6 +78,13 @@ function offerDescription(state: RunState, offer: UpgradeOffer): string {
       return describeLevelUp(def, offer.fromLevel ?? 0, offer.toLevel ?? (offer.fromLevel ?? 0) + 1);
     }
   }
+}
+
+/** Damage family of the part or mutation an offer grants, or null (heal). MLEE P1. */
+function offerFamily(state: RunState, offer: UpgradeOffer): DamageFamily | null {
+  if (offer.kind === 'mutation') return state.config.mutations.find((m) => m.id === offer.mutationId)?.family ?? null;
+  if (offer.kind === 'newPart' || offer.kind === 'levelUp') return state.config.bodyParts.find((p) => p.id === offer.partId)?.family ?? null;
+  return null;
 }
 
 function levelLine(offer: UpgradeOffer): string {
@@ -241,14 +249,25 @@ export default class UpgradeScene extends Phaser.Scene {
         wordWrap: { width: textW },
       }),
     );
-    card.add(
-      this.add.text(textX, top + 112, levelLine(offer), {
-        fontFamily: FONT,
-        fontSize: '28px',
-        fontStyle: 'bold',
-        color: offer.kind === 'mutation' ? cssColor(RARITY_COLOR.epic) : '#fff6a8',
-      }),
-    );
+    const level = this.add.text(textX, top + 112, levelLine(offer), {
+      fontFamily: FONT,
+      fontSize: '28px',
+      fontStyle: 'bold',
+      color: offer.kind === 'mutation' ? cssColor(RARITY_COLOR.epic) : '#fff6a8',
+    });
+    card.add(level);
+    // Damage family tag in its colour, e.g. "· FLAME" (MLEE P1, Req 3.6).
+    const family = offerFamily(state, offer);
+    if (family) {
+      card.add(
+        this.add.text(textX + level.width + 14, top + 112, `\u00b7 ${familyLabel(family)}`, {
+          fontFamily: FONT,
+          fontSize: '28px',
+          fontStyle: 'bold',
+          color: cssColor(FAMILY_COLOURS[family]),
+        }),
+      );
+    }
     card.add(
       this.add.text(textX, top + 156, offerDescription(state, offer), {
         fontFamily: FONT,

@@ -3,6 +3,7 @@
  * be unit tested.
  */
 import type { AbilityKind, AbilityParams, BodyPartDef } from '../data/bodyParts';
+import type { DamageFamily } from '../data/damageFamilies';
 
 /** Text used when two levels have no visible parameter difference. */
 export const DESCRIBE_FALLBACK = 'Stronger';
@@ -26,6 +27,14 @@ const COUNT_NOUN_BY_KIND: Record<AbilityKind, [string, string]> = {
   orbital: ['orbiter', 'orbiters'],
   aoe: ['pulse', 'pulses'],
 };
+
+/** What `duration` means per damage family (MLEE P1). */
+const DURATION_WORD: Partial<Record<DamageFamily, string>> = { flame: 'burn', frost: 'chill' };
+
+/** Card label for a damage family, e.g. "FLAME" (MLEE P1). */
+export function familyLabel(family: DamageFamily): string {
+  return family.toUpperCase();
+}
 
 /** Order in which changes are listed (most noticeable first). */
 const FIELD_ORDER: readonly (keyof AbilityParams)[] = [
@@ -75,7 +84,8 @@ function describeField(def: BodyPartDef, key: keyof AbilityParams, d: number, to
     case 'slow':
       return signed(d, `${fmt(d * 100)}% slow`);
     case 'duration':
-      return signed(d, `${fmt(d)} s duration`);
+      // Flame parts' duration is how long the burn lasts; frost parts' how long the chill lasts (MLEE P1).
+      return signed(d, `${fmt(d)} s ${DURATION_WORD[def.family] ?? 'duration'}`);
     case 'spread':
       return signed(d, `${fmt(d)}\u00b0 spread`);
     case 'speed':

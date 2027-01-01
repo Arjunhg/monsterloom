@@ -19,7 +19,21 @@ import { werewolfShockwave } from '../sim/abilities/werewolfFrenzy';
 import { ribcageBonePositions } from '../sim/abilities/ribcage';
 import { swampGutPuddle, swampGutPulse } from '../sim/abilities/swampGut';
 import { tentacleGrabs, tentacleView } from '../sim/abilities/tentacle';
+import { emberLungCone } from '../sim/abilities/emberLung';
+import { glacierShards } from '../sim/abilities/glacierRibs';
+import { rimeGlandNova } from '../sim/abilities/rimeGland';
 import type { SimContext } from '../sim/SimContext';
+
+/** Points on the fire cone's arc. */
+const CONE_ARC_POINTS = 12;
+/** Fire cone layers, outside in: reach scale, half-angle scale, colour, alpha. */
+const CONE_LAYERS: ReadonlyArray<readonly [number, number, number, number]> = [
+  [1, 1, 0xff5a1f, 0.32],
+  [0.8, 0.8, 0xff8a3d, 0.42],
+  [0.5, 0.55, 0xffe14d, 0.55],
+];
+const NOVA_SPIKES = 10;
+const SHARD_SIZE = 9;
 
 const GHOST_COUNT = 6;
 const GHOST_FADE_PER_SEC = 3;
@@ -44,6 +58,9 @@ export class AbilityVisuals {
   private readonly batIdx: number;
   private readonly tentacleIdx: number;
   private readonly tentaclePos: number[] = [];
+  private readonly emberIdx: number;
+  private readonly rimeIdx: number;
+  private readonly shardPos: number[] = [];
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -54,6 +71,8 @@ export class AbilityVisuals {
     this.swampIdx = parts.findIndex((p) => p.id === 'swamp_gut');
     this.batIdx = parts.findIndex((p) => p.id === 'bat_wings');
     this.tentacleIdx = parts.findIndex((p) => p.id === 'tentacle');
+    this.emberIdx = parts.findIndex((p) => p.id === 'ember_lung');
+    this.rimeIdx = parts.findIndex((p) => p.id === 'rime_gland');
     this.g = scene.add.graphics().setDepth(DEPTH.decal);
     this.glow = scene.add.graphics().setDepth(DEPTH.effect).setBlendMode(Phaser.BlendModes.ADD);
   }
@@ -186,7 +205,84 @@ export class AbilityVisuals {
       glow.fillCircle(x2, y2, beam.width * 0.4);
     }
 
+    this.renderFamilyEffects(rx, ry, timeMs);
     this.renderMutationEffects(rx, ry, timeMs);
+  }
+
+  /** MLEE P1: Ember Lung fire cone, Rime Gland frost nova, Glacier Ribs shards. */
+  private renderFamilyEffects(rx: number, ry: number, timeMs: number): void {
+    const g = this.g;
+    const glow = this.glow;
+    const parts = this.ctx.state.build.parts;
+
+    // Ember Lung: a flickering fire cone that shoots out, then fades.
+    if (this.emberIdx >= 0 && parts.has('ember_lung')) {
+      const cone = emberLungCone(this.ctx, this.emberIdx);
+      if (cone.active && cone.range > 0) {
+        const grow = Math.min(1, cone.t01 / 0.3);
+        const a = 1 - cone.t01 * cone.t01;
+        const reach = cone.range * (0.35 + 0.65 * grow);
+        const half = cone.spread / 2;
+        for (const [rs, hs, color, alpha] of CONE_LAYERS) {
+          const flicker = 0.9 + 0.1 * Math.sin(timeMs * 0.05 + rs * 9);
+          glow.fillStyle(color, alpha * a * flicker);
+          glow.beginPath();
+          glow.moveTo(rx, ry);
+          for (let i = 0; i <= CONE_ARC_POINTS; i++) {
+            const ang = cone.angle - half * hs + (2 * half * hs * i) / CONE_ARC_POINTS;
+            const wob = 1 + 0.06 * Math.sin(timeMs * 0.04 + i * 1.9);
+            glow.lineTo(rx + Math.cos(ang) * reach * rs * wob, ry + Math.sin(ang) * reach * rs * wob);
+          }
+          glow.closePath();
+          glow.fillPath();
+        }
+        // Embers drifting out along the cone.
+        glow.fillStyle(0xfff4c2, 0.85 * a);
+        for (let i = 0; i < 6; i++) {
+          const f = ((timeMs * 0.0025 + i * 0.17) % 1) * grow;
+          const ang = cone.angle + half * 0.8 * Math.sin(i * 2.3 + timeMs * 0.003);
+          glow.fillCircle(rx + Math.cos(ang) * reach * f, ry + Math.sin(ang) * reach * f, 2.5);
+        }
+      }
+    }
+
+    // Rime Gland: an icy ring expanding to the nova radius, with crystal spikes.
+    if (this.rimeIdx >= 0 && parts.has('rime_gland')) {
+      const nova = rimeGlandNova(this.ctx, this.rimeIdx);
+      if (nova.active && nova.radius > 0) {
+        const a = 1 - nova.t01;
+        const r = nova.radius * (0.3 + 0.7 * Math.min(1, nova.t01 / 0.6));
+        g.fillStyle(0x7fe3ff, 0.18 * a);
+        g.fillCircle(rx, ry, r);
+        glow.lineStyle(5, 0x7fe3ff, 0.7 * a);
+        glow.strokeCircle(rx, ry, r);
+        glow.lineStyle(2, 0xf4fdff, 0.9 * a);
+        glow.strokeCircle(rx, ry, r * 0.97);
+        glow.lineStyle(2, 0xf4fdff, 0.8 * a);
+        for (let i = 0; i < NOVA_SPIKES; i++) {
+          const ang = (i / NOVA_SPIKES) * Math.PI * 2 + nova.t01 * 0.6;
+          const c = Math.cos(ang);
+          const sn = Math.sin(ang);
+          glow.lineBetween(rx + c * r * 0.85, ry + sn * r * 0.85, rx + c * r * 1.08, ry + sn * r * 1.08);
+        }
+      }
+    }
+
+    // Glacier Ribs: ice shards left behind by the bones (world-fixed, fade out at the end).
+    const shards = glacierShards(this.ctx, this.shardPos);
+    for (let i = 0; i < shards; i++) {
+      const x = this.shardPos[3 * i];
+      const y = this.shardPos[3 * i + 1];
+      const age = this.shardPos[3 * i + 2];
+      const a = age > 0.7 ? (1 - age) / 0.3 : Math.min(1, age / 0.08);
+      const s = SHARD_SIZE * (0.8 + 0.2 * Math.sin(timeMs * 0.01 + i));
+      g.fillStyle(0x7fe3ff, 0.75 * a);
+      g.fillTriangle(x, y - s, x + s * 0.6, y, x - s * 0.6, y);
+      g.fillStyle(0x2f7fd8, 0.75 * a);
+      g.fillTriangle(x, y + s, x + s * 0.6, y, x - s * 0.6, y);
+      glow.lineStyle(1.5, 0xf4fdff, 0.8 * a);
+      glow.strokeTriangle(x, y - s, x + s * 0.6, y, x - s * 0.6, y);
+    }
   }
 
   /** Werewolf shockwave ring, Bone Storm flash, Bog Kraken tentacles. */

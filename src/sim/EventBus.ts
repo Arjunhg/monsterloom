@@ -45,6 +45,8 @@ export const EventType = {
   bloodMoonStarted: 18,
   /** Blood Moon surge ended (Req 31) */
   bloodMoonEnded: 19,
+  /** An area ability fired (MLEE P1, for sound): a = ability-table source, b = damage family code */
+  abilityFired: 20,
 } as const;
 
 export type EventTypeName = keyof typeof EventType;

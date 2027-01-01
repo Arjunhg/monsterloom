@@ -171,6 +171,17 @@ Frost abilities chill through the existing movement slow (`EnemyStore.slowAmt`, 
 - Rime Gland's nova damages and chills every enemy within its radius.
 - Glacier Ribs drops frost shards at the Ribcage bones. Each shard pulses damage and a chill for 2.4 s, with at most 32 shards at once.
 
+### Presentation
+
+The renderer reads sim state and never writes it:
+- **Hit flash** in the colour of the last hit's family. `EnemyStore.hitFamily` is set by `DamageSystem` for presentation only; physical stays white.
+- **Burning** enemies (`burnTimer > 0`) get an orange tint and a flickering additive flame.
+- **Chilled** enemies (slowed, and last hit by frost) get a cyan tint. Swamp Gut's venom slow keeps its own look.
+- **Resistance** of at least 0.05 shows as a rune ring in the dominant resisted family's colour. It gets thicker and brighter with strength.
+- **Ability effects** (`AbilityVisuals`): Ember Lung's fire cone, Rime Gland's frost nova, Glacier Ribs' ice shards. Hellmaw's burning darts are tinted orange.
+- **Sound:** Ember Lung and Rime Gland emit `abilityFired(source, family)`, and `JuiceSystem` plays `sfx_flame` or `sfx_frost`, rate-limited.
+- **Upgrade cards** show the family as a coloured tag (`NEW · FLAME`). Flame parts' duration reads "s burn" and frost parts' "s chill".
+
 ### Validation
 
 `validateConfig` rejects:

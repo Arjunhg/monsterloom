@@ -85,6 +85,8 @@ export class EnemyStore {
   readonly burnDps: Float32Array;
   readonly burnTick: Float32Array;
   readonly burnSource: Uint8Array;
+  /** Family code of the last hit (presentation: hit flash colour, chill tint). Gameplay never reads it. */
+  readonly hitFamily: Uint8Array;
 
   constructor(readonly capacity: number) {
     this.pool = new IdPool(capacity);
@@ -124,6 +126,7 @@ export class EnemyStore {
     this.burnDps = f32();
     this.burnTick = f32();
     this.burnSource = u8();
+    this.hitFamily = u8();
   }
 
   get count(): number {
@@ -153,6 +156,7 @@ export class EnemyStore {
     this.spawnedAt[id] = 0;
     this.burnTimer[id] = this.burnDps[id] = this.burnTick[id] = 0;
     this.burnSource[id] = 0;
+    this.hitFamily[id] = 0;
     return id;
   }
 
