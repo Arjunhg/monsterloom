@@ -15,6 +15,7 @@ import {
   GOLDEN_FORMAT,
   GOLDEN_ROOT,
   GOLDEN_SPECS,
+  goldenConfig,
   runScripted,
   toPlain,
 } from '../helpers/scripted';
@@ -38,9 +39,11 @@ it.skipIf(!RECORD)(
 
     const files: string[] = [];
     for (const spec of GOLDEN_SPECS) {
-      const run = toPlain(runScripted(spec));
+      // Each set records with its own content (goldenConfig: p0 = pre-P1 content, later sets = full config).
+      const config = goldenConfig(set);
+      const run = toPlain(runScripted(spec, spec.seed, { config }));
       // Record twice in the same process: a recording that isn't reproducible is useless.
-      expect(toPlain(runScripted(spec))).toEqual(run);
+      expect(toPlain(runScripted(spec, spec.seed, { config }))).toEqual(run);
       const name = `seed-${spec.seed}.json`;
       writeFileSync(join(dir, name), JSON.stringify(run, null, 1) + '\n', 'utf8');
       files.push(name);

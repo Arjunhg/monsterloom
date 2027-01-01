@@ -24,6 +24,7 @@ import { enemyAISystem } from './systems/EnemyAISystem';
 import { energySystem } from './systems/EnergySystem';
 import { mergeSystem } from './systems/MergeSystem';
 import { mutationAbilitySystem, resetAllMutationAbilities } from './systems/MutationAbilitySystem';
+import { burnSystem } from './systems/BurnSystem';
 import { orbSystem } from './systems/OrbSystem';
 import { createPlayerSystem } from './systems/PlayerSystem';
 import { projectileSystem, resetProjectileHits } from './systems/ProjectileSystem';
@@ -118,6 +119,7 @@ export class Sim {
       mergeSystem, // 7
       abilitySystem, // 8
       mutationAbilitySystem, // 8b
+      burnSystem, // 8c MLEE P1: burn ticks queue flame damage (no-op while nothing burns)
       projectileSystem, // 9
       damageSystem, // 10
       frenzySystem, // 10b (diffs stats.kills from DamageSystem)

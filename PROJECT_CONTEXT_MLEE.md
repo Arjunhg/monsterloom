@@ -12,7 +12,7 @@ Version names: v4 = the thrill pack (Frenzy, Blood Moon, Achievements; Req 30–
 
 ## Progress
 
-- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Task 4 (lab setup, tracking, export) and the task 5 checkpoint done: P0b complete. P1 in progress: 6.1 (families and ability table) and 6.2 (family and source through damage, resistance, pressure) done; next 6.3 (flame content: Ember Lung, Hellmaw). Task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
+- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Task 4 (lab setup, tracking, export) and the task 5 checkpoint done: P0b complete. P1 in progress: 6.1 (families and ability table), 6.2 (family and source through damage, resistance, pressure) and 6.3 (Ember Lung, burn, Hellmaw) done; next 6.4 (frost content: Rime Gland, Glacier Ribs). Task 4 (P0b: Python lab setup, tracking and export) and its checkpoint, task 5, before P1.
 
 ## Working alongside Snowmageddon (winter jam)
 
@@ -249,3 +249,24 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
   - player-damage attribution (direct, witch projectile, none);
   - a 40 s observe run with every part at level 5 and every mutation. All 11 abilities hit, every hit's family matches its source, deaths equal `stats.kills`, damage taken equals `stats.damageDealt`, and player damage equals the `playerHurt` total.
   - Full suite 516 passed + 8 skipped; parity goldens unchanged (set `p0`); type-checks, build and size check (0.65 MB) pass.
+
+### 6.3 Flame content: Ember Lung, burn, Hellmaw
+
+- **Ember Lung** (`ember_lung`, aoe, flame, not a starter, all rarities, anchor x −11 y 4):
+  - Every `cooldown` s it breathes a cone along Auto_Aim. `inCone` counts a body when its edge is within `range + radius` and the centre angle, widened by the body's angular size, is within half of `spread`.
+  - It hits for `damage` and burns for `duration` s at `damage × EMBER_BURN_DPS_PER_DAMAGE` (0.5) per second.
+  - Levels (damage / cd / range / spread° / burn s): 8/2.2/150/50/2.0 → 9/2.2/165/56/2.0 → 10/2.0/180/62/2.5 → 11/2.0/195/68/2.5 → 12/1.8/215/75/3.0; rare bonus +15 range.
+  - Cone view for rendering: `emberLungCone(ctx, partIndex)`, in data slots 0–3.
+- **Burn (`src/sim/systems/BurnSystem.ts`):**
+  - `applyBurn(state, id, dps, sec, source)`: one burn per enemy; keeps the longer time and the stronger dps with its source. A fresh burn ticks first after 0.5 s.
+  - `burnSystem` sits in Sim between `mutationAbilitySystem` and `projectileSystem` ("8c"). It queues `dps × 0.5` with the burn's source and family, and does nothing after the run ends.
+  - New stores: `EnemyStore.burnTimer`, `burnDps`, `burnTick`, `burnSource`; `ProjectileStore.burnDps`, `burnSec`, `burnSource`. All are zeroed in `alloc()`.
+- **Hellmaw** (`hellmaw`, flame; Ember Lung 3 + Fangs 2; consumes Fangs' sprite; `spriteKey: mutation_hellmaw`):
+  - Its runtime runs after AbilitySystem in the same step and marks fang darts that aren't burning yet with `HELLMAW_BURN_DPS` 6 × damage stat for `HELLMAW_BURN_SEC` 2.5, with Hellmaw's source.
+  - `ProjectileSystem` applies the burn on hit; the dart's own hit stays Fangs' physical.
+  - Fangs' code is unchanged (the same pattern as Werewolf Frenzy reading Bat Wings). `hellmawIgnitedCount` and `resetHellmaw` are registered in MutationAbilitySystem.
+- **Art:** placeholder until 6.5. The textures code falls back to the generic blob for the unknown part and mutation keys, and the cone and burn have no visuals yet. `describe.ts` text is generic (e.g. "+0.5 s duration").
+- **Parity until 6.6:** `tests/mlee/helpers/scripted.ts` has `P1_CONTENT` (ember_lung, rime_gland, hellmaw, glacier_ribs) and `goldenConfig(set)`. `p0` = GAME_CONFIG without P1 content; other sets = the full config. `runScripted` defaults to `goldenConfig()`, and the recorder passes `goldenConfig(set)`. All `p0` goldens (disabled, observe, adaptive) still match, which also proves the burn system and the new fields don't change old content.
+- **Browser check** (headless Edge, dev build, observe, Ember Lung 5 + Fangs 2 + Hellmaw granted over CDP, 61 s): no console errors; damage by family physical 370, venom 420, flame 183; burning enemies seen.
+- **Balance note:** the cone is short range (150–215). With an idle player few enemies are in range, and early enemies die before burns finish. Revisit at the P1 play-check if it feels weak.
+- **Tests:** `tests/mlee/unit/flameContent.test.ts` (13): data and five distinct levels; `inCone` geometry; the breath (only the cone, flame, Ember Lung source, burn values, damage stat, cooldown); burn refresh rules, ticks, end and slot reuse; Hellmaw eligibility, dart marking (once), a hit burning with Hellmaw's source while the dart stays physical, no burn without Hellmaw. `damageFamilies.test.ts` gained the two new families. Full suite 529 passed + 8 skipped; type-checks, build and size check (0.66 MB) pass.

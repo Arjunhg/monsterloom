@@ -53,10 +53,12 @@ describe('damage families', () => {
       bat_wings: 'physical',
       ribcage: 'physical',
       swamp_gut: 'venom',
+      ember_lung: 'flame',
       beholder_gaze: 'shock',
       werewolf_frenzy: 'physical',
       bone_storm: 'physical',
       bog_kraken: 'venom',
+      hellmaw: 'flame',
     });
   });
 });

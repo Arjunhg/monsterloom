@@ -9,6 +9,7 @@ import { beholderGaze, BEHOLDER_ABILITY_ID, resetMutationAbilities } from '../ab
 import { BOG_KRAKEN_ABILITY_ID, bogKraken, resetBogKraken } from '../abilities/bogKraken';
 import { BONE_STORM_ABILITY_ID, boneStorm, resetBoneStorm } from '../abilities/boneStorm';
 import { resetWerewolfFrenzy, WEREWOLF_ABILITY_ID, werewolfFrenzy } from '../abilities/werewolfFrenzy';
+import { HELLMAW_ABILITY_ID, hellmaw, resetHellmaw } from '../abilities/hellmaw';
 import type { SimContext, System } from '../SimContext';
 
 export interface MutationAbilityRuntime {
@@ -30,6 +31,7 @@ registerMutationAbility(BEHOLDER_ABILITY_ID, beholderGaze);
 registerMutationAbility(WEREWOLF_ABILITY_ID, werewolfFrenzy);
 registerMutationAbility(BONE_STORM_ABILITY_ID, boneStorm);
 registerMutationAbility(BOG_KRAKEN_ABILITY_ID, bogKraken);
+registerMutationAbility(HELLMAW_ABILITY_ID, hellmaw);
 
 /** Clears every built-in mutation ability's per-ctx state in place (call on restart). */
 export function resetAllMutationAbilities(ctx: SimContext): void {
@@ -37,6 +39,7 @@ export function resetAllMutationAbilities(ctx: SimContext): void {
   resetWerewolfFrenzy(ctx);
   resetBoneStorm(ctx);
   resetBogKraken(ctx);
+  resetHellmaw(ctx);
 }
 
 export const mutationAbilitySystem: System = (ctx, dt) => {

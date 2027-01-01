@@ -68,4 +68,18 @@ export const MUTATIONS: MutationRecipe[] = [
     family: 'venom',
     spriteKey: 'mutation_bogkraken',
   },
+  // ---- MLEE P1: damage families ---------------------------------------------
+  {
+    id: 'hellmaw',
+    name: 'Hellmaw',
+    description: 'Ember Lung and Fangs fuse into a burning maw: every fang dart sets its targets on fire.',
+    requires: [
+      { partId: 'ember_lung', minLevel: 3 },
+      { partId: 'fangs', minLevel: 2 },
+    ],
+    consumes: ['fangs'],
+    abilityId: 'hellmaw',
+    family: 'flame',
+    spriteKey: 'mutation_hellmaw',
+  },
 ];

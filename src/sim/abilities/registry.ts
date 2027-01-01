@@ -7,6 +7,7 @@
 import type { AbilityRuntime } from './types';
 import { batWings } from './batWings';
 import { blobSpit } from './blobSpit';
+import { emberLung } from './emberLung';
 import { extraEye } from './extraEye';
 import { fangs } from './fangs';
 import { ribcage } from './ribcage';
@@ -32,3 +33,4 @@ registerAbility('tentacle', tentacle);
 registerAbility('bat_wings', batWings);
 registerAbility('ribcage', ribcage);
 registerAbility('swamp_gut', swampGut);
+registerAbility('ember_lung', emberLung);

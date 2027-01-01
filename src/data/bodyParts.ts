@@ -237,4 +237,26 @@ export const BODY_PARTS: BodyPartDef[] = [
     ],
     rareBonus: { radius: 15 },
   },
+  // ---- MLEE P1: damage families ---------------------------------------------
+  {
+    id: 'ember_lung',
+    name: 'Ember Lung',
+    description: 'Breathes a cone of fire at the nearest enemy. Everything it touches keeps burning.',
+    icon: 'icon_ember_lung',
+    sprite: 'part_ember_lung',
+    anchors: [{ x: -11, y: 4, rotation: -0.2, depth: 1 }],
+    ability: 'aoe',
+    family: 'flame',
+    maxLevel: 5,
+    rarities: ALL_RARITIES,
+    // duration = burn seconds; burn damage per second = damage × 0.5 (EMBER_BURN_DPS_PER_DAMAGE).
+    levels: [
+      { damage: 8, cooldown: 2.2, range: 150, spread: 50, duration: 2.0 },
+      { damage: 9, cooldown: 2.2, range: 165, spread: 56, duration: 2.0 },
+      { damage: 10, cooldown: 2.0, range: 180, spread: 62, duration: 2.5 },
+      { damage: 11, cooldown: 2.0, range: 195, spread: 68, duration: 2.5 },
+      { damage: 12, cooldown: 1.8, range: 215, spread: 75, duration: 3.0 },
+    ],
+    rareBonus: { range: 15 },
+  },
 ];
