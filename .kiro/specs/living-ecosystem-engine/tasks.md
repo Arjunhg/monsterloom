@@ -196,6 +196,7 @@ These parts of the ML lab only need the artifact schemas and the registry from P
 
 - [ ] 7. Checkpoint – P1 damage families
   - Run `npm run test`, `npm run build`, `npm run check:size`. Ask the user to play-check the new parts and mutations with the dev URLs and a normal night. Ask before any private deploy. Update `PROJECT_CONTEXT_MLEE.md`.
+  - **Status (MLEE paused for the Winter Jam):** gates, lab tests and an automated god-mode night pass on `b124983`. The dev URLs were play-checked after 6.5. Only the user's normal-night play-check is open. Resume here, then 8.1. Don't start task 8 until the user lifts the pause.
   - _Requirements: 24.2, 24.3_
 
 ### P2 – Telemetry
