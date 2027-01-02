@@ -10,9 +10,84 @@ Version names: v4 = the thrill pack (Frenzy, Blood Moon, Achievements; Req 30–
 - **Spec:** `.kiro/specs/living-ecosystem-engine/`. `requirements.md` and `design.md` approved (24 requirements, phases P0–P10). `tasks.md` written: 35 top-level tasks, one checkpoint per phase, optional `*` test tasks. The P1 re-record of goldens (task 6.6) should be its own commit. Tasks were renumbered when the ML lab setup, tracking and export moved forward to task 4 (P0b): old tasks 4–33 are now 6–35, and old 12.2/12.5–12.8 are now 14.1–14.5.
 - **Background:** the user's AI conversations are in `upgrade_to_ml/conversation_with_gpt/` (the source of the MLEE idea) and `upgrade_to_ml/conversation_with_gemini/`.
 
+## Status: paused for the Winter Jam
+
+- **MLEE development is paused** (since 2027-01-02) after P1 damage families, so the team can finish the Snowmageddon Winter Jam submission. It resumes after the winter submission is done and the release is stable.
+- **Pause point:** master `b124983` (PR #42, the `p1` parity fixtures). Snowmageddon's Phase 4 branch `feat/snow-p04-immediate-combat` is based on `b124983` and has confirmed that the active golden set is `p1`.
+- **During the pause, MLEE makes no changes** to gameplay, balance, shared scenes (TitleScene, GameScene, UpgradeScene, ResultsScene, HudScene), the Sim, `src/data` config, `package.json` or `vite.config`. The exception is a critical issue, and only after coordinating with the user and the winter agent. If such a fix changes gameplay, it records a new golden set and the winter agent is told before it merges, because it moves their Classic opening audit.
+- **Do not start P2 telemetry (task 8) or anything after it** until the user says so.
+- Snowmageddon continues independently. It uses the damage-family terminology below and keeps its gameplay deterministic.
+
+### Implementation status at the pause
+
+| Phase | Tasks | State |
+|---|---|---|
+| P0 foundation | 1.1–1.4, 2.1–2.3, checkpoint 3 | Done |
+| P0b ML lab | 4.1–4.3, checkpoint 5 | Done |
+| P1 damage families | 6.1–6.6 | Done |
+| P1 checkpoint | 7 | Verification done (see "7 Checkpoint – P1 damage families"). Only the user's sign-off after a normal-night play-check is open. |
+| P2 onwards | 8–35 | Not started |
+
+- **Pending optional tasks** (`*` in `tasks.md`, skippable):
+  - 1.5: foundation property tests.
+  - 2.4: registry tests.
+  - 6.7: damage-family property tests (Property 7 resistance bounds, Property 8 damage attribution complete, `tests/mlee/property/damage.test.ts`). These are tests only and change no gameplay, but they are still implementation work, so they wait for the resume.
+- **Active parity fixtures:**
+  - `tests/fixtures/mlee/golden/p1/` is active (`ACTIVE_GOLDEN_SET = 'p1'`). It holds 12 runs recorded from `7b36b0f` with the full config.
+  - `golden/p0/` is legacy (`LEGACY_GOLDEN_SETS`). It replays with the P1 content stripped.
+  - `tests/mlee/unit/parity.test.ts` replays both sets, and `hooks.test.ts` uses `p1`. Details are in "6.6 Parity baseline p1".
+
+### Damage-family contracts (agreed with Snowmageddon)
+
+The full reference is `docs/mlee/ARCHITECTURE.md`, "Damage families".
+
+- **Ids and codes:** `physical` 0, `venom` 1, `flame` 2, `frost` 3, `shock` 4. The code is the index in `DAMAGE_FAMILIES` (`src/data/damageFamilies.ts`). The list is append only: never reorder or rename it. A test pins the order. Anything that leaves the game also carries the id string.
+- **Sources:**
+  - Body part `i` has source `i`, and mutation `j` has `bodyParts.length + j`. `NO_SOURCE = 255` means not an ability.
+  - The table holds at most 255 abilities.
+  - Indices are per config, so records that outlive a run store the ability id.
+- **Resistance:** `EnemyType.resist` is an optional `{ family: value }` map, each value in `[0, 0.6]` (`MAX_RESIST`). At run time it lives in `EnemyStore.resist[id * 5 + f]`, and a hit is multiplied by `1 − min(resist, 0.6)`. With no resistance the factor is exactly 1, so damage is bit-identical to the pre-P1 game. No shipped enemy resists anything.
+- **Signatures:**
+  - `DamageQueue.push(enemyId, amount, source = NO_SOURCE, family = physical)`
+  - `damagePlayer(state, amount, sourceType = -1, sourceVariant = 0)`
+  - `enemyHit(id, damage, family, source)`
+  - `EventType.abilityFired = 20` (source, family)
+- **Assets:** no existing texture key changed. `winter`-prefixed asset ids are reserved for Snowmageddon.
+- **P1 content:**
+  - Ember Lung (flame, burn)
+  - Rime Gland (frost, chill)
+  - Hellmaw (Ember Lung 3 + Fangs 2)
+  - Glacier Ribs (Rime Gland 3 + Ribcage 2)
+
+### Outstanding issues and known limitations
+
+- **Ember Lung balance:** the cone is short range (150–215), so an idle player hits few enemies, and early enemies die before burns finish. It wasn't tuned because any change alters gameplay and needs a new golden set. Revisit after the pause.
+- **No damage numbers:** the game has none, although the design assumed it did. Adding them would be a new feature, and the user hasn't decided.
+- **Upgrade cards** list at most 3 changes, so the "s burn" / "s chill" line shows only when it is among the first 3.
+- **Pressure data is recorded but not yet used.** `state.ai.pressure` fills in when AI mode isn't `disabled`, but nothing reads it until telemetry (P2) and evolution (P6). Genome variants are always 0 until P6.
+- **Session registry wiring** is deferred to P5. The model registry and evaluators exist but no run loads a model.
+- **Winter's Classic opening audit** (`SNOW_BASELINE=1`, 6 skipped tests) measures offers and kills, and P1 changed those numbers. The winter agent reruns it itself.
+- **Lab environment:**
+  - PyTorch is pinned to `>=2.14,<2.15` (cu126), the last builds with kernels for the GTX 1050 (sm_61). Moving to a newer PyTorch needs a newer GPU or CPU-only training.
+  - MLflow uses SQLite (`ml/mlruns/mlflow.db`).
+- **Legacy `p0` goldens** are dropped (with their folder) once a deliberate change alters the pre-P1 content they cover.
+- `.kiro/specs/monster-mash-survivor/.config.kiro` is untracked. It isn't MLEE's, so leave it alone.
+
+### Resuming
+
+1. **Sync:**
+   - Pull master and read `PROJECT_CONTEXT_SNOW.md`'s latest status.
+   - Check whether the winter merges touched shared files: TitleScene, Session, Sim, `src/data`, `package.json`, `.gitignore`, `vite.config`, and the ports.
+2. **Re-verify:**
+   - `npx tsc --noEmit` plus the MLEE type-check (the temp tsconfig in "7 Checkpoint").
+   - `npm run test`, which must include the parity tests: both sets pass unless winter deliberately changed Classic.
+   - `npm run build`, `npm run check:size`, and `cd ml; uv run pytest`.
+3. **Resume at task 7**, the P1 checkpoint. Only the user's sign-off is left: they play a normal night (the dev URLs were already play-checked after 6.5). Then tick 7. Ask before any private deploy.
+4. **Then task 8.1** (telemetry schema), optionally after 6.7 if the user wants the property tests first. Task 8.3 edits GameScene, UpgradeScene, ResultsScene and Settings, so flag it to the user and the winter agent before starting.
+
 ## Progress
 
-- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Task 4 (lab setup, tracking, export) and the task 5 checkpoint done: P0b complete. P1 in progress: 6.1 (families and ability table), 6.2 (family and source through damage, resistance, pressure), 6.3 (Ember Lung, burn, Hellmaw), 6.4 (Rime Gland, chill, Glacier Ribs), 6.5 (family visuals, art, sound, card tags, dev URLs; play-tested by the user) and 6.6 (parity goldens re-recorded as `p1`, own commit) done. After 6.6 merges, tell the winter agent the `p1` fixtures are on master. Next 6.7 (optional damage property tests) or the task 7 P1 checkpoint.
+- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Task 4 (lab setup, tracking, export) and the task 5 checkpoint done: P0b complete. P1 done: 6.1 (families and ability table), 6.2 (family and source through damage, resistance, pressure), 6.3 (Ember Lung, burn, Hellmaw), 6.4 (Rime Gland, chill, Glacier Ribs), 6.5 (family visuals, art, sound, card tags, dev URLs; play-tested by the user) and 6.6 (parity goldens re-recorded as `p1`, PR #42; the winter agent was notified). Task 7 checkpoint verification done; the user's normal-night sign-off is open. **Paused for the Winter Jam** (see "Status: paused for the Winter Jam").
 
 ## Working alongside Snowmageddon (winter jam)
 
@@ -341,4 +416,21 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
   - Outcomes are unchanged: the same 4 mortal runs die, both full nights reach the dawn victory and the boss. Kills change by −34 to +84 per 200 s run; full nights 1219 → 1348 (777777) and 1458 → 1067 (4294967295).
 - **Sensitivity check:** a temporary burn tick of 0.51 s failed exactly the 3 `p1` runs that pick Ember Lung (seeds 3, 31337, 4294967295) and no `p0` run; reverted.
 - **Gates:** full suite 558 passed + 8 skipped (+14 from the second parity set); both type-checks, build and size check (0.67 MB) pass. No `src/` changes.
-- **Winter:** after this merges, tell the winter agent the `p1` fixtures are on master (they asked to be notified and will rerun their Classic opening audit themselves).
+- **Winter:** merged as PR #42 (`b124983`), and the winter agent has been notified. They confirmed their Phase 4 branch is based on `b124983` and that the active set is `p1`, and they will rerun their Classic opening audit themselves.
+
+### 7 Checkpoint – P1 damage families
+
+Run on master `b124983` with no code changes.
+
+- **Gates:**
+  - `npx tsc --noEmit` and the MLEE type-check pass. The MLEE check uses a temp `tsconfig.mleecheck.json`, deleted after: `{"extends":"./tsconfig.json","compilerOptions":{"noEmit":true,"types":["node"],"lib":["es2022","dom"]},"include":["src","headless","tests/mlee"]}`.
+  - `npm run test`: 558 passed + 8 skipped, with parity `p1` and `p0` included. The skips are winter's 6 `SNOW_BASELINE` audit tests and the 2 recorders.
+  - `npm run build` and `npm run check:size` (0.67 MB) pass.
+  - `cd ml; uv run pytest`: 136 passed (about 4 min).
+- **Automated normal night:**
+  - Setup: dev build at `?god=1` in headless Edge (Vite 5191, CDP 9481), started from the title with `startRun()`, with every level-up and token menu answered by key `1`.
+  - Result: it reached the 540 s dawn victory in 569 s of wall time (real-time pacing) with 50 picks and 0 console errors or exceptions.
+  - Content: the run picked Ember Lung at about 2:00 and levelled it to 5, and it gained the Hellmaw, Bone Storm and Werewolf Frenzy mutations.
+  - This checks stability, not feel.
+- **User play-checks:** the 6.5 dev URLs were checked ("it worked fine"). A normal night played by the user is still open, and it is the only item left before task 7 is ticked.
+- **Deploy:** none. There's no private deploy during the pause; ask first when resuming.
