@@ -2,7 +2,7 @@
 
 ## Overview
 
-Phases 0–3 complete. Gate A verified. The development preview supports movement, pause and retry. Read [requirements.md](requirements.md) and [design.md](design.md) first. Preserve the current worktree, including concurrent MLEE work. Resolve actual paths at implementation time. Proposed winter modules may be grouped differently if the dependency boundaries remain intact.
+Phases 0–4 complete. Gate A verified. The development preview supports movement, starter combat, part selection, pause and retry. Read [requirements.md](requirements.md) and [design.md](design.md) first. Preserve the current worktree, including concurrent MLEE work. Resolve actual paths at implementation time. Proposed winter modules may be grouped differently if the dependency boundaries remain intact.
 
 - Each checked item requires implementation and its listed verification. At the first winter implementation task create `PROJECT_CONTEXT_SNOW.md` at the winter worktree root if absent. Read it at the start of every later session and update it after every phase and playable checkpoint. Record branch, base commit, task IDs, enabled scope, controls, test commands and outcomes, failing seeds, build and visual evidence, shared files touched, outstanding risks and next steps. Reserve `PROJECT_CONTEXT.md` for Classic, `PROJECT_CONTEXT_MLEE.md` for MLEE and `PROJECT_CONTEXT_SNOW_MLEE.md` for a future joint integration. Use Vite 5192 and debugger 9482 or higher. Coordinate shared changes and release only from reviewed merged master.
 - Use a dedicated winter Git worktree when MLEE work is concurrent. Confirm working directory, branch and status before editing. Leave the MLEE checkout and its pending changes alone. Suggested phase branches are `feat/snow-p00-baseline`, `feat/snow-p01-isolation`, etc. Use `feat(snow): …` for PR titles. Base each phase on the latest merged master, or explicitly record the parent branch for stacked PRs. The owner handles commits, pushes and PRs.
@@ -60,10 +60,10 @@ Phases 0–3 complete. Gate A verified. The development preview supports movemen
 
 ### Phase 4 — Immediate combat
 
-- [ ] 9. [P0] Starter and credit ledger. Depends on 8. R04 R05 R06 R14 · D02 D03 D05.
-  - [ ] 9.1 Implement aim, spread, pickup, HP grace, stable damage ordering and source attribution. Guard generation reuse and kill duplication. Verify one-hit opening imps, range edge, no target, simultaneous pellet hits and death precedence.
-- [ ] 10. [P0] Offer gates. Depends on 9. R04 R06 R09 · D03 D05.
-  - [ ] 10.1 Implement six/eight costs, surplus carry, forced first choices, partner reservation, choice locking and ordinary cost curve. Exercise cap, empty pool, stale input, overflow and paused warnings. Pass energy part of property 5.
+- [x] 9. [P0] Starter and credit ledger. Depends on 8. R04 R05 R06 R14 · D02 D03 D05.
+  - [x] 9.1 Implement aim, spread, pickup, HP grace, stable damage ordering and source attribution. Guard generation reuse and kill duplication. Verify one-hit opening imps, range edge, no target, simultaneous pellet hits and death precedence.
+- [x] 10. [P0] Offer gates. Depends on 9. R04 R06 R09 · D03 D05.
+  - [x] 10.1 Implement six/eight costs, surplus carry, forced first choices, partner reservation, choice locking and ordinary cost curve. Exercise cap, empty pool, stale input, overflow and paused warnings. Pass energy part of property 5.
 
 ### Phase 5 — Transformation framework
 

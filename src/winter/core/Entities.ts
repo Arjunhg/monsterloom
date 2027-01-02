@@ -8,8 +8,11 @@ export interface Body {
   x: number;
   y: number;
   expires: number | null;
+  enemy?: { hp: number; speed: number; damage: number; value: number; radius: number; contactFrom: number };
+  shot?: { vx: number; vy: number; remaining: number; damage: number };
+  orb?: { value: number; pulled: boolean };
 }
-type Entity = Body & { readonly serial: number; readonly ref: Ref };
+export type Entity = Body & { readonly serial: number; readonly ref: Ref };
 
 // A single serial sequence orders all occupied slots, independent of recycle order.
 export class Entities {

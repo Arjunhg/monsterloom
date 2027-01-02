@@ -93,6 +93,35 @@ Branch feat/snow-p03-first-minute from b8036f9 (merged master). Only winter core
 - Preview controls and appearance unchanged from Phase 2. No new rendering, audio or browser evidence this phase. Task 33 integration and Gate B remain open. Death test injects lethal HP before a cache until combat exists.
 - Verification: SNOW_BASELINE=1 with npm.cmd test passed 481 tests (2 skipped), including 10 new opening tests. Strict standalone TypeScript check on tests/winter/opening.test.ts, npm.cmd run build and npm.cmd run check:size passed (0.65 MB). Existing Vite main chunk warning above 500 kB remains. No failing seeds.
 
+## Phase 4 · tasks 9–10 · immediate combat and offer gates
+
+Branch feat/snow-p04-immediate-combat from 33bdc96 (PR #43, includes P1 fixtures from b124983). MLEE paused. Winter-only changes, no shared code, packages, fixtures or release changes.
+
+### Post-P1 Classic reference
+
+SNOW_BASELINE=1 rerun with the Phase 0 harness and seeds 1–100 per cohort. Same column conventions and cutoffs as Phase 0. These are Classic simulations, not winter playtests. No mutation, Frenzy or early damage ties in any cohort. Idle seed 88 crossed the threshold on its fatal tick (1801) without a menu.
+
+| Cohort | Kill | Hurt | Offer | Death | Deaths | Early hurt (no offer) |
+|---|---|---|---|---|---|---|
+| Script 60s | 5.5/7.4/9.1 | 10.3/12.1/17.0 (0) | 27.1/32.0/40.0 (18) | 35.6/46.4/53.4 | 85 | 99 (18) |
+| Idle 60s | 5.4/7.1/7.5 | 11.8/14.8/17.5 (0) | –/–/– (85) | 22.1/23.9/26.2 | 99 | 100 (85) |
+| Circle 60s | 6.0/7.1/9.2 | 6.5/9.6/12.6 (0) | 26.6/35.6/50.3 (20) | 51.6/56.6/– | 63 | 100 (20) |
+| Four 20s | 0.6/0.6/0.6 | –/–/– (98) | 15.5/18.6/– (38) | –/–/– | 0 | 1 (1) |
+| Five 20s | 0.6/0.6/0.6 | –/–/– (91) | 7.6/11.2/15.4 (7) | –/–/– | 0 | 8 (0) |
+| Eight 20s | 0.4/0.5/0.5 | 1.6/–/– (54) | 2.6/2.9/4.1 (2) | –/–/– | 0 | 41 (0) |
+
+First-offer medians stayed unchanged. Script deaths fell from 86 to 85 and circle deaths from 65 to 63. Retain Phase 0 above as the pre-P1 comparison. Both active p1 and legacy p0 replay sets passed without regeneration.
+
+### Implementation and evidence
+
+- Combat.ts stages the first volley at tick 0 and repeats every 27 ticks. Seed 42 stationary first hit at tick 43. Three 12-damage pellets, ±10 degrees, range 420, speed 360. Relative swept contact resolves by impact fraction then serial within starter priority. Generation checks protect projectile and target reuse. Only surviving contact can hurt the player after 90 ticks, then 30 ticks of protection. Basic pursuit waits one second for staging. Enemy radii are preview tuning (16/22/19/46). Replace pursuit and special/boss behaviours when their actors land.
+- Kill records carry target serial, tick, source generation, stable ability and family id. Winter family order mirrors P1 physical/venom/flame/frost/shock without importing Classic tables. Add explicit priorities when other sources arrive. Over-cap drops merge into the nearest existing orb. Pickup radius 170, speed 420. Treat reachable at 11s as one second of travel (420 units). End arbitration precedes cache and offer resolution.
+- Offers.ts uses only the offers stream. The first two debits reserve 6 and 8, ignoring any surplus until the next gate. Ordinary costs start at 10, increase by 2 up to 32, with 240 ticks between menus. Scheduled lane locks currently hold until entry + 30 ticks. Replace entry with actual impact clearance in Phase 6. Menus freeze active ticks. Record player selections only for generated menus. Explicit queueOffer requests remain replayable. Four sockets, L5 maximum, partner priority, full-build heal or points.
+- Local-only preview http://127.0.0.1:5192/?snow=1. Select Snowmageddon, move via drag or WASD/arrows, tap or use 1–3, P pauses, R retries, Escape exits. Temporary combat markers and part level readout. Parts install and level, their attacks, full card previews, animated anatomy and fusions are later work. No public or private release yet. Use reviewed merged master for any eventual release.
+- Chrome desktop showed the first and second menus around 11s and 23s. Selected Aurora Eye by keyboard and Blizzard Wings by pointer. Verified displayed pair and no console errors. Chrome 360×780 checked title access, drag, opening volley, energy, card fit, Maw selection and pause. No physical phone run, audio or motion comparison, or video capture. This phase adds no audio or camera effects.
+- Phase 3 opening tests isolate the scheduler with combat and generated offer checks mocked. Live combat.test.ts covers both windows, no-pickup boundary, stale choices, damage and property 5 energy (100 cases). The full 30/60/120 Hz dawn replay now selects offers explicitly and allows 30s for three five-minute simulations.
+- Verification from game-snow with SNOW_BASELINE=1 and npm.cmd test: 580 passed, 2 skipped (optional recording and schema writers). Standalone strict TypeScript checks passed for combat, core, opening and routing tests. npm.cmd run build and npm.cmd run check:size passed at 0.67 MB with the existing Vite chunk warning. No failing seeds.
+
 ## Next
 
-After owner review and merge, Phase 4 tasks 9 and 10 add immediate combat and offer gates. Continue in the dedicated Snow worktree.
+After review and merge, Phase 5 tasks 11–12 cover the transformation framework. Keep the entry dev-only until a complete playable release is reviewed. No deployment, publishing or Jam submission without owner action.

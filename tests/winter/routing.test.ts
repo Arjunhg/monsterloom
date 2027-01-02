@@ -34,7 +34,7 @@ function mount(view: TitleScene | WinterScene, textures = true) {
     setPadding: () => item, setBackgroundColor: () => item, setDepth: () => item,
     setText: (t: string) => { labels.push(t); return item; },
     on: vi.fn(), add: vi.fn(), fillGradientStyle: vi.fn(), fillRect: vi.fn(),
-    fillCircle: vi.fn(), fillStyle: vi.fn(), lineStyle: vi.fn(), clear: vi.fn(),
+    fillCircle: vi.fn(), fillStyle: () => item, lineStyle: vi.fn(), clear: vi.fn(),
     fillRoundedRect: vi.fn(), strokeRoundedRect: vi.fn(),
   };
   Object.assign(view, {
