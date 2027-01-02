@@ -20,11 +20,20 @@ import type { SimAiHooks } from '../../../src/ai/hooks';
 export const GOLDEN_FORMAT = 1;
 
 /**
- * Golden set the parity test compares against, under tests/fixtures/mlee/golden/.
- * 'p0' = recorded from the pre-MLEE game. Task 6.6 re-records into 'p1' after the
- * damage-family content lands and switches this constant.
+ * Golden set the parity and hooks tests compare against, under tests/fixtures/mlee/golden/.
+ * 'p1' = recorded in task 6.6 with the damage-family content (full GAME_CONFIG).
+ * An intentional gameplay change records a new set and switches this constant.
  */
-export const ACTIVE_GOLDEN_SET = 'p0';
+export const ACTIVE_GOLDEN_SET = 'p1';
+/**
+ * Older sets that still replay, each with the config it was recorded with
+ * (see goldenConfig). 'p0' = the pre-MLEE game: replaying it with P1 content
+ * stripped proves the old content still plays exactly as before. Drop a set
+ * here (and its folder) once a change intentionally alters the content it covers.
+ */
+export const LEGACY_GOLDEN_SETS: readonly string[] = ['p0'];
+/** Every set the parity test replays, active first. */
+export const PARITY_GOLDEN_SETS: readonly string[] = [ACTIVE_GOLDEN_SET, ...LEGACY_GOLDEN_SETS];
 export const GOLDEN_ROOT = 'tests/fixtures/mlee/golden';
 
 export interface GoldenSpec {
@@ -191,8 +200,8 @@ export interface GoldenRun {
 /**
  * Content MLEE P1 adds (damage families). The `p0` goldens were recorded
  * before it existed, so they replay with it removed from the config: that
- * still proves the old content plays exactly as before. Task 6.6 records `p1`
- * with the full config.
+ * still proves the old content plays exactly as before. `p1` (task 6.6) is
+ * recorded with the full config.
  */
 export const P1_CONTENT = {
   bodyParts: ['ember_lung', 'rime_gland'],

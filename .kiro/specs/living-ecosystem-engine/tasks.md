@@ -154,7 +154,7 @@ These parts of the ML lab only need the artifact schemas and the registry from P
       - **Burn** (`src/sim/systems/BurnSystem.ts`): one per enemy, longer time and stronger dps kept, 0.5 s ticks as ordinary flame hits. New `EnemyStore` and `ProjectileStore` burn fields.
       - **Hellmaw** (`src/sim/abilities/hellmaw.ts`): consumes Fangs' sprite; marks fang darts fired while owned with a burn that has Hellmaw's source; the dart hit stays Fangs' physical.
       - **Art:** placeholder art until 6.5.
-      - **Parity:** the `p0` goldens replay with the P1 content removed from the config (`goldenConfig('p0')` in `tests/mlee/helpers/scripted.ts`) until 6.6 records `p1`.
+      - **Parity:** the `p0` goldens replay with the P1 content removed from the config (`goldenConfig('p0')` in `tests/mlee/helpers/scripted.ts`). Since 6.6 the active set is `p1`, and `p0` still replays as a legacy set.
     - Body part **Ember Lung**: fire cone on a cooldown, applies burn (damage over time; refreshes, doesn't stack past 1). Five levels, each changing a non-damage field.
     - Mutation **Hellmaw** (Ember Lung 3 + Fangs 2): the fang fan ignites targets.
     - Ability modules in `src/sim/abilities/`, registered in the ability registry.
@@ -185,7 +185,7 @@ These parts of the ML lab only need the artifact schemas and the registry from P
     - Dev test URLs for the new content (`?parts=ember_lung:5`, `?mutation=hellmaw`, …) added to `PROJECT_CONTEXT_MLEE.md` with what to look for.
     - _Requirements: 3.6_
 
-  - [ ] 6.6 Re-record the parity baseline
+  - [x] 6.6 Re-record the parity baseline
     - Run `scripts/record-goldens.mjs` into `tests/fixtures/mlee/golden/p1/` and point the parity test at it. Tell the user this is a deliberate baseline change so it goes into its own commit.
     - _Requirements: 1.4, 3.8_
 
