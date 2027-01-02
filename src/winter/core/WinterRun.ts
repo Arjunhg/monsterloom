@@ -1,3 +1,5 @@
+import { combat, fire, type CombatCue, type Family } from './Combat';
+import { canTake, checkOffers, nextCost } from './Offers';
 import type { prepareWinter } from '../data/catalog';
 import { digest, Streams } from './determinism';
 import { Entities, type Ref } from './Entities';
@@ -15,10 +17,10 @@ export type Command =
   | { kind: 'choose'; offer: number; index: number };
 type Recorded = Readonly<(Command | { kind: 'offer'; options: readonly string[] } |
   { kind: 'decision'; candidates: readonly Candidate[] }) & { tick: number }>;
-type Offer = Readonly<{ id: number; options: readonly string[] }>;
+type Offer = Readonly<{ id: number; partner?: string; options: readonly string[] }>;
 type Fact = Readonly<{
   tick: number; sequence: number; kind: 'entrance' | 'warning' | 'transition' | 'choice' | 'outcome' | 'impact';
-  source?: Ref; target?: Ref; x: number; y: number; cause: string; magnitude?: number;
+  family?: Family; ability?: string; source?: Ref; target?: Ref; x: number; y: number; cause: string; magnitude?: number;
   heading?: number; lane?: OpeningCue['lane']; oldForm?: string; newForm?: string; expiry?: number;
 }>;
 
@@ -36,8 +38,9 @@ export function outcome(hp: number, bossKilled: boolean, tick: number, end: numb
 function initialState() {
   return {
     tick: 0, opening: openingState(),
-    player: { x: 0, y: 0, facing: 1, hp: 100, invulnerableUntil: 90 },
-    energy: 0, score: 0, result: null as Readonly<{ outcome: Outcome; score: number; tick: number }> | null,
+    player: { x: 0, y: 0, facing: 1, heading: 0, hp: 100, invulnerableUntil: 90 },
+    energy: 0, gathered: 0, spent: 0, ordinary: 0, clearForOffersAt: 0,
+    score: 0, result: null as Readonly<{ outcome: Outcome; score: number; tick: number }> | null,
     input: direction(0, 0), paused: { user: false, blur: false },
     nextOffer: 1, offers: [] as Offer[], lastChoice: 0,
     parts: {} as Record<string, number>, recipes: [] as string[],
@@ -46,10 +49,12 @@ function initialState() {
       family: 'none', occupiedLanes: [] as number[], decisions: [] as Decision[] },
     boss: { phase: 0, finalKilled: false },
     statuses: [] as { source: Ref; target: Ref; expires: number }[],
-    credits: [] as number[], awards: [] as { serial: number; value: number }[],
+    credits: [] as { serial: number; tick: number; source: Ref; family: Family; ability: string }[],
     chains: [] as { root: number; target: Ref; depth: number }[],
   };
 }
+
+export type RunState = ReturnType<typeof initialState>;
 
 export class WinterRun {
   readonly header;
@@ -70,6 +75,7 @@ export class WinterRun {
     this.entities = new Entities(rules.data.caps);
     this.emit('entrance', 'start');
     scheduleOpening(this.state, this.entities, this.streams, this.openingCue);
+    fire(this.state, this.entities, rules.data.starter, this.combatCue);
   }
 
   get rulesDurationTicks() { return this.rules.data.duration * HZ; }
@@ -81,7 +87,13 @@ export class WinterRun {
   // Presentation reads a small copy. Full state is only cloned for replay diagnostics.
   view() {
     const { player, paused, tick, result } = this.state;
-    return Object.freeze({ tick, ...player, ...paused, result, offer: this.offer });
+    return Object.freeze({ tick, ...player, ...paused, result, offer: this.offer,
+      energy: this.state.energy, cost: nextCost(this.state), kills: this.state.director.kills,
+      parts: Object.freeze({ ...this.state.parts }) });
+  }
+
+  actors() {
+    return this.entities.ordered().map(({ id, x, y, kind }) => ({ id, x, y, kind }));
   }
 
   snapshot() {
@@ -98,8 +110,16 @@ export class WinterRun {
 
   private readonly openingCue = (cue: OpeningCue) => {
     const { player, tick } = this.state;
+    if (cue.cause === 'lane-lock' && cue.expiry)
+      this.state.clearForOffersAt = cue.expiry + HZ / 2;
     this.reliable.push(Object.freeze({ tick, sequence: this.sequence++, x: player.x, y: player.y,
       kind: 'transition' as const, ...cue }));
+  };
+
+  private readonly combatCue = (cue: CombatCue) => {
+    const buffer = cue.kind === 'impact' ? this.impacts : this.reliable;
+    if (buffer === this.impacts && buffer.length >= 64) return;
+    buffer.push(Object.freeze({ tick: this.tick, sequence: this.sequence++, kind: 'transition' as const, ...cue }));
   };
 
   private emit(kind: Fact['kind'], cause: string, magnitude?: number) {
@@ -146,15 +166,15 @@ export class WinterRun {
         if (!offer || offer.id !== command.offer || !Number.isInteger(command.index) ||
             s.paused.blur || s.paused.user) return false;
         const part = offer.options[command.index];
-        if (!part || s.parts[part] >= 5) return false;
+        if (!part || !canTake(s.parts, part)) return false;
         s.parts[part] = (s.parts[part] ?? 0) + 1;
         s.lastChoice = s.tick;
         s.offers.shift();
         // A prior pick can cap the last remaining option in a queued menu.
-        if (s.parts[part] === 5) {
+        if (s.parts[part] === 5 || Object.keys(s.parts).length === 4) {
           s.offers = s.offers.flatMap(queued => {
-            const options = queued.options.filter(id => id !== part);
-            return options.length ? [Object.freeze({ id: queued.id, options: Object.freeze(options) })] : [];
+            const options = queued.options.filter(id => canTake(s.parts, id));
+            return options.length ? [Object.freeze({ ...queued, options: Object.freeze(options) })] : [];
           });
         }
         this.emit('choice', part, offer.id);
@@ -166,16 +186,21 @@ export class WinterRun {
     return true;
   }
 
-  // Called by the deterministic offer system, never by the scene.
+  // Explicit boundary requests are recorded. Generated offers recur during replay.
   queueOffer(options: readonly string[]): boolean {
     const s = this.state;
     if (s.result || !options.length || options.length > 3 || new Set(options).size !== options.length ||
-        options.some(id => !this.rules.data.parts.some(p => p.id === id) || s.parts[id] >= 5)) return false;
+        options.some(id => !this.rules.data.parts.some(p => p.id === id) || !canTake(s.parts, id))) return false;
     const copy = Object.freeze([...options]);
-    s.offers.push(Object.freeze({ id: s.nextOffer++, options: copy }));
+    this.present(copy);
     this.commands.push(Object.freeze({ tick: this.tick, kind: 'offer', options: copy }));
-    s.input = direction(0, 0);
     return true;
+  }
+
+  private present(options: readonly string[], partner?: string) {
+    const s = this.state;
+    s.offers.push(Object.freeze({ id: s.nextOffer++, options: Object.freeze(options), ...(partner ? { partner } : {}) }));
+    s.input = direction(0, 0);
   }
 
   // Scheduling gate for ordinary events and ambient passes. decide() remains
@@ -240,12 +265,18 @@ export class WinterRun {
       s.opening.directorFrom = s.tick + 5 * HZ;
       s.director.phase = 'relief';
     }
+    const previous = { x: p.x, y: p.y };
+    if (s.input.x || s.input.y) p.heading = Math.atan2(s.input.y, s.input.x);
     p.x += s.input.x * 220 / (1024 * HZ);
     p.y += s.input.y * 220 / (1024 * HZ);
     if (s.input.x) p.facing = Math.sign(s.input.x);
-    // Future combat and contact systems resolve here before terminal arbitration.
+    const before = s.energy;
+    combat(s, this.entities, this.rules.data.starter, previous, this.combatCue);
     const end = outcome(p.hp, s.boss.finalKilled, s.tick, this.rulesDurationTicks);
     if (!end && s.tick <= 60 * HZ) settleOpening(s, this.entities, this.openingCue);
+    s.gathered += s.energy - before;
+    if (!end) checkOffers(s, this.rules.data, this.streams,
+      (ids, partner) => this.present(ids, partner), cost => this.emit('transition', 'conversion', cost));
     if (end) {
       s.result = Object.freeze({ outcome: end, score: s.score, tick: s.tick });
       s.offers.length = 0;

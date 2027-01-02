@@ -157,8 +157,15 @@ it('gives defeat precedence and seals the terminal snapshot exactly once', () =>
   const hashes = [30, 60, 120].map(fps => {
     const run = new WinterRun(rules, 77);
     run.move(1, 0);
-    for (let i = 0; i < fps * 300; i++) run.advance(1000 / fps);
-    expect(run.result).toEqual({ outcome: 'dawn', tick: 18000, score: 0 });
+    for (let i = 0; i < fps * 300; i++) {
+      if (run.offer) {
+        run.command({ kind: 'choose', offer: run.offer.id, index: 0 });
+        run.move(1, 0);
+      }
+      run.advance(1000 / fps);
+    }
+    expect(run.result).toMatchObject({ outcome: 'dawn', tick: 18000 });
+    expect(run.result!.score).toBeGreaterThan(0);
     const before = run.hash();
     expect(run.move(-1, 0)).toBe(false);
     expect(run.queueOffer(['glacier_maw'])).toBe(false);
@@ -170,7 +177,7 @@ it('gives defeat precedence and seals the terminal snapshot exactly once', () =>
   });
   expect(hashes[0]).toEqual(hashes[1]);
   expect(hashes[0]).toEqual(hashes[2]);
-});
+}, 30000);
 
 describe('winter decision boundary', () => {
   const view = observe({ phase: 'build', tick: 85, hpBand: 8, hits: 0, kills: 2,

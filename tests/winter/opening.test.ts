@@ -1,8 +1,15 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { WinterSession, type WinterState } from '../../src/winter/WinterSession';
 import { fillCache, openingState, type OpeningCue } from '../../src/winter/core/Opening';
 import { WinterRun, VIEW } from '../../src/winter/core/WinterRun';
 import { prepareWinter, winterCatalog } from '../../src/winter/data/catalog';
+
+// Isolate the no-combat, no-pickup timeline oracle. combat.test exercises
+// the same scheduler with live damage, progression and automatic pauses.
+vi.mock('../../src/winter/core/Combat', () => ({ fire: vi.fn(), combat: vi.fn() }));
+vi.mock('../../src/winter/core/Offers', async importActual => ({
+  ...await importActual<typeof import('../../src/winter/core/Offers')>(), checkOffers: vi.fn(),
+}));
 
 const rules = prepareWinter(winterCatalog(), 'normal', () => true);
 const start = () => new WinterRun(rules, 42);
