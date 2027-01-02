@@ -12,7 +12,7 @@ Version names: v4 = the thrill pack (Frenzy, Blood Moon, Achievements; Req 30–
 
 ## Progress
 
-- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Task 4 (lab setup, tracking, export) and the task 5 checkpoint done: P0b complete. P1 in progress: 6.1 (families and ability table), 6.2 (family and source through damage, resistance, pressure), 6.3 (Ember Lung, burn, Hellmaw), 6.4 (Rime Gland, chill, Glacier Ribs) and 6.5 (family visuals, art, sound, card tags, dev URLs) done; the user can now test the P1 content with the dev URLs in "6.5 Family visuals". Next 6.6 (re-record the parity goldens as `p1`, own commit).
+- **Progress:** tasks 1.1–1.4 and 2.1–2.3 done (1.5 skipped by the user: optional property tests). Task 3 checkpoint done (P0 complete; the user play-checked normal, daily and duel runs). Task 4 (lab setup, tracking, export) and the task 5 checkpoint done: P0b complete. P1 in progress: 6.1 (families and ability table), 6.2 (family and source through damage, resistance, pressure), 6.3 (Ember Lung, burn, Hellmaw), 6.4 (Rime Gland, chill, Glacier Ribs), 6.5 (family visuals, art, sound, card tags, dev URLs; play-tested by the user) and 6.6 (parity goldens re-recorded as `p1`, own commit) done. After 6.6 merges, tell the winter agent the `p1` fixtures are on master. Next 6.7 (optional damage property tests) or the task 7 P1 checkpoint.
 
 ## Working alongside Snowmageddon (winter jam)
 
@@ -46,7 +46,7 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
 
 ### 1.1 Parity baseline
 
-- **Parity baseline:** `tests/fixtures/mlee/golden/p0/` (12 goldens + `manifest.json`, recorded from commit `da75f5d`, about 140 KB). `tests/mlee/unit/parity.test.ts` replays them on every `npm run test` (~10 s). If it fails, gameplay changed. That's a bug unless the change is deliberate, in which case re-record into a new set (`npm run goldens:record -- p1`) and switch `ACTIVE_GOLDEN_SET` in `tests/mlee/helpers/scripted.ts`.
+- **Parity baseline:** `tests/fixtures/mlee/golden/p0/` (12 goldens + `manifest.json`, recorded from commit `da75f5d`, about 140 KB). Since 6.6 the active set is `p1` and `p0` is a legacy set (see "6.6 Parity baseline p1"). `tests/mlee/unit/parity.test.ts` replays them on every `npm run test` (~10 s per set). If it fails, gameplay changed. That's a bug unless the change is deliberate, in which case re-record into a new set (`npm run goldens:record -- p1`) and switch `ACTIVE_GOLDEN_SET` in `tests/mlee/helpers/scripted.ts`.
 - Verified: a 1-point change to player speed makes all 12 replays fail; reverting makes them pass. Full suite 301 passed + 1 skipped (the recorder, which only runs via `npm run goldens:record`).
 
 ### 1.2 Run configuration
@@ -266,7 +266,7 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
   - `ProjectileSystem` applies the burn on hit; the dart's own hit stays Fangs' physical.
   - Fangs' code is unchanged (the same pattern as Werewolf Frenzy reading Bat Wings). `hellmawIgnitedCount` and `resetHellmaw` are registered in MutationAbilitySystem.
 - **Art:** placeholder until 6.5. The textures code falls back to the generic blob for the unknown part and mutation keys, and the cone and burn have no visuals yet. `describe.ts` text is generic (e.g. "+0.5 s duration").
-- **Parity until 6.6:** `tests/mlee/helpers/scripted.ts` has `P1_CONTENT` (ember_lung, rime_gland, hellmaw, glacier_ribs) and `goldenConfig(set)`. `p0` = GAME_CONFIG without P1 content; other sets = the full config. `runScripted` defaults to `goldenConfig()`, and the recorder passes `goldenConfig(set)`. All `p0` goldens (disabled, observe, adaptive) still match, which also proves the burn system and the new fields don't change old content.
+- **Parity until 6.6** (still how `p0` replays): `tests/mlee/helpers/scripted.ts` has `P1_CONTENT` (ember_lung, rime_gland, hellmaw, glacier_ribs) and `goldenConfig(set)`. `p0` = GAME_CONFIG without P1 content; other sets = the full config. `runScripted` defaults to `goldenConfig()`, and the recorder passes `goldenConfig(set)`. All `p0` goldens (disabled, observe, adaptive) still match, which also proves the burn system and the new fields don't change old content.
 - **Browser check** (headless Edge, dev build, observe, Ember Lung 5 + Fangs 2 + Hellmaw granted over CDP, 61 s): no console errors; damage by family physical 370, venom 420, flame 183; burning enemies seen.
 - **Balance note:** the cone is short range (150–215). With an idle player few enemies are in range, and early enemies die before burns finish. Revisit at the P1 play-check if it feels weak.
 - **Tests:** `tests/mlee/unit/flameContent.test.ts` (13): data and five distinct levels; `inCone` geometry; the breath (only the cone, flame, Ember Lung source, burn values, damage stat, cooldown); burn refresh rules, ticks, end and slot reuse; Hellmaw eligibility, dart marking (once), a hit burning with Hellmaw's source while the dart stays physical, no burn without Hellmaw. `damageFamilies.test.ts` gained the two new families. Full suite 529 passed + 8 skipped; type-checks, build and size check (0.66 MB) pass.
@@ -328,3 +328,17 @@ A separate agent builds the winter jam mode in its own git worktree (`game-snow/
   Level-up cards show the family tag (e.g. `NEW · SHOCK`, `Lv 2 → 3 · PHYSICAL`).
 - **Browser check** (headless Edge, the combined URL with `&resist=venom:0.4&t=120`): no console errors. Screenshots showed the fire cone, the frost nova ring with spikes, burning (orange) and chilled (icy) enemies, green venom rune rings, the new HUD icons (fire ember, ice crystal, maw, frosted ribs), and the level-up cards with `· SHOCK` / `· PHYSICAL` tags.
 - **Tests:** `tests/mlee/unit/familyPresentation.test.ts` (6): card wording (burn, chill, unchanged for others), `familyLabel`, `hitFamily` set and cleared, `abilityFired` from both parts with the right family, `?resist=` parsing, capping and application. Rendering itself is checked by the screenshots (Phaser isn't loaded in unit tests). Full suite 544 passed + 8 skipped; type-checks, build and size check (0.67 MB) pass.
+- **User play-check (after 6.5):** the dev URLs worked as described.
+
+### 6.6 Parity baseline p1
+
+- **Recorded:** `npm run goldens:record -- p1` wrote `tests/fixtures/mlee/golden/p1/` (12 runs + `manifest.json`, about 135 KB) from clean master `7b36b0f` (`srcChanges` empty). The recorder plays each run twice and requires identical results.
+- **Sets (`tests/mlee/helpers/scripted.ts`):** `ACTIVE_GOLDEN_SET = 'p1'`; new `LEGACY_GOLDEN_SETS = ['p0']` and `PARITY_GOLDEN_SETS` (active first). `goldenConfig` is unchanged: `p0` strips `P1_CONTENT`, other sets use `GAME_CONFIG`.
+- **Parity test:** replays every set with its own config (28 tests, ~25 s). It checks `manifest.set`, and its coverage check requires each P1 id (ember_lung, rime_gland, hellmaw, glacier_ribs) to be picked somewhere in `p1` and nowhere in `p0`. `hooks.test.ts` follows the active set, so it now checks `p1`.
+- **What changed from p0 to p1** (same seeds and input script; picks always take offer 0):
+  - Seed 1 is identical (it dies before any pick). In the other 11 runs the first pick differs at pick 0 (pick 1 for seed 777777), because the P1 parts change the offer pool.
+  - P1 picks: Rime Gland in 7 runs, Ember Lung in 3 runs; Glacier Ribs (seed 777777) and Hellmaw (seed 4294967295) in the two full nights.
+  - Outcomes are unchanged: the same 4 mortal runs die, both full nights reach the dawn victory and the boss. Kills change by −34 to +84 per 200 s run; full nights 1219 → 1348 (777777) and 1458 → 1067 (4294967295).
+- **Sensitivity check:** a temporary burn tick of 0.51 s failed exactly the 3 `p1` runs that pick Ember Lung (seeds 3, 31337, 4294967295) and no `p0` run; reverted.
+- **Gates:** full suite 558 passed + 8 skipped (+14 from the second parity set); both type-checks, build and size check (0.67 MB) pass. No `src/` changes.
+- **Winter:** after this merges, tell the winter agent the `p1` fixtures are on master (they asked to be notified and will rerun their Classic opening audit themselves).

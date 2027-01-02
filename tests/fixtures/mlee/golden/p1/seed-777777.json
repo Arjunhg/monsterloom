@@ -1,0 +1,1870 @@
+{
+ "format": 1,
+ "seed": 777777,
+ "scriptSeed": 777777,
+ "seconds": 545,
+ "god": true,
+ "coverage": {
+  "playerHurt": 382,
+  "merges": 203,
+  "mutations": 2,
+  "swarmWarnings": 4,
+  "bossSpawned": true,
+  "frenzyStarts": 17,
+  "bloodMoonStarts": 2,
+  "tokens": 6,
+  "maxEnemies": 132
+ },
+ "checkpoints": [
+  {
+   "tick": 1200,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 20.000000000000146,
+    "outcome": null,
+    "player": {
+     "x": 328.95162575651335,
+     "y": -35.05087024561584,
+     "hp": 100
+    },
+    "kills": 4,
+    "energy": {
+     "value": 3,
+     "levelUps": 0,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      1
+     ]
+    ],
+    "mutations": [],
+    "projectiles": 0,
+    "orbs": 1
+   },
+   "enemyCount": 8,
+   "enemiesHash": "847579df"
+  },
+  {
+   "tick": 2400,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 39.99999999999901,
+    "outcome": null,
+    "player": {
+     "x": -315.9766795254931,
+     "y": -152.5571761938154,
+     "hp": 100
+    },
+    "kills": 14,
+    "energy": {
+     "value": 7,
+     "levelUps": 1,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ]
+    ],
+    "mutations": [],
+    "projectiles": 0,
+    "orbs": 2
+   },
+   "enemyCount": 12,
+   "enemiesHash": "0d8df6a1"
+  },
+  {
+   "tick": 3600,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 59.999999999997875,
+    "outcome": null,
+    "player": {
+     "x": -1890.9779789209283,
+     "y": -326.9986903484985,
+     "hp": 100
+    },
+    "kills": 26,
+    "energy": {
+     "value": 10,
+     "levelUps": 1,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ]
+    ],
+    "mutations": [],
+    "projectiles": 0,
+    "orbs": 11
+   },
+   "enemyCount": 17,
+   "enemiesHash": "7f077151"
+  },
+  {
+   "tick": 4800,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 79.99999999999675,
+    "outcome": null,
+    "player": {
+     "x": -1999.574446248938,
+     "y": -954.2068759299452,
+     "hp": 100
+    },
+    "kills": 38,
+    "energy": {
+     "value": 11,
+     "levelUps": 2,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ],
+     [
+      "rime_gland",
+      1
+     ]
+    ],
+    "mutations": [],
+    "projectiles": 1,
+    "orbs": 11
+   },
+   "enemyCount": 26,
+   "enemiesHash": "e28c677b"
+  },
+  {
+   "tick": 6000,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 99.99999999999561,
+    "outcome": null,
+    "player": {
+     "x": -2242.31497230002,
+     "y": -1258.5686225140657,
+     "hp": 100
+    },
+    "kills": 53,
+    "energy": {
+     "value": 9,
+     "levelUps": 3,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ],
+     [
+      "rime_gland",
+      1
+     ],
+     [
+      "extra_eye",
+      1
+     ]
+    ],
+    "mutations": [],
+    "projectiles": 0,
+    "orbs": 11
+   },
+   "enemyCount": 27,
+   "enemiesHash": "72c7a1b0"
+  },
+  {
+   "tick": 7200,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 119.99999999999447,
+    "outcome": null,
+    "player": {
+     "x": -2115.0601645863308,
+     "y": -919.557867125957,
+     "hp": 100
+    },
+    "kills": 69,
+    "energy": {
+     "value": 4,
+     "levelUps": 4,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ],
+     [
+      "rime_gland",
+      1
+     ],
+     [
+      "extra_eye",
+      1
+     ],
+     [
+      "tentacle",
+      1
+     ]
+    ],
+    "mutations": [],
+    "projectiles": 0,
+    "orbs": 11
+   },
+   "enemyCount": 26,
+   "enemiesHash": "55dd167e"
+  },
+  {
+   "tick": 8400,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 140.00000000000355,
+    "outcome": null,
+    "player": {
+     "x": -2391.7420421962775,
+     "y": -1282.283669599072,
+     "hp": 100
+    },
+    "kills": 80,
+    "energy": {
+     "value": 18,
+     "levelUps": 4,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ],
+     [
+      "rime_gland",
+      1
+     ],
+     [
+      "extra_eye",
+      1
+     ],
+     [
+      "tentacle",
+      1
+     ]
+    ],
+    "mutations": [],
+    "projectiles": 0,
+    "orbs": 10
+   },
+   "enemyCount": 22,
+   "enemiesHash": "775627bc"
+  },
+  {
+   "tick": 9600,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 160.00000000001947,
+    "outcome": null,
+    "player": {
+     "x": -2552.606457240279,
+     "y": -1526.844289381141,
+     "hp": 100
+    },
+    "kills": 91,
+    "energy": {
+     "value": 26,
+     "levelUps": 4,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ],
+     [
+      "rime_gland",
+      1
+     ],
+     [
+      "extra_eye",
+      1
+     ],
+     [
+      "tentacle",
+      1
+     ]
+    ],
+    "mutations": [],
+    "projectiles": 0,
+    "orbs": 15
+   },
+   "enemyCount": 26,
+   "enemiesHash": "837818f8"
+  },
+  {
+   "tick": 10800,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 180.00000000003539,
+    "outcome": null,
+    "player": {
+     "x": -2202.124414885255,
+     "y": -1840.062380789576,
+     "hp": 100
+    },
+    "kills": 142,
+    "energy": {
+     "value": 31,
+     "levelUps": 6,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ],
+     [
+      "rime_gland",
+      1
+     ],
+     [
+      "extra_eye",
+      1
+     ],
+     [
+      "tentacle",
+      1
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      1
+     ]
+    ],
+    "mutations": [],
+    "projectiles": 0,
+    "orbs": 16
+   },
+   "enemyCount": 37,
+   "enemiesHash": "79572bda"
+  },
+  {
+   "tick": 12000,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 200.0000000000513,
+    "outcome": null,
+    "player": {
+     "x": -1727.7006349914197,
+     "y": -2046.162275136831,
+     "hp": 100
+    },
+    "kills": 158,
+    "energy": {
+     "value": 42,
+     "levelUps": 6,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ],
+     [
+      "rime_gland",
+      1
+     ],
+     [
+      "extra_eye",
+      1
+     ],
+     [
+      "tentacle",
+      1
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      1
+     ]
+    ],
+    "mutations": [],
+    "projectiles": 0,
+    "orbs": 22
+   },
+   "enemyCount": 39,
+   "enemiesHash": "cdf0936e"
+  },
+  {
+   "tick": 13200,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 220.00000000006722,
+    "outcome": null,
+    "player": {
+     "x": -1149.8956606094644,
+     "y": -2585.3762036419603,
+     "hp": 100
+    },
+    "kills": 170,
+    "energy": {
+     "value": 9,
+     "levelUps": 7,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ],
+     [
+      "rime_gland",
+      1
+     ],
+     [
+      "extra_eye",
+      2
+     ],
+     [
+      "tentacle",
+      1
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      1
+     ]
+    ],
+    "mutations": [],
+    "projectiles": 1,
+    "orbs": 26
+   },
+   "enemyCount": 44,
+   "enemiesHash": "008042e0"
+  },
+  {
+   "tick": 14400,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 240.00000000008313,
+    "outcome": null,
+    "player": {
+     "x": -1503.7976188731272,
+     "y": -3473.6243430650316,
+     "hp": 100
+    },
+    "kills": 191,
+    "energy": {
+     "value": 31,
+     "levelUps": 7,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ],
+     [
+      "rime_gland",
+      1
+     ],
+     [
+      "extra_eye",
+      2
+     ],
+     [
+      "tentacle",
+      1
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      1
+     ]
+    ],
+    "mutations": [],
+    "projectiles": 2,
+    "orbs": 28
+   },
+   "enemyCount": 39,
+   "enemiesHash": "198c1c74"
+  },
+  {
+   "tick": 15600,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 260.0000000000922,
+    "outcome": null,
+    "player": {
+     "x": -1660.344712765477,
+     "y": -3855.0098442630792,
+     "hp": 100
+    },
+    "kills": 202,
+    "energy": {
+     "value": 2,
+     "levelUps": 8,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ],
+     [
+      "rime_gland",
+      1
+     ],
+     [
+      "extra_eye",
+      3
+     ],
+     [
+      "tentacle",
+      1
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      1
+     ]
+    ],
+    "mutations": [],
+    "projectiles": 0,
+    "orbs": 28
+   },
+   "enemyCount": 86,
+   "enemiesHash": "7001e40d"
+  },
+  {
+   "tick": 16800,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 280.000000000074,
+    "outcome": null,
+    "player": {
+     "x": -1160.757678754916,
+     "y": -4106.179796749449,
+     "hp": 100
+    },
+    "kills": 245,
+    "energy": {
+     "value": 9,
+     "levelUps": 9,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ],
+     [
+      "rime_gland",
+      1
+     ],
+     [
+      "extra_eye",
+      3
+     ],
+     [
+      "tentacle",
+      1
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      1
+     ]
+    ],
+    "mutations": [
+     "beholder_gaze"
+    ],
+    "projectiles": 0,
+    "orbs": 37
+   },
+   "enemyCount": 58,
+   "enemiesHash": "dada428a"
+  },
+  {
+   "tick": 18000,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 300.0000000000558,
+    "outcome": null,
+    "player": {
+     "x": -1507.070244765128,
+     "y": -2437.7890348688115,
+     "hp": 100
+    },
+    "kills": 298,
+    "energy": {
+     "value": 13,
+     "levelUps": 10,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ],
+     [
+      "rime_gland",
+      3
+     ],
+     [
+      "extra_eye",
+      3
+     ],
+     [
+      "tentacle",
+      1
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      1
+     ]
+    ],
+    "mutations": [
+     "beholder_gaze"
+    ],
+    "projectiles": 0,
+    "orbs": 41
+   },
+   "enemyCount": 46,
+   "enemiesHash": "038de038"
+  },
+  {
+   "tick": 19200,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 320.00000000003763,
+    "outcome": null,
+    "player": {
+     "x": -447.41285378559246,
+     "y": -3134.7960768186836,
+     "hp": 100
+    },
+    "kills": 387,
+    "energy": {
+     "value": 68,
+     "levelUps": 12,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ],
+     [
+      "rime_gland",
+      3
+     ],
+     [
+      "extra_eye",
+      3
+     ],
+     [
+      "tentacle",
+      2
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      2
+     ]
+    ],
+    "mutations": [
+     "beholder_gaze"
+    ],
+    "projectiles": 0,
+    "orbs": 44
+   },
+   "enemyCount": 32,
+   "enemiesHash": "3534a255"
+  },
+  {
+   "tick": 20400,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 340.00000000001944,
+    "outcome": null,
+    "player": {
+     "x": 78.1453065603572,
+     "y": -1976.302407674613,
+     "hp": 100
+    },
+    "kills": 438,
+    "energy": {
+     "value": 62,
+     "levelUps": 13,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      2
+     ],
+     [
+      "rime_gland",
+      3
+     ],
+     [
+      "extra_eye",
+      4
+     ],
+     [
+      "tentacle",
+      2
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      3
+     ]
+    ],
+    "mutations": [
+     "beholder_gaze"
+    ],
+    "projectiles": 3,
+    "orbs": 52
+   },
+   "enemyCount": 42,
+   "enemiesHash": "ba160c8f"
+  },
+  {
+   "tick": 21600,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 360.00000000000125,
+    "outcome": null,
+    "player": {
+     "x": -1281.6749587722254,
+     "y": -1347.4462234672176,
+     "hp": 100
+    },
+    "kills": 500,
+    "energy": {
+     "value": 23,
+     "levelUps": 14,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      3
+     ],
+     [
+      "rime_gland",
+      3
+     ],
+     [
+      "extra_eye",
+      4
+     ],
+     [
+      "tentacle",
+      2
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      3
+     ]
+    ],
+    "mutations": [
+     "beholder_gaze"
+    ],
+    "projectiles": 0,
+    "orbs": 71
+   },
+   "enemyCount": 104,
+   "enemiesHash": "4b89158e"
+  },
+  {
+   "tick": 22800,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 379.99999999998306,
+    "outcome": null,
+    "player": {
+     "x": -481.36528861374575,
+     "y": -2684.1863878485938,
+     "hp": 100
+    },
+    "kills": 539,
+    "energy": {
+     "value": 77,
+     "levelUps": 14,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      3
+     ],
+     [
+      "rime_gland",
+      3
+     ],
+     [
+      "extra_eye",
+      4
+     ],
+     [
+      "tentacle",
+      2
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      3
+     ]
+    ],
+    "mutations": [
+     "beholder_gaze"
+    ],
+    "projectiles": 1,
+    "orbs": 79
+   },
+   "enemyCount": 117,
+   "enemiesHash": "f572e7f9"
+  },
+  {
+   "tick": 24000,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 399.99999999996487,
+    "outcome": null,
+    "player": {
+     "x": -222.14687806869802,
+     "y": -1238.7072330087808,
+     "hp": 100
+    },
+    "kills": 632,
+    "energy": {
+     "value": 6,
+     "levelUps": 16,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      3
+     ],
+     [
+      "rime_gland",
+      3
+     ],
+     [
+      "extra_eye",
+      4
+     ],
+     [
+      "tentacle",
+      2
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      5
+     ]
+    ],
+    "mutations": [
+     "beholder_gaze"
+    ],
+    "projectiles": 6,
+    "orbs": 86
+   },
+   "enemyCount": 107,
+   "enemiesHash": "ee625171"
+  },
+  {
+   "tick": 25200,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 419.9999999999467,
+    "outcome": null,
+    "player": {
+     "x": -329.85253608211315,
+     "y": -2087.5660353309595,
+     "hp": 100
+    },
+    "kills": 714,
+    "energy": {
+     "value": 77,
+     "levelUps": 16,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      3
+     ],
+     [
+      "rime_gland",
+      3
+     ],
+     [
+      "extra_eye",
+      4
+     ],
+     [
+      "tentacle",
+      2
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      5
+     ]
+    ],
+    "mutations": [
+     "beholder_gaze"
+    ],
+    "projectiles": 2,
+    "orbs": 120
+   },
+   "enemyCount": 93,
+   "enemiesHash": "f2acedf5"
+  },
+  {
+   "tick": 26400,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 439.9999999999285,
+    "outcome": null,
+    "player": {
+     "x": -145.74405208275476,
+     "y": -1064.1724269999609,
+     "hp": 100
+    },
+    "kills": 807,
+    "energy": {
+     "value": 99,
+     "levelUps": 17,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      3
+     ],
+     [
+      "rime_gland",
+      3
+     ],
+     [
+      "extra_eye",
+      4
+     ],
+     [
+      "tentacle",
+      3
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      5
+     ]
+    ],
+    "mutations": [
+     "beholder_gaze"
+    ],
+    "projectiles": 6,
+    "orbs": 149
+   },
+   "enemyCount": 82,
+   "enemiesHash": "5736682d"
+  },
+  {
+   "tick": 27600,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 459.9999999999103,
+    "outcome": null,
+    "player": {
+     "x": -455.78329538408997,
+     "y": 40.63315268637691,
+     "hp": 100
+    },
+    "kills": 887,
+    "energy": {
+     "value": 57,
+     "levelUps": 18,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      3
+     ],
+     [
+      "rime_gland",
+      4
+     ],
+     [
+      "extra_eye",
+      4
+     ],
+     [
+      "tentacle",
+      4
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      5
+     ]
+    ],
+    "mutations": [
+     "beholder_gaze"
+    ],
+    "projectiles": 0,
+    "orbs": 176
+   },
+   "enemyCount": 89,
+   "enemiesHash": "cef67c90"
+  },
+  {
+   "tick": 28800,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 479.9999999998921,
+    "outcome": null,
+    "player": {
+     "x": 215.64649481023253,
+     "y": 33.52333453374698,
+     "hp": 100
+    },
+    "kills": 1007,
+    "energy": {
+     "value": 57,
+     "levelUps": 19,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      3
+     ],
+     [
+      "rime_gland",
+      4
+     ],
+     [
+      "extra_eye",
+      5
+     ],
+     [
+      "tentacle",
+      5
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      5
+     ]
+    ],
+    "mutations": [
+     "beholder_gaze"
+    ],
+    "projectiles": 17,
+    "orbs": 208
+   },
+   "enemyCount": 83,
+   "enemiesHash": "4b4479c3"
+  },
+  {
+   "tick": 30000,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 499.9999999998739,
+    "outcome": null,
+    "player": {
+     "x": -1033.9593494657386,
+     "y": -136.74844308115638,
+     "hp": 100
+    },
+    "kills": 1099,
+    "energy": {
+     "value": 38,
+     "levelUps": 20,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      4
+     ],
+     [
+      "rime_gland",
+      4
+     ],
+     [
+      "extra_eye",
+      5
+     ],
+     [
+      "tentacle",
+      5
+     ],
+     [
+      "ribcage",
+      1
+     ],
+     [
+      "bat_wings",
+      5
+     ]
+    ],
+    "mutations": [
+     "beholder_gaze"
+    ],
+    "projectiles": 7,
+    "orbs": 230
+   },
+   "enemyCount": 99,
+   "enemiesHash": "fa961217"
+  },
+  {
+   "tick": 31200,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 519.9999999998557,
+    "outcome": null,
+    "player": {
+     "x": 63.136684587202666,
+     "y": 117.85768468505671,
+     "hp": 100
+    },
+    "kills": 1227,
+    "energy": {
+     "value": 115,
+     "levelUps": 21,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      4
+     ],
+     [
+      "rime_gland",
+      5
+     ],
+     [
+      "extra_eye",
+      5
+     ],
+     [
+      "tentacle",
+      5
+     ],
+     [
+      "ribcage",
+      2
+     ],
+     [
+      "bat_wings",
+      5
+     ]
+    ],
+    "mutations": [
+     "beholder_gaze",
+     "glacier_ribs"
+    ],
+    "projectiles": 7,
+    "orbs": 228
+   },
+   "enemyCount": 86,
+   "enemiesHash": "6962b9e3"
+  },
+  {
+   "tick": 32400,
+   "snapshot": {
+    "seed": 777777,
+    "elapsed": 539.9999999998375,
+    "outcome": null,
+    "player": {
+     "x": -8.748452786242996,
+     "y": 121.9774839161133,
+     "hp": 100
+    },
+    "kills": 1348,
+    "energy": {
+     "value": 133,
+     "levelUps": 22,
+     "pending": 0
+    },
+    "build": [
+     [
+      "blob_spit",
+      5
+     ],
+     [
+      "rime_gland",
+      5
+     ],
+     [
+      "extra_eye",
+      5
+     ],
+     [
+      "tentacle",
+      5
+     ],
+     [
+      "ribcage",
+      2
+     ],
+     [
+      "bat_wings",
+      5
+     ]
+    ],
+    "mutations": [
+     "beholder_gaze",
+     "glacier_ribs"
+    ],
+    "projectiles": 6,
+    "orbs": 257
+   },
+   "enemyCount": 68,
+   "enemiesHash": "b2527b3f"
+  }
+ ],
+ "final": {
+  "tick": 32401,
+  "snapshot": {
+   "seed": 777777,
+   "elapsed": 540,
+   "outcome": "victory",
+   "player": {
+    "x": -8.748452786242996,
+    "y": 121.9774839161133,
+    "hp": 100
+   },
+   "kills": 1348,
+   "energy": {
+    "value": 133,
+    "levelUps": 22,
+    "pending": 0
+   },
+   "build": [
+    [
+     "blob_spit",
+     5
+    ],
+    [
+     "rime_gland",
+     5
+    ],
+    [
+     "extra_eye",
+     5
+    ],
+    [
+     "tentacle",
+     5
+    ],
+    [
+     "ribcage",
+     2
+    ],
+    [
+     "bat_wings",
+     5
+    ]
+   ],
+   "mutations": [
+    "beholder_gaze",
+    "glacier_ribs"
+   ],
+   "enemies": [
+    [
+     0,
+     2,
+     -417.4432067871094,
+     321.04119873046875,
+     511.505859375
+    ],
+    [
+     4,
+     2,
+     -593.5301513671875,
+     387.1427917480469,
+     146.9669952392578
+    ],
+    [
+     5,
+     0,
+     -240.49441528320312,
+     297.2792663574219,
+     237.21798706054688
+    ],
+    [
+     6,
+     2,
+     -330.9718017578125,
+     57.313453674316406,
+     115.72799682617188
+    ],
+    [
+     8,
+     2,
+     -152.9523162841797,
+     5.79263973236084,
+     155.49600219726562
+    ],
+    [
+     9,
+     1,
+     -453.7724304199219,
+     290.0323181152344,
+     19.93000030517578
+    ],
+    [
+     10,
+     2,
+     -320.7144775390625,
+     213.9026641845703,
+     13
+    ],
+    [
+     11,
+     2,
+     -619.8287963867188,
+     99.44237518310547,
+     156.14100646972656
+    ],
+    [
+     15,
+     5,
+     -255.87142944335938,
+     406.92218017578125,
+     42.12189865112305
+    ],
+    [
+     19,
+     2,
+     -367.2928771972656,
+     694.1553344726562,
+     156.3179931640625
+    ],
+    [
+     21,
+     2,
+     -760.1442260742188,
+     -323.3680114746094,
+     156.57899475097656
+    ],
+    [
+     22,
+     2,
+     -365.55169677734375,
+     238.28738403320312,
+     33.4639892578125
+    ],
+    [
+     25,
+     0,
+     -291.9210205078125,
+     231.91259765625,
+     29.092498779296875
+    ],
+    [
+     34,
+     2,
+     -312.3017578125,
+     258.853759765625,
+     126.05400085449219
+    ],
+    [
+     36,
+     1,
+     -270.0608215332031,
+     340.5177001953125,
+     17.125499725341797
+    ],
+    [
+     37,
+     3,
+     -1121.2867431640625,
+     -650.813232421875,
+     2.7255992889404297
+    ],
+    [
+     39,
+     0,
+     -141.56419372558594,
+     -669.2208862304688,
+     78.49199676513672
+    ],
+    [
+     41,
+     2,
+     -447.4937438964844,
+     255.502685546875,
+     68.36470031738281
+    ],
+    [
+     43,
+     2,
+     -264.2007751464844,
+     -527.5817260742188,
+     156.86700439453125
+    ],
+    [
+     45,
+     1,
+     -838.9098510742188,
+     383.2297668457031,
+     26.159000396728516
+    ],
+    [
+     46,
+     2,
+     -397.81817626953125,
+     259.80792236328125,
+     30.578994750976562
+    ],
+    [
+     49,
+     6,
+     -728.2034301757812,
+     436.4986572265625,
+     104.697998046875
+    ],
+    [
+     51,
+     4,
+     -384.9432678222656,
+     286.8973083496094,
+     9.379913330078125
+    ],
+    [
+     53,
+     0,
+     -180.4466094970703,
+     1062.2528076171875,
+     78.24600219726562
+    ],
+    [
+     55,
+     6,
+     -786.0077514648438,
+     988.4991455078125,
+     104.53800201416016
+    ],
+    [
+     56,
+     1,
+     -333.7860107421875,
+     239.6936798095703,
+     10.895999908447266
+    ],
+    [
+     58,
+     2,
+     -329.1041564941406,
+     -400.28619384765625,
+     156.72300720214844
+    ],
+    [
+     61,
+     0,
+     298.0231018066406,
+     -79.54429626464844,
+     78.56400299072266
+    ],
+    [
+     63,
+     0,
+     -878.4674682617188,
+     49.003849029541016,
+     78.44850158691406
+    ],
+    [
+     65,
+     2,
+     -182.6693115234375,
+     191.67579650878906,
+     102.66900634765625
+    ],
+    [
+     70,
+     2,
+     -439.2160339355469,
+     210.88748168945312,
+     54.79200744628906
+    ],
+    [
+     71,
+     2,
+     -361.75469970703125,
+     350.3185119628906,
+     31.865005493164062
+    ],
+    [
+     73,
+     3,
+     -1081.462646484375,
+     -718.4378662109375,
+     11.673200607299805
+    ],
+    [
+     74,
+     0,
+     -512.0128173828125,
+     -756.7383422851562,
+     78.57749938964844
+    ],
+    [
+     75,
+     3,
+     -1028.870361328125,
+     -715.2789916992188,
+     5.673200607299805
+    ],
+    [
+     76,
+     0,
+     -446.97100830078125,
+     727.4633178710938,
+     77.77649688720703
+    ],
+    [
+     78,
+     2,
+     -309.4006042480469,
+     325.3320007324219,
+     389.8759765625
+    ],
+    [
+     79,
+     2,
+     -53.072261810302734,
+     537.4857177734375,
+     155.25900268554688
+    ],
+    [
+     80,
+     0,
+     -403.7011413574219,
+     524.3466796875,
+     295.63800048828125
+    ],
+    [
+     83,
+     6,
+     -275.387451171875,
+     315.4810791015625,
+     61.09600067138672
+    ],
+    [
+     84,
+     2,
+     -392.1098937988281,
+     210.729736328125,
+     71.07200622558594
+    ],
+    [
+     85,
+     1,
+     -332.3872375488281,
+     279.29852294921875,
+     11.045000076293945
+    ],
+    [
+     86,
+     2,
+     -208.0391845703125,
+     428.7633972167969,
+     145.90199279785156
+    ],
+    [
+     87,
+     1,
+     -340.438720703125,
+     320.38189697265625,
+     20.045000076293945
+    ],
+    [
+     89,
+     6,
+     -607.4140625,
+     671.1962890625,
+     104.11799621582031
+    ],
+    [
+     90,
+     2,
+     -354.6434631347656,
+     191.83151245117188,
+     146.67889404296875
+    ],
+    [
+     91,
+     0,
+     -488.435302734375,
+     13.66318130493164,
+     68.80650329589844
+    ],
+    [
+     92,
+     0,
+     -411.29620361328125,
+     682.6295166015625,
+     77.7030029296875
+    ],
+    [
+     95,
+     1,
+     -317.0983581542969,
+     294.8641357421875,
+     2.0450000762939453
+    ],
+    [
+     98,
+     0,
+     -94.76898193359375,
+     326.49005126953125,
+     62.46600341796875
+    ],
+    [
+     102,
+     2,
+     -583.6857299804688,
+     -595.9058227539062,
+     157.09800720214844
+    ],
+    [
+     103,
+     0,
+     -427.681640625,
+     -20.697175979614258,
+     62.79149627685547
+    ],
+    [
+     104,
+     0,
+     -452.5352478027344,
+     51.399417877197266,
+     52.29900360107422
+    ],
+    [
+     105,
+     2,
+     -289.7080078125,
+     286.05792236328125,
+     110.02200317382812
+    ],
+    [
+     106,
+     6,
+     -383.7198181152344,
+     800.1834106445312,
+     103.79199981689453
+    ],
+    [
+     107,
+     1,
+     -346.119384765625,
+     263.2199401855469,
+     11.045000076293945
+    ],
+    [
+     110,
+     0,
+     -743.2960815429688,
+     41.15169906616211,
+     69.17250061035156
+    ],
+    [
+     111,
+     0,
+     -586.5040893554688,
+     -495.16461181640625,
+     78.38999938964844
+    ],
+    [
+     112,
+     2,
+     -105.35577392578125,
+     817.918701171875,
+     155.7030029296875
+    ],
+    [
+     113,
+     0,
+     -599.1327514648438,
+     1015.2062377929688,
+     77.8949966430664
+    ],
+    [
+     116,
+     1,
+     -368.06622314453125,
+     321.86444091796875,
+     14.045000076293945
+    ],
+    [
+     117,
+     1,
+     -133.80093383789062,
+     332.3132019042969,
+     8.154499053955078
+    ],
+    [
+     121,
+     0,
+     -382.1413879394531,
+     478.6299743652344,
+     78.31800079345703
+    ],
+    [
+     122,
+     0,
+     -934.7335205078125,
+     380.7547302246094,
+     48.303001403808594
+    ],
+    [
+     124,
+     4,
+     -252.9550018310547,
+     1091.904052734375,
+     93.5604019165039
+    ],
+    [
+     129,
+     2,
+     -709.682373046875,
+     289.0930480957031,
+     69.46200561523438
+    ],
+    [
+     130,
+     0,
+     46.141197204589844,
+     759.9395751953125,
+     77.54100036621094
+    ],
+    [
+     131,
+     7,
+     -254.82505798339844,
+     391.1202087402344,
+     5381.1298828125
+    ]
+   ],
+   "projectiles": 6,
+   "orbs": 257
+  },
+  "picks": [
+   "levelUp:blob_spit:common:2",
+   "newPart:rime_gland:common:1",
+   "newPart:extra_eye:common:1",
+   "newPart:tentacle:common:1",
+   "newPart:ribcage:common:1",
+   "newPart:bat_wings:rare:1",
+   "levelUp:extra_eye:common:2",
+   "levelUp:extra_eye:common:3",
+   "mutation:beholder_gaze:epic:-",
+   "levelUp:rime_gland:common:2",
+   "levelUp:rime_gland:epic:3",
+   "levelUp:tentacle:common:2",
+   "levelUp:bat_wings:rare:2",
+   "levelUp:bat_wings:common:3",
+   "levelUp:extra_eye:common:4",
+   "levelUp:blob_spit:common:3",
+   "levelUp:bat_wings:common:4",
+   "levelUp:bat_wings:common:5",
+   "levelUp:tentacle:common:3",
+   "levelUp:rime_gland:common:4",
+   "levelUp:tentacle:common:4",
+   "levelUp:extra_eye:common:5",
+   "levelUp:tentacle:common:5",
+   "levelUp:blob_spit:common:4",
+   "levelUp:ribcage:rare:2",
+   "mutation:glacier_ribs:epic:-",
+   "levelUp:rime_gland:common:5",
+   "levelUp:blob_spit:common:5"
+  ],
+  "stats": {
+   "damageDealt": 96719.75,
+   "bonusKills": 742,
+   "surgeKills": 118,
+   "bestNoDamageSec": 17.516666666666953
+  },
+  "frenzy": {
+   "meter": 100,
+   "activeLeft": 1.1666666666666803
+  },
+  "bloodMoon": {
+   "starts": [
+    162,
+    343
+   ],
+   "active": false
+  },
+  "rngProbe": {
+   "spawn": 0.10086270305328071,
+   "drops": 0.8815348376519978,
+   "upgrades": 0.8044915355276316,
+   "ai": 0.3767524294089526
+  }
+ }
+}

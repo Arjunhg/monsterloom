@@ -94,12 +94,14 @@ Hooks may read Sim state but only write MLEE-owned state. Their randomness comes
 
 The parity tests are the proof that MLEE work hasn't changed the game by accident.
 
-- **Goldens.** `tests/fixtures/mlee/golden/p0/` holds 12 scripted runs recorded from the pre-MLEE game: 4 mortal runs of 60 s (death path), 6 god-mode runs of 200 s (elites, swarm events, Frenzy, Blood Moon, merges, mutations) and 2 full nights of 545 s (boss and dawn victory). Each run is defined by a Sim seed, a script seed and a length. The input script has its own PRNG, so it never touches the Sim's RNG.
+- **Goldens.** Each set under `tests/fixtures/mlee/golden/<set>/` holds the same 12 scripted runs: 4 mortal runs of 60 s (death path), 6 god-mode runs of 200 s (elites, swarm events, Frenzy, Blood Moon, merges, mutations) and 2 full nights of 545 s (boss and dawn victory). Each run is defined by a Sim seed, a script seed and a length. The input script has its own PRNG, so it never touches the Sim's RNG.
 - **What is compared.** A snapshot every 20 simulated seconds and at the end: elapsed time, outcome, player position and hp, kills, energy and level-ups, build, mutations, every enemy (id, type, position, hp), projectile and orb counts.
-- **Tests.** `tests/mlee/unit/parity.test.ts` replays every golden with MLEE disabled. `tests/mlee/unit/hooks.test.ts` replays them with `observe` and `adaptive` plus no-op hooks, proving the hook systems themselves change nothing.
-- **Intentional changes.** P1 (damage families) changes gameplay on purpose: new parts and mutations enter the upgrade pool, so seeded runs play out differently.
-  - Until the content is complete, the `p0` goldens replay with the P1 content removed from the config (`goldenConfig('p0')` and `P1_CONTENT` in `tests/mlee/helpers/scripted.ts`). That still proves the pre-P1 content plays exactly as before.
-  - Task 6.6 re-records the goldens as set `p1` with the full config (`npm run goldens:record -- p1`) and switches `ACTIVE_GOLDEN_SET`, in its own commit so the diff shows exactly what changed.
+- **Sets.**
+  - `p1` (active, `ACTIVE_GOLDEN_SET`): recorded in task 6.6 from commit `7b36b0f` with the full config, including the P1 damage-family content. Across the 12 runs the scripted picks take Ember Lung, Rime Gland, Hellmaw and Glacier Ribs.
+  - `p0` (legacy, `LEGACY_GOLDEN_SETS`): recorded from the pre-MLEE game (commit `da75f5d`). It replays with the P1 content removed from the config (`goldenConfig('p0')` and `P1_CONTENT` in `tests/mlee/helpers/scripted.ts`), which proves the pre-P1 content still plays exactly as before.
+- **Tests.** `tests/mlee/unit/parity.test.ts` replays every run of every set in `PARITY_GOLDEN_SETS` with MLEE disabled, each with the config it was recorded with. Its coverage check also requires the P1 content to be picked in `p1` and absent from `p0`. `tests/mlee/unit/hooks.test.ts` replays active-set runs with `observe` and `adaptive` plus no-op hooks, proving the hook systems themselves change nothing.
+- **Sensitivity.** Changing the burn tick from 0.5 s to 0.51 s fails exactly the 3 `p1` runs that pick Ember Lung and none of the `p0` runs.
+- **Intentional changes.** A change that alters gameplay on purpose records a new set (`npm run goldens:record -- <set>`), switches `ACTIVE_GOLDEN_SET`, and goes into its own commit so the diff shows exactly what changed. An older set stays in `LEGACY_GOLDEN_SETS` while it still replays with its own config; drop it (and its folder) once a change alters the content it covers.
 
 ## Damage families (P1)
 
